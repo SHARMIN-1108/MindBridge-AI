@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.profile
+﻿package com.example.mindbridge.ui.profile
 
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -37,13 +37,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val ProfileBackground = Color(0xFFFAF6EE)
-val ProfileTealPrimary = Color(0xFF2E695F)
-val ProfileTextDark = Color.Black
-val ProfileTextGray = Color.Black
-val ProfileCardBlueBg = Color(0xFFE4EFF5)
-val ProfileMintBg = Color(0xFFCBE5DC)
+val ProfileBackground get() = ThemeManager.appBackground
+val ProfileTealPrimary get() = ThemeManager.primaryColor
+val ProfileTextDark get() = ThemeManager.textDark
+val ProfileTextGray get() = ThemeManager.textMuted
+val ProfileCardBlueBg get() = ThemeManager.cardBlueBg
+val ProfileMintBg get() = ThemeManager.cardMintBg
 
 @Composable
 fun ProfileScreen(
@@ -789,7 +790,7 @@ fun ProfileBottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) ProfileMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
             .clickable { onClick() }
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {

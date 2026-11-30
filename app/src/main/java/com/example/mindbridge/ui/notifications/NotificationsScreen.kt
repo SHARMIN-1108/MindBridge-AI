@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.notifications
+﻿package com.example.mindbridge.ui.notifications
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,13 +23,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.data.network.model.NotificationItem
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val NotifBackground = Color(0xFFFAF6EE)
-val NotifTealPrimary = Color(0xFF2E695F)
-val NotifTextDark = Color(0xFF1E2A38)
-val NotifTextGray = Color(0xFF5B6E80)
-val NotifMintBg = Color(0xFFCBE5DC)
-val NotifCardBlueBg = Color(0xFFE4EFF5)
+val NotifBackground get() = ThemeManager.appBackground
+val NotifTealPrimary get() = ThemeManager.primaryColor
+val NotifTextDark get() = ThemeManager.textDark
+val NotifTextGray get() = ThemeManager.textMuted
+val NotifMintBg get() = ThemeManager.cardMintBg
+val NotifCardBlueBg get() = ThemeManager.cardBlueBg
 
 @Composable
 fun NotificationsScreen(
@@ -271,7 +272,7 @@ fun NotificationHistoryCard(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(NotifMintBg.copy(alpha = 0.6f)),
+                    .background(ThemeManager.navPillSelectedBg),
                 contentAlignment = Alignment.Center
             ) {
                 Text(text = icon, fontSize = 18.sp)
@@ -354,7 +355,7 @@ fun NotifBottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) NotifMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(text = icon, fontSize = 18.sp)

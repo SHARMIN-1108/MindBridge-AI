@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.familyupdates
+﻿package com.example.mindbridge.ui.familyupdates
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -25,14 +25,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.R
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val FamilyUpdatesBackground = Color(0xFFFAF6EE)
-val FamilyUpdatesTealPrimary = Color(0xFF2E695F)
-val FamilyUpdatesTextDark = Color(0xFF1E2A38)
-val FamilyUpdatesTextGray = Color(0xFF5B6E80)
-val FamilyUpdatesCardBlueBg = Color(0xFFE4EFF5)
-val FamilyUpdatesMintBg = Color(0xFFCBE5DC)
-val FamilyUpdatesYellowBg = Color(0xFFFFF5E4)
+val FamilyUpdatesBackground get() = ThemeManager.appBackground
+val FamilyUpdatesTealPrimary get() = ThemeManager.primaryColor
+val FamilyUpdatesTextDark get() = ThemeManager.textDark
+val FamilyUpdatesTextGray get() = ThemeManager.textMuted
+val FamilyUpdatesCardBlueBg get() = ThemeManager.cardBlueBg
+val FamilyUpdatesMintBg get() = ThemeManager.cardMintBg
+val FamilyUpdatesYellowBg get() = ThemeManager.cardYellowBg
 
 @Composable
 fun FamilyUpdatesScreen(
@@ -306,7 +307,7 @@ fun FamilyUpdatesBottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) FamilyUpdatesMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(text = icon, fontSize = 18.sp)

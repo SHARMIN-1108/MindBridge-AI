@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.preferences
+﻿package com.example.mindbridge.ui.preferences
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -23,13 +23,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val PrefBackground = Color(0xFFFAF6EE)
-val PrefTealPrimary = Color(0xFF2E695F)
-val PrefTextDark = Color(0xFF1E2A38)
-val PrefTextGray = Color(0xFF5B6E80)
-val PrefCardBlueBg = Color(0xFFE4EFF5)
-val PrefMintBg = Color(0xFFCBE5DC)
+val PrefBackground get() = ThemeManager.appBackground
+val PrefTealPrimary get() = ThemeManager.primaryColor
+val PrefTextDark get() = ThemeManager.textDark
+val PrefTextGray get() = ThemeManager.textMuted
+val PrefCardBlueBg get() = ThemeManager.cardBlueBg
+val PrefMintBg get() = ThemeManager.cardMintBg
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -440,7 +441,7 @@ fun PrefBottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) PrefMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {

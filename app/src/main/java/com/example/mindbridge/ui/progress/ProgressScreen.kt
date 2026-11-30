@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.progress
+﻿package com.example.mindbridge.ui.progress
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,12 +21,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val ProgressBackground = Color(0xFFFAF6EE)
-val ProgressTealPrimary = Color(0xFF2E695F)
-val ProgressTextDark = Color.Black
-val ProgressTextGray = Color.Black
-val ProgressMintBg = Color(0xFFCBE5DC)
+val ProgressBackground get() = ThemeManager.appBackground
+val ProgressTealPrimary get() = ThemeManager.primaryColor
+val ProgressTextDark get() = ThemeManager.textDark
+val ProgressTextGray get() = ThemeManager.textMuted
+val ProgressMintBg get() = ThemeManager.cardMintBg
 
 @Composable
 fun ProgressScreen(
@@ -253,7 +254,7 @@ fun ProgressBottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) ProgressMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {

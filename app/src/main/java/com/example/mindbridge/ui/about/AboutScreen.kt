@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.about
+﻿package com.example.mindbridge.ui.about
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -23,13 +23,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val AboutBackground = Color(0xFFFAF6EE)
-val AboutTealPrimary = Color(0xFF2E695F)
-val AboutTextDark = Color.Black
-val AboutTextGray = Color.Black
-val AboutCardBlueBg = Color(0xFFE4EFF5)
-val AboutMintBg = Color(0xFFCBE5DC)
+val AboutBackground get() = ThemeManager.appBackground
+val AboutTealPrimary get() = ThemeManager.primaryColor
+val AboutTextDark get() = ThemeManager.textDark
+val AboutTextGray get() = ThemeManager.textMuted
+val AboutCardBlueBg get() = ThemeManager.cardBlueBg
+val AboutMintBg get() = ThemeManager.cardMintBg
 
 @Composable
 fun AboutScreen(
@@ -316,7 +317,7 @@ fun AboutBottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) AboutMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {

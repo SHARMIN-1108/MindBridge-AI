@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.places
+﻿package com.example.mindbridge.ui.places
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,13 +25,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.R
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val PlacesBackground = Color(0xFFFAF6EE)
-val PlacesTealPrimary = Color(0xFF2E695F)
-val PlacesTextDark = Color.Black
-val PlacesTextGray = Color.Black
-val PlacesCardBlueBg = Color(0xFFE4EFF5)
-val PlacesMintBg = Color(0xFFCBE5DC)
+val PlacesBackground get() = ThemeManager.appBackground
+val PlacesTealPrimary get() = ThemeManager.primaryColor
+val PlacesTextDark get() = ThemeManager.textDark
+val PlacesTextGray get() = ThemeManager.textMuted
+val PlacesCardBlueBg get() = ThemeManager.cardBlueBg
+val PlacesMintBg get() = ThemeManager.cardMintBg
 
 @Composable
 fun PlacesScreen(
@@ -321,7 +322,7 @@ fun PlacesBottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) PlacesMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(text = icon, fontSize = 18.sp)

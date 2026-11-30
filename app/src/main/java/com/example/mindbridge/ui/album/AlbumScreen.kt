@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.album
+﻿package com.example.mindbridge.ui.album
 
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -34,13 +34,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val AlbumBackground = Color(0xFFFAF6EE)
-val AlbumTealPrimary = Color(0xFF2E695F)
-val AlbumTextDark = Color.Black
-val AlbumTextGray = Color.Black
-val AlbumMintBg = Color(0xFFCBE5DC)
-val AlbumCardBlueBg = Color(0xFFE4EFF5)
+val AlbumBackground get() = ThemeManager.appBackground
+val AlbumTealPrimary get() = ThemeManager.primaryColor
+val AlbumTextDark get() = ThemeManager.textDark
+val AlbumTextGray get() = ThemeManager.textMuted
+val AlbumMintBg get() = ThemeManager.cardMintBg
+val AlbumCardBlueBg get() = ThemeManager.cardBlueBg
 
 @Composable
 fun AlbumScreen(
@@ -472,7 +473,7 @@ fun AlbumBottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) AlbumMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {

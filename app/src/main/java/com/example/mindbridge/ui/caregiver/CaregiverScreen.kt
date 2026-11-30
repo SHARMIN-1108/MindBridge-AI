@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.caregiver
+﻿package com.example.mindbridge.ui.caregiver
 
 import android.content.Intent
 import android.net.Uri
@@ -29,15 +29,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.data.local.MindBridgePrefs
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 import kotlinx.coroutines.launch
 
-val CaregiverBackground = Color(0xFFFAF6EE)
-val CaregiverTealPrimary = Color(0xFF2E695F)
-val CaregiverTextDark = Color.Black
-val CaregiverTextGray = Color.Black
-val CaregiverCardBlueBg = Color(0xFFE4EFF5)
-val CaregiverMintBg = Color(0xFFCBE5DC)
-val CaregiverWarnBg = Color(0xFFFFF3CD)
+val CaregiverBackground get() = ThemeManager.appBackground
+val CaregiverTealPrimary get() = ThemeManager.primaryColor
+val CaregiverTextDark get() = ThemeManager.textDark
+val CaregiverTextGray get() = ThemeManager.textMuted
+val CaregiverCardBlueBg get() = ThemeManager.cardBlueBg
+val CaregiverMintBg get() = ThemeManager.cardMintBg
+val CaregiverWarnBg get() = ThemeManager.cardWarnBg
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1470,7 +1471,7 @@ fun CaregiverBottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) CaregiverMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {

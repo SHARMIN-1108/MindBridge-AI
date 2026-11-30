@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.reminders
+﻿package com.example.mindbridge.ui.reminders
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -25,12 +25,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val RemindersBackground = Color(0xFFFAF6EE)
-val RemindersTealPrimary = Color(0xFF2E695F)
-val RemindersTextDark = Color.Black
-val RemindersTextGray = Color(0xFF555555)
-val RemindersMintBg = Color(0xFFCBE5DC)
+val RemindersBackground get() = ThemeManager.appBackground
+val RemindersTealPrimary get() = ThemeManager.primaryColor
+val RemindersTextDark get() = ThemeManager.textDark
+val RemindersTextGray get() = ThemeManager.textMuted
+val RemindersMintBg get() = ThemeManager.cardMintBg
 val RemindersCardBg = Color.White
 val RemindersMissedBg = Color(0xFFFFEBEE)
 val RemindersMissedText = Color(0xFFC62828)
@@ -980,7 +981,7 @@ fun RemindersBottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) RemindersMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
