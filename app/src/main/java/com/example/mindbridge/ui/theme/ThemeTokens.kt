@@ -1,12 +1,21 @@
 package com.example.mindbridge.ui.theme
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 /**
- * Rich Darker Mint/Teal Theme System
+ * Deep Teal, Aqua Glow & Mint Surface Theme System
  *
- * Provides a richer, darker, more premium mint-and-teal palette
- * while remaining 100% reversible back to the original Warm Cream / Teal palette.
+ * Implements the preferred visual identity:
+ * - Deep Teal: #004C4C (Atmospheric background & primary branding)
+ * - Dark Teal: #003D42 (Deep gradient base & dark container tone)
+ * - Teal:      #008B83 (Glow accent, rich action buttons)
+ * - Aqua:      #72D8CB (Aqua mint highlights & energetic glow)
+ * - Mint:      #B8F0E5 (Soft mint highlights & subtle crests)
+ * - Light Mint Cards: #D1ECE6 (Solid high-contrast cards)
+ * - Pale Mint: #E7F5F1 (Comfortable, light surface tint)
+ * - Dark Text: #244A46 (High contrast on light cards for seniors)
+ * - White:     #FFFFFF (Pure white cards & text on dark teal)
  */
 enum class ThemePreset {
     ORIGINAL_WARM_TEAL,
@@ -14,86 +23,98 @@ enum class ThemePreset {
 }
 
 object RichMintTealPalette {
-    // Official Updated Palette Direction
-    val DeepTeal          = Color(0xFF176B65) // Primary buttons, active navigation, key accents
-    val RichTeal          = Color(0xFF27847B) // Secondary actions, active states
-    val MediumTeal        = Color(0xFF42958B) // Medium accents, borders
-    val MintCardSurface   = Color(0xFFBFDCD5) // Richer mint card surface, active nav pill
-    val SoftMint          = Color(0xFFDDECE8) // Secondary soft mint card surfaces
-    val LightMintBg       = Color(0xFFEAF3F0) // Background: deeper, noticeable light mint (not washed out)
-    val DarkTealText      = Color(0xFF244A46) // Headings and main text (>8:1 high contrast for elderly)
-    val MutedMintAccent   = Color(0xFFA9CFC5) // Outlines, borders, subtle badges
-    val SoftPeach         = Color(0xFFF7EBE4) // Warm accent cards (activities/tips)
-    val SoftBlue          = Color(0xFFE2EDF2) // Soft blue-tinted secondary cards
+    val DeepTeal          = Color(0xFF004C4C)
+    val DarkTeal          = Color(0xFF003D42)
+    val Teal              = Color(0xFF008B83)
+    val Aqua              = Color(0xFF72D8CB)
+    val MintHighlight     = Color(0xFFB8F0E5)
+    val LightMintCards    = Color(0xFFD1ECE6)
+    val PaleMint          = Color(0xFFE7F5F1)
+    val DarkTealText      = Color(0xFF244A46)
     val White             = Color(0xFFFFFFFF)
+
+    val DeepTealGradient = Brush.verticalGradient(
+        colors = listOf(DarkTeal, DeepTeal, Color(0xFF002F31))
+    )
+    val ButtonGradient = Brush.horizontalGradient(
+        colors = listOf(Teal, DeepTeal)
+    )
+    val AquaGlowGradient = Brush.radialGradient(
+        colors = listOf(Aqua.copy(alpha = 0.35f), Color.Transparent)
+    )
 }
 
 object ThemeManager {
-    /**
-     * Set to ThemePreset.ORIGINAL_WARM_TEAL to instantly restore original colors across all screens!
-     */
     var currentPreset: ThemePreset = ThemePreset.RICH_DARK_TEAL
 
     val isRichDarkTeal: Boolean
         get() = currentPreset == ThemePreset.RICH_DARK_TEAL
 
-    // Background: #EAF3F0 (Light Mint Background, noticeable and soothing)
+    // Background: #003D42 (Deep Atmospheric Teal) or #FAF6EE (Original)
     val appBackground: Color
-        get() = if (isRichDarkTeal) RichMintTealPalette.LightMintBg else Color(0xFFFAF6EE)
+        get() = if (isRichDarkTeal) RichMintTealPalette.DarkTeal else Color(0xFFFAF6EE)
 
-    // Primary Brand Teal: #176B65 (Deep Teal - darker, richer buttons and accents)
+    // Primary Brand Teal: #008B83 (Teal - vibrant, visible action buttons)
     val primaryColor: Color
-        get() = if (isRichDarkTeal) RichMintTealPalette.DeepTeal else Color(0xFF2E695F)
+        get() = if (isRichDarkTeal) RichMintTealPalette.Teal else Color(0xFF2E695F)
 
-    val primaryRich: Color
-        get() = if (isRichDarkTeal) RichMintTealPalette.RichTeal else Color(0xFF2E695F)
+    val primaryDark: Color
+        get() = if (isRichDarkTeal) RichMintTealPalette.DeepTeal else Color(0xFF1E463E)
 
     val primaryMedium: Color
-        get() = if (isRichDarkTeal) RichMintTealPalette.MediumTeal else Color(0xFF3B8276)
+        get() = if (isRichDarkTeal) RichMintTealPalette.Aqua else Color(0xFF3B8276)
 
-    // Text Colors: #244A46 (Dark Teal Text - clear, bold, high-contrast)
+    // Text Colors
+    // For text inside light cards: DarkTealText #244A46 (maximum contrast for seniors)
     val textDark: Color
         get() = if (isRichDarkTeal) RichMintTealPalette.DarkTealText else Color.Black
 
     val textMuted: Color
         get() = if (isRichDarkTeal) Color(0xFF385E5A) else Color(0xFF4A4A4A)
 
-    // Surface & Borders
+    // Header Text on deep background: Crisp white
+    val headerTextOnDark: Color
+        get() = if (isRichDarkTeal) RichMintTealPalette.White else Color.Black
+
+    val subtitleOnDark: Color
+        get() = if (isRichDarkTeal) RichMintTealPalette.MintHighlight else Color(0xFF4A4A4A)
+
+    // Surfaces & Light Cards: #D1ECE6 & #FFFFFF for readability
     val surfaceWhite: Color
         get() = RichMintTealPalette.White
 
     val borderColor: Color
-        get() = if (isRichDarkTeal) RichMintTealPalette.MutedMintAccent else Color(0xFFD8E2DC)
+        get() = if (isRichDarkTeal) RichMintTealPalette.MintHighlight.copy(alpha = 0.6f) else Color(0xFFD8E2DC)
 
-    // Card Colors: #BFDCD5 (Mint Card Surface), #E2EDF2 (Soft Blue), #F7EBE4 (Soft Peach)
+    // Cards: Light mint (#D1ECE6) and pale mint (#E7F5F1) so content is never dark or washed out
     val cardMintBg: Color
-        get() = if (isRichDarkTeal) RichMintTealPalette.MintCardSurface else Color(0xFFCBE5DC)
+        get() = if (isRichDarkTeal) RichMintTealPalette.LightMintCards else Color(0xFFCBE5DC)
 
     val cardBlueBg: Color
-        get() = if (isRichDarkTeal) RichMintTealPalette.SoftBlue else Color(0xFFE4EFF5)
+        get() = if (isRichDarkTeal) RichMintTealPalette.PaleMint else Color(0xFFE4EFF5)
 
     val cardYellowBg: Color
-        get() = if (isRichDarkTeal) RichMintTealPalette.SoftPeach else Color(0xFFFFF5E4)
+        get() = if (isRichDarkTeal) Color(0xFFF9F1E7) else Color(0xFFFFF5E4)
 
     val cardRoseBg: Color
-        get() = if (isRichDarkTeal) Color(0xFFFCEAE8) else Color(0xFFFFECEF)
+        get() = if (isRichDarkTeal) Color(0xFFFDE8E5) else Color(0xFFFFECEF)
 
     val cardWarnBg: Color
-        get() = if (isRichDarkTeal) Color(0xFFFFF1DA) else Color(0xFFFFF3CD)
+        get() = if (isRichDarkTeal) Color(0xFFFFF3DE) else Color(0xFFFFF3CD)
 
     val cardInfoBg: Color
-        get() = if (isRichDarkTeal) RichMintTealPalette.SoftBlue else Color(0xFFE4EFF5)
+        get() = if (isRichDarkTeal) RichMintTealPalette.LightMintCards else Color(0xFFE4EFF5)
 
     // Interaction Chips & Badges
     val chipSelectedBg: Color
-        get() = if (isRichDarkTeal) RichMintTealPalette.DeepTeal else Color(0xFF2E695F)
+        get() = if (isRichDarkTeal) RichMintTealPalette.Teal else Color(0xFF2E695F)
 
     val chipUnselectedBg: Color
-        get() = if (isRichDarkTeal) RichMintTealPalette.SoftMint else Color(0xFFE4EFF5)
+        get() = if (isRichDarkTeal) RichMintTealPalette.LightMintCards else Color(0xFFE4EFF5)
 
-    // Active Navigation Pill: #BFDCD5 (Mint Card Surface, solid and distinct)
+    // Active Navigation Pill: Solid Aqua/Mint pill with Deep Teal text
     val navPillSelectedBg: Color
-        get() = if (isRichDarkTeal) RichMintTealPalette.MintCardSurface else Color(0xFFCBE5DC).copy(alpha = 0.6f)
+        get() = if (isRichDarkTeal) RichMintTealPalette.LightMintCards else Color(0xFFCBE5DC).copy(alpha = 0.6f)
 
     val successGreen: Color
         get() = Color(0xFF1E7044)

@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.home
+package com.example.mindbridge.ui.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -105,7 +105,7 @@ fun HomeScreen(
                             text = "MindBridge AI",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = HomeTextDark
+                            color = if (ThemeManager.isRichDarkTeal) Color.White else HomeTextDark
                         )
                     }
 
@@ -129,7 +129,7 @@ fun HomeScreen(
                 text = state.dateText,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
-                color = HomeTextGray
+                color = if (ThemeManager.isRichDarkTeal) ThemeManager.subtitleOnDark else HomeTextGray
             )
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -139,7 +139,7 @@ fun HomeScreen(
                 text = "${state.greeting}, ${state.userName}",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = HomeTextDark
+                color = if (ThemeManager.isRichDarkTeal) Color.White else HomeTextDark
             )
 
             Spacer(modifier = Modifier.height(2.dp))
@@ -148,7 +148,7 @@ fun HomeScreen(
             Text(
                 text = "Let's take today one moment at a time.",
                 fontSize = 14.sp,
-                color = HomeTextGray
+                color = if (ThemeManager.isRichDarkTeal) ThemeManager.subtitleOnDark else HomeTextGray
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -234,7 +234,7 @@ fun HomeScreen(
                 text = "Today's Reminders",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = HomeTextDark
+                color = if (ThemeManager.isRichDarkTeal) Color.White else HomeTextDark
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -433,7 +433,7 @@ fun HomeBottomBar(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = if (ThemeManager.isRichDarkTeal) Color(0xFF00383C) else Color.White,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -504,7 +504,11 @@ fun BottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) HomeTealPrimary else HomeTextGray
+            color = if (isSelected) {
+                if (ThemeManager.isRichDarkTeal) Color(0xFF004C4C) else HomeTealPrimary
+            } else {
+                if (ThemeManager.isRichDarkTeal) Color(0xFFD1ECE6) else HomeTextGray
+            }
         )
     }
 }

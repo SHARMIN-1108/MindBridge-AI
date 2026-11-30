@@ -228,14 +228,14 @@ fun ScheduleScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                            Text(text = "←", fontSize = 20.sp, color = ScheduleTextDark, fontWeight = FontWeight.Bold)
+                            Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                         }
                         Spacer(modifier = Modifier.width(14.dp))
                         Text(
                             text = "My Daily Routine",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = ScheduleTextDark
+                            color = Color.White
                         )
                     }
 
@@ -258,13 +258,13 @@ fun ScheduleScreen(
                 text = state.dateText,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
-                color = ScheduleTextDark
+                color = Color(0xFFB8F0E5)
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = state.subtitleText,
                 fontSize = 13.sp,
-                color = ScheduleTextGray
+                color = Color(0xFFB8F0E5).copy(alpha = 0.85f)
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -504,7 +504,7 @@ fun ScheduleBottomBar(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = Color(0xFF00383C),
         shadowElevation = 8.dp
     ) {
         Row(
@@ -533,7 +533,7 @@ fun ScheduleBottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
+            .background(if (isSelected) Color(0xFFD1ECE6) else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
@@ -543,7 +543,7 @@ fun ScheduleBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) ScheduleTealPrimary else ScheduleTextGray
+            color = if (isSelected) Color(0xFF004C4C) else Color(0xFFB8F0E5).copy(alpha = 0.75f)
         )
     }
 }

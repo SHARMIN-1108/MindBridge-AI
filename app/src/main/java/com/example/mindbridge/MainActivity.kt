@@ -210,7 +210,6 @@ class MainActivity : ComponentActivity() {
                     // Role destination mapping and security guards
                     val targetScreen = when {
                         isCaregiver && screen == Screen.HOME -> Screen.CAREGIVER
-                        isCaregiver && (screen == Screen.COMPANION || screen == Screen.AI_CONVERSATIONS) -> return
                         !isCaregiver && screen == Screen.CAREGIVER -> return
                         else -> screen
                     }
@@ -401,7 +400,8 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = ThemeManager.appBackground
                 ) {
-                    when (currentScreen) {
+                    com.example.mindbridge.ui.common.MindBridgeBackground {
+                        when (currentScreen) {
                         Screen.SPLASH -> {
                             SplashScreen()
                         }
@@ -930,6 +930,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
         }
     }
 

@@ -19,34 +19,34 @@ import androidx.compose.ui.unit.Density
 import com.example.mindbridge.data.local.MindBridgePrefs
 
 private val DarkColorScheme = darkColorScheme(
-    primary = RichMintTealPalette.MintCardSurface,
-    secondary = RichMintTealPalette.RichTeal,
-    tertiary = RichMintTealPalette.SoftPeach,
-    background = Color(0xFF142422),
-    surface = Color(0xFF1E3330),
-    onPrimary = Color.Black,
-    onBackground = RichMintTealPalette.LightMintBg,
-    onSurface = RichMintTealPalette.LightMintBg
+    primary = RichMintTealPalette.Teal,
+    secondary = RichMintTealPalette.Aqua,
+    tertiary = RichMintTealPalette.MintHighlight,
+    background = RichMintTealPalette.DarkTeal,
+    surface = RichMintTealPalette.DeepTeal,
+    onPrimary = Color.White,
+    onBackground = Color.White,
+    onSurface = Color.White
 )
 
 private val RichDarkTealColorScheme = lightColorScheme(
-    primary = RichMintTealPalette.DeepTeal,               // #176B65 - Darker, richer teal buttons
+    primary = RichMintTealPalette.Teal,                   // #008B83 - Primary action buttons
     onPrimary = Color.White,
-    primaryContainer = RichMintTealPalette.MintCardSurface, // #BFDCD5
+    primaryContainer = RichMintTealPalette.LightMintCards, // #D1ECE6
     onPrimaryContainer = RichMintTealPalette.DarkTealText, // #244A46
-    secondary = RichMintTealPalette.RichTeal,             // #27847B - Secondary actions
+    secondary = RichMintTealPalette.DeepTeal,             // #004C4C - Secondary actions
     onSecondary = Color.White,
-    secondaryContainer = RichMintTealPalette.SoftMint,     // #DDECE8
+    secondaryContainer = RichMintTealPalette.PaleMint,    // #E7F5F1
     onSecondaryContainer = RichMintTealPalette.DarkTealText,
-    tertiary = RichMintTealPalette.SoftPeach,
+    tertiary = RichMintTealPalette.Aqua,                  // #72D8CB
     onTertiary = RichMintTealPalette.DarkTealText,
-    background = RichMintTealPalette.LightMintBg,         // #EAF3F0 - Deeper, noticeable light mint background
-    onBackground = RichMintTealPalette.DarkTealText,      // #244A46 - High contrast dark teal text
-    surface = Color.White,
-    onSurface = RichMintTealPalette.DarkTealText,
-    surfaceVariant = RichMintTealPalette.SoftMint,
+    background = RichMintTealPalette.DarkTeal,            // #003D42 - Deep teal background
+    onBackground = Color.White,                           // High contrast on dark background
+    surface = RichMintTealPalette.LightMintCards,         // #D1ECE6 - Mint card surface
+    onSurface = RichMintTealPalette.DarkTealText,         // #244A46 - High contrast dark teal text
+    surfaceVariant = RichMintTealPalette.PaleMint,
     onSurfaceVariant = RichMintTealPalette.DarkTealText,
-    outline = RichMintTealPalette.MutedMintAccent         // #A9CFC5 - Muted mint accent border
+    outline = RichMintTealPalette.Aqua                    // #72D8CB - Aqua accent border
 )
 
 private val OriginalWarmTealColorScheme = lightColorScheme(
