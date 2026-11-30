@@ -4,17 +4,18 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.font.FontWeight
@@ -28,8 +29,8 @@ import com.example.mindbridge.ui.theme.MindbridgeTheme
 
 val CompanionBackground = Color(0xFFFAF6EE)
 val CompanionTealPrimary = Color(0xFF2E695F)
-val CompanionTextDark = Color(0xFF1E2A38)
-val CompanionTextGray = Color(0xFF5B6E80)
+val CompanionTextDark = Color.Black
+val CompanionTextGray = Color.Black
 val CompanionBubbleBg = Color(0xFFFFFFFF)
 val CompanionAvatarBg = Color(0xFFE4EFF5)
 
@@ -37,89 +38,116 @@ val CompanionAvatarBg = Color(0xFFE4EFF5)
 fun CompanionScreen(
     viewModel: CompanionViewModel = viewModel(),
     onBackClick: () -> Unit = {},
+    onConversationsClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(state.messages.size) {
+        if (state.messages.isNotEmpty()) {
+            listState.animateScrollToItem(state.messages.size - 1)
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = CompanionBackground,
-        bottomBar = {
-            CompanionBottomBar()
-        }
+        containerColor = CompanionBackground
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
+                .imePadding() // Automatically adjusts layout when keyboard opens
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Top Bar: Back arrow and "Your Companion" title
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = CompanionTextDark, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
+                        Text(text = "←", fontSize = 20.sp, color = CompanionTextDark, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Text(
+                        text = "Your Companion",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CompanionTextDark
+                    )
                 }
-                Spacer(modifier = Modifier.width(16.dp))
-                Text(
-                    text = "Your Companion",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = CompanionTextDark
-                )
+                TextButton(onClick = onConversationsClick) {
+                    Text(
+                        text = "History 💬",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = CompanionTealPrimary
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Center Avatar Profile
             Box(
                 modifier = Modifier
-                    .size(80.dp)
+                    .size(56.dp)
                     .background(CompanionAvatarBg, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                CompanionAvatarFace(modifier = Modifier.size(48.dp))
+                CompanionAvatarFace(modifier = Modifier.size(32.dp))
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // Greeting Speech Bubble Card
+            // Conversation Thread (LazyColumn with auto-scroll)
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = CompanionBubbleBg),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
-                Column(
+                LazyColumn(
+                    state = listState,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp)
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
-                        text = state.greeting,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = CompanionTextDark
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = state.subtitle,
-                        fontSize = 13.sp,
-                        color = CompanionTextGray
-                    )
+                    items(state.messages, key = { it.id }) { msg ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = if (msg.isUser) Arrangement.End else Arrangement.Start
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(if (msg.isUser) CompanionTealPrimary else CompanionAvatarBg)
+                                    .padding(12.dp)
+                            ) {
+                                Text(
+                                    text = msg.text,
+                                    fontSize = 14.sp,
+                                    color = if (msg.isUser) Color.White else CompanionTextDark
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Suggestion Prompt Cards
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 PromptCard(
                     title = "Tell me a memory",
@@ -131,37 +159,9 @@ fun CompanionScreen(
                     icon = "📅",
                     onClick = { viewModel.sendPrompt("Help me with today") }
                 )
-                PromptCard(
-                    title = "I want to talk",
-                    icon = "💬",
-                    onClick = { viewModel.sendPrompt("I want to talk") }
-                )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Voice Interaction Button ("Tap to speak, if you'd like")
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .background(CompanionTealPrimary, CircleShape)
-                        .clickable { viewModel.toggleListening() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = "🎙️", fontSize = 24.sp)
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Tap to speak, if you'd like",
-                    fontSize = 12.sp,
-                    color = CompanionTextGray
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Bottom Chat Input Bar
             Row(
@@ -203,7 +203,7 @@ fun CompanionScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // Footer Note
             Text(
@@ -234,21 +234,21 @@ fun PromptCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = icon, fontSize = 18.sp)
-                Spacer(modifier = Modifier.width(12.dp))
+                Text(text = icon, fontSize = 16.sp)
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = title,
-                    fontSize = 14.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = CompanionTextDark
                 )
             }
-            Text(text = "›", fontSize = 18.sp, color = CompanionTextGray)
+            Text(text = "›", fontSize = 16.sp, color = CompanionTextGray)
         }
     }
 }
@@ -258,7 +258,6 @@ fun CompanionAvatarFace(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        // Leaf head
         val leafPath = Path().apply {
             moveTo(w * 0.5f, h * 0.05f)
             cubicTo(w * 0.9f, h * 0.05f, w * 0.95f, h * 0.5f, w * 0.5f, h * 0.9f)
@@ -266,52 +265,6 @@ fun CompanionAvatarFace(modifier: Modifier = Modifier) {
             close()
         }
         drawPath(path = leafPath, color = CompanionTealPrimary)
-    }
-}
-
-@Composable
-fun CompanionBottomBar() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
-        shadowElevation = 8.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp, horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            CompanionBottomBarItem(icon = "🏠", label = "Home", isSelected = true)
-            CompanionBottomBarItem(icon = "🖼️", label = "Memories", isSelected = false)
-            CompanionBottomBarItem(icon = "🧩", label = "Activities", isSelected = false)
-            CompanionBottomBarItem(icon = "👤", label = "Profile", isSelected = false)
-        }
-    }
-}
-
-@Composable
-fun CompanionBottomBarItem(
-    icon: String,
-    label: String,
-    isSelected: Boolean
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) CompanionAvatarBg else Color.Transparent)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        Text(text = icon, fontSize = 18.sp)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) CompanionTealPrimary else CompanionTextGray
-        )
     }
 }
 

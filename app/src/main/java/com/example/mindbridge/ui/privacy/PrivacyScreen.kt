@@ -2,6 +2,7 @@ package com.example.mindbridge.ui.privacy
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,8 +24,8 @@ import com.example.mindbridge.ui.theme.MindbridgeTheme
 
 val PrivacyBackground = Color(0xFFFAF6EE)
 val PrivacyTealPrimary = Color(0xFF2E695F)
-val PrivacyTextDark = Color(0xFF1E2A38)
-val PrivacyTextGray = Color(0xFF5B6E80)
+val PrivacyTextDark = Color.Black
+val PrivacyTextGray = Color.Black
 val PrivacyCardBlueBg = Color(0xFFE4EFF5)
 val PrivacyMintBg = Color(0xFFCBE5DC)
 val PrivacyYellowBg = Color(0xFFFFF5E4)
@@ -36,6 +37,85 @@ fun PrivacyScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // Review Permissions Dialog
+    if (state.showPermissionsDialog) {
+        AlertDialog(
+            onDismissRequest = { viewModel.closePermissionsDialog() },
+            title = { Text(text = "Review Permissions", fontWeight = FontWeight.Bold, color = PrivacyTextDark) },
+            text = {
+                Text(text = state.permissionsDialogText, fontSize = 13.sp, color = PrivacyTextDark, lineHeight = 18.sp)
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.closePermissionsDialog() },
+                    colors = ButtonDefaults.buttonColors(containerColor = PrivacyTealPrimary),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text(text = "Got it", color = Color.White, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                if (state.isApproved) {
+                    TextButton(onClick = {
+                        viewModel.closePermissionsDialog()
+                        viewModel.requestDisconnectConfirmation()
+                    }) {
+                        Text(text = "Disconnect Caregiver", color = Color.Red, fontSize = 12.sp)
+                    }
+                }
+            },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(20.dp)
+        )
+    }
+
+    // Access Item Details Dialog (Shows clear explanation of each privacy option)
+    if (state.selectedAccessItem != null) {
+        val item = state.selectedAccessItem!!
+        AlertDialog(
+            onDismissRequest = { viewModel.closeAccessItemDialog() },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = item.iconEmoji, fontSize = 22.sp)
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(text = item.title, fontWeight = FontWeight.Bold, color = PrivacyTextDark, fontSize = 16.sp)
+                }
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = item.description,
+                        fontSize = 13.sp,
+                        color = PrivacyTextDark,
+                        lineHeight = 18.sp
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = if (item.title.contains("AI Companion", ignoreCase = true)) {
+                            "🔒 Privacy Guarantee: Your AI conversations are strictly private. Neither caregivers nor administrators can read your AI chat history."
+                        } else {
+                            "ℹ️ Shared with Care Partner: This information helps your care partner provide daily support and coordinate care smoothly."
+                        },
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = if (item.title.contains("AI Companion", ignoreCase = true)) PrivacyTealPrimary else PrivacyTextGray
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.closeAccessItemDialog() },
+                    colors = ButtonDefaults.buttonColors(containerColor = PrivacyTealPrimary),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text(text = "Close", color = Color.White, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(20.dp)
+        )
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -125,7 +205,7 @@ fun PrivacyScreen(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = state.caregiverName,
+                                text = "${state.caregiverName} · ${state.caregiverStatus}",
                                 fontSize = 12.sp,
                                 color = PrivacyTextGray
                             )
@@ -146,50 +226,63 @@ fun PrivacyScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Fixed Care Partner Access Information
+            Text(
+                text = "Care Partner Access",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = PrivacyTextDark
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "When approved, your care partner receives fixed access to support daily care. You don't have to manage complicated individual sharing settings.",
+                fontSize = 13.sp,
+                color = PrivacyTextGray,
+                lineHeight = 18.sp
+            )
+
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Sharing Preferences Toggle Cards List
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                state.sharingPrefs.forEach { pref ->
+                state.fixedAccessItems.forEach { item ->
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.onAccessItemClicked(item) },
+                        shape = RoundedCornerShape(14.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                                .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            Text(text = item.iconEmoji, fontSize = 22.sp)
+                            Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = pref.title,
+                                    text = item.title,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = PrivacyTextDark
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = pref.subtitle,
+                                    text = item.description,
                                     fontSize = 12.sp,
-                                    color = PrivacyTextGray
+                                    color = PrivacyTextGray,
+                                    lineHeight = 16.sp
                                 )
                             }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Switch(
-                                checked = pref.isEnabled,
-                                onCheckedChange = { viewModel.togglePref(pref.id) },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color.White,
-                                    checkedTrackColor = PrivacyTealPrimary
-                                )
-                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(text = "→", fontSize = 16.sp, color = PrivacyTealPrimary, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -248,7 +341,7 @@ fun PrivacyScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Emma would no longer receive shared updates. Confirm before changing this connection.",
+                            text = "Your connected caregiver would no longer receive shared updates. Confirm before changing this connection.",
                             fontSize = 13.sp,
                             color = PrivacyTextGray,
                             lineHeight = 18.sp

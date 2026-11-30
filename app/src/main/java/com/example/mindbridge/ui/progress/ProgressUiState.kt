@@ -13,13 +13,18 @@ data class MetricItem(
  * UI State for the Activity Progress Screen adhering to MVVM architecture.
  */
 data class ProgressUiState(
-    val dateRange: String = "5-11 October 2026",
-    val bannerMessage: String = "You spent time on activities you enjoy this week.",
+    val dateRange: String = "This Week",
+    val bannerMessage: String = "Start your daily activities and games to track your progress here.",
+    val totalScore: Int = 0,
+    val gamesPlayed: Int = 0,
+    val highestLevel: Int = 1,
+    val memoriesSavedCount: Int = 0,
+    val weeklyStreak: Int = 0,
     val metrics: List<MetricItem> = listOf(
-        MetricItem("1", "Completed activities", "12", "Walks, music and garden time", 0.8f, "📊"),
-        MetricItem("2", "Games played", "4", "A few gentle brain games", 0.4f, "🧩"),
-        MetricItem("3", "Memories added", "2", "Stories to enjoy again", 0.25f, "🖼️"),
-        MetricItem("4", "Routines followed", "5 days", "Time for familiar daily moments", 0.6f, "📅")
+        MetricItem("1", "Total Score Earned", "0 pts", "Earned from Brain Games", 0.0f, "⭐"),
+        MetricItem("2", "Games played", "0", "Gentle brain games played", 0.0f, "🧩"),
+        MetricItem("3", "Memories added", "0", "Stories and photos saved", 0.0f, "🖼️"),
+        MetricItem("4", "Highest Level Reached", "Level 1", "Cognitive challenge level", 0.1f, "🏆")
     ),
     val footerText: String = "Every moment counts. Enjoy activities at your own pace.",
     val selectedTab: Int = 2

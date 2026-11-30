@@ -28,12 +28,8 @@ sealed class FeedItem {
  */
 data class FamilyUpdatesUiState(
     val subtitle: String = "A little news from the people you love.",
-    val feedHeader: String = "Approved updates · Example feed",
-    val feedItems: List<FeedItem> = listOf(
-        FeedItem.PhotoUpdate("1", "A photo from our picnic", "Emma · 12 October 2026", "\"A lovely moment with you and Lily in the garden.\""),
-        FeedItem.AudioUpdate("2", "A saved voice memory", "David · 11 Oct · Our seaside afternoon", "🎤"),
-        FeedItem.CallUpdate("3", "Our next family call", "Emma · 13 Oct · Today at 4:00 PM", "📞")
-    ),
+    val feedHeader: String = "Family Updates",
+    val feedItems: List<FeedItem> = emptyList(),
     val showEmptyState: Boolean = true,
     val selectedTab: Int = 1
 )

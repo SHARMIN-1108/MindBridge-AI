@@ -26,8 +26,8 @@ import com.example.mindbridge.ui.theme.MindbridgeTheme
 
 val GamesBackground = Color(0xFFFAF6EE)
 val GamesTealPrimary = Color(0xFF2E695F)
-val GamesTextDark = Color(0xFF1E2A38)
-val GamesTextGray = Color(0xFF5B6E80)
+val GamesTextDark = Color.Black
+val GamesTextGray = Color.Black
 val GamesCardBlueBg = Color(0xFFE4EFF5)
 
 @Composable
@@ -35,6 +35,11 @@ fun GamesScreen(
     viewModel: GamesViewModel = viewModel(),
     onBackClick: () -> Unit = {},
     onProgressClick: () -> Unit = {},
+    onPlayClick: (String) -> Unit = {},
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -43,12 +48,22 @@ fun GamesScreen(
         onProgressClick()
         viewModel.resetNavigation()
     }
+    if (state.navigateToGamePlay) {
+        onPlayClick(state.selectedGameId)
+        viewModel.resetNavigation()
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = GamesBackground,
         bottomBar = {
-            GamesBottomBar(selectedTab = state.selectedTab)
+            GamesBottomBar(
+                selectedTab = state.selectedTab,
+                onHomeClick = onHomeClick,
+                onMemoriesClick = onMemoriesClick,
+                onActivitiesClick = onActivitiesClick,
+                onProfileClick = onProfileClick
+            )
         }
     ) { innerPadding ->
         Column(
@@ -138,7 +153,7 @@ fun GamesScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "✓ Easy",
+                            text = if (isEasy) "✓ Easy" else "Easy",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = if (isEasy) Color.White else GamesTextDark
@@ -156,7 +171,7 @@ fun GamesScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Medium",
+                            text = if (isMedium) "✓ Medium" else "Medium",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = if (isMedium) Color.White else GamesTextDark
@@ -262,7 +277,13 @@ fun GameCard(
 }
 
 @Composable
-fun GamesBottomBar(selectedTab: Int) {
+fun GamesBottomBar(
+    selectedTab: Int,
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {}
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = Color.White,
@@ -275,10 +296,10 @@ fun GamesBottomBar(selectedTab: Int) {
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            GamesBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0)
-            GamesBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1)
-            GamesBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2)
-            GamesBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3)
+            GamesBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0, onClick = onHomeClick)
+            GamesBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1, onClick = onMemoriesClick)
+            GamesBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2, onClick = onActivitiesClick)
+            GamesBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3, onClick = onProfileClick)
         }
     }
 }
@@ -287,13 +308,15 @@ fun GamesBottomBar(selectedTab: Int) {
 fun GamesBottomBarItem(
     icon: String,
     label: String,
-    isSelected: Boolean
+    isSelected: Boolean,
+    onClick: () -> Unit = {}
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(if (isSelected) Color(0xFFCBE5DC).copy(alpha = 0.6f) else Color.Transparent)
+            .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(text = icon, fontSize = 18.sp)

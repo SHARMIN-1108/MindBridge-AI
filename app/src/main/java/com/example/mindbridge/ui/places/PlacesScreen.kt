@@ -28,8 +28,8 @@ import com.example.mindbridge.ui.theme.MindbridgeTheme
 
 val PlacesBackground = Color(0xFFFAF6EE)
 val PlacesTealPrimary = Color(0xFF2E695F)
-val PlacesTextDark = Color(0xFF1E2A38)
-val PlacesTextGray = Color(0xFF5B6E80)
+val PlacesTextDark = Color.Black
+val PlacesTextGray = Color.Black
 val PlacesCardBlueBg = Color(0xFFE4EFF5)
 val PlacesMintBg = Color(0xFFCBE5DC)
 

@@ -25,8 +25,8 @@ import com.example.mindbridge.ui.theme.MindbridgeTheme
 
 val MemoryBackground = Color(0xFFFAF6EE)
 val MemoryTealPrimary = Color(0xFF2E695F)
-val MemoryTextDark = Color(0xFF1E2A38)
-val MemoryTextGray = Color(0xFF5B6E80)
+val MemoryTextDark = Color.Black
+val MemoryTextGray = Color.Black
 val MemoryMintBg = Color(0xFFCBE5DC)
 val MemoryCardBlueBg = Color(0xFFE4EFF5)
 
@@ -36,6 +36,11 @@ fun MemoryScreen(
     onBackClick: () -> Unit = {},
     onAlbumClick: () -> Unit = {},
     onAddMemoryClick: () -> Unit = {},
+    onMemoryDetailsClick: (String) -> Unit = {},
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -53,7 +58,13 @@ fun MemoryScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = MemoryBackground,
         bottomBar = {
-            MemoryBottomBar(selectedTab = state.selectedTab)
+            MemoryBottomBar(
+                selectedTab = state.selectedTab,
+                onHomeClick = onHomeClick,
+                onMemoriesClick = onMemoriesClick,
+                onActivitiesClick = onActivitiesClick,
+                onProfileClick = onProfileClick
+            )
         }
     ) { innerPadding ->
         Column(
@@ -111,7 +122,11 @@ fun MemoryScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 state.memories.forEach { memory ->
-                    TimelineMemoryItem(memory = memory)
+                    TimelineMemoryItem(
+                        memory = memory,
+                        onDeleteClick = { viewModel.deleteMemory(memory.id) },
+                        onMemoryClick = { onMemoryDetailsClick(memory.id) }
+                    )
                 }
             }
 
@@ -140,24 +155,43 @@ fun MemoryScreen(
 }
 
 @Composable
-fun TimelineMemoryItem(memory: MemoryItem) {
+fun TimelineMemoryItem(
+    memory: MemoryItem,
+    onDeleteClick: () -> Unit,
+    onMemoryClick: () -> Unit = {}
+) {
     Column {
-        // Date Header with timeline dot
+        // Date Header with timeline dot & Delete option
         Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(bottom = 8.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .background(MemoryTealPrimary, CircleShape)
-            )
-            Spacer(modifier = Modifier.width(10.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(bottom = 8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .background(MemoryTealPrimary, CircleShape)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = memory.date,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MemoryTextDark
+                )
+            }
             Text(
-                text = memory.date,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                color = MemoryTextDark
+                text = "Delete",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = MemoryTealPrimary,
+                modifier = Modifier
+                    .clickable(onClick = onDeleteClick)
+                    .padding(bottom = 8.dp)
             )
         }
 
@@ -165,7 +199,8 @@ fun TimelineMemoryItem(memory: MemoryItem) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 4.dp),
+                .padding(start = 4.dp)
+                .clickable(onClick = onMemoryClick),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
@@ -218,7 +253,7 @@ fun TimelineMemoryItem(memory: MemoryItem) {
                         Text(text = "🖼️", fontSize = 12.sp)
                         Text(text = "🎙️", fontSize = 12.sp)
                         Text(
-                            text = memory.duration,
+                            text = "0:24",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
                             color = MemoryTextGray
@@ -231,7 +266,13 @@ fun TimelineMemoryItem(memory: MemoryItem) {
 }
 
 @Composable
-fun MemoryBottomBar(selectedTab: Int) {
+fun MemoryBottomBar(
+    selectedTab: Int,
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {}
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = Color.White,
@@ -244,10 +285,10 @@ fun MemoryBottomBar(selectedTab: Int) {
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            MemoryBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0)
-            MemoryBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1)
-            MemoryBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2)
-            MemoryBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3)
+            MemoryBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0, onClick = onHomeClick)
+            MemoryBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1, onClick = onMemoriesClick)
+            MemoryBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2, onClick = onActivitiesClick)
+            MemoryBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3, onClick = onProfileClick)
         }
     }
 }
@@ -256,13 +297,15 @@ fun MemoryBottomBar(selectedTab: Int) {
 fun MemoryBottomBarItem(
     icon: String,
     label: String,
-    isSelected: Boolean
+    isSelected: Boolean,
+    onClick: () -> Unit = {}
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(if (isSelected) MemoryMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(text = icon, fontSize = 18.sp)

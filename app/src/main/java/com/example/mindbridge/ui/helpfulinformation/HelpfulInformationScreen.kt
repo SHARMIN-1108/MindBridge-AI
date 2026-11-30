@@ -35,6 +35,68 @@ fun HelpfulInformationScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+    if (state.showEditDialog) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissEditDialog() },
+            title = { Text(text = "Edit Helpful Information", fontWeight = FontWeight.Bold, color = HelpInfoTextDark) },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = state.editPleaseCallMe,
+                        onValueChange = { viewModel.onEditPleaseCallMeChanged(it) },
+                        label = { Text("Please call me") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = state.editCaregiverContact,
+                        onValueChange = { viewModel.onEditCaregiverContactChanged(it) },
+                        label = { Text("Caregiver Contact") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = state.editPhoneNumber,
+                        onValueChange = { viewModel.onEditPhoneNumberChanged(it) },
+                        label = { Text("Phone Number") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = state.editCommunicationStyle,
+                        onValueChange = { viewModel.onEditCommunicationStyleChanged(it) },
+                        label = { Text("How I like to communicate") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = state.editImportantNotes,
+                        onValueChange = { viewModel.onEditImportantNotesChanged(it) },
+                        label = { Text("Important Notes") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.saveInformation() },
+                    colors = ButtonDefaults.buttonColors(containerColor = HelpInfoTealPrimary),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Save", color = Color.White, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissEditDialog() }) {
+                    Text("Cancel", color = HelpInfoTextDark)
+                }
+            },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(20.dp)
+        )
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = HelpInfoBackground,

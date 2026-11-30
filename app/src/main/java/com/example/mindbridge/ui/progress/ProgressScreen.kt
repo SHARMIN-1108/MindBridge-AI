@@ -1,6 +1,7 @@
 package com.example.mindbridge.ui.progress
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,14 +24,18 @@ import com.example.mindbridge.ui.theme.MindbridgeTheme
 
 val ProgressBackground = Color(0xFFFAF6EE)
 val ProgressTealPrimary = Color(0xFF2E695F)
-val ProgressTextDark = Color(0xFF1E2A38)
-val ProgressTextGray = Color(0xFF5B6E80)
+val ProgressTextDark = Color.Black
+val ProgressTextGray = Color.Black
 val ProgressMintBg = Color(0xFFCBE5DC)
 
 @Composable
 fun ProgressScreen(
     viewModel: ProgressViewModel = viewModel(),
     onBackClick: () -> Unit = {},
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -39,7 +44,13 @@ fun ProgressScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = ProgressBackground,
         bottomBar = {
-            ProgressBottomBar(selectedTab = state.selectedTab)
+            ProgressBottomBar(
+                selectedTab = state.selectedTab,
+                onHomeClick = onHomeClick,
+                onMemoriesClick = onMemoriesClick,
+                onActivitiesClick = onActivitiesClick,
+                onProfileClick = onProfileClick
+            )
         }
     ) { innerPadding ->
         Column(
@@ -204,7 +215,13 @@ fun MetricCard(metric: MetricItem) {
 }
 
 @Composable
-fun ProgressBottomBar(selectedTab: Int) {
+fun ProgressBottomBar(
+    selectedTab: Int,
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {}
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = Color.White,
@@ -217,10 +234,10 @@ fun ProgressBottomBar(selectedTab: Int) {
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ProgressBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0)
-            ProgressBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1)
-            ProgressBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2)
-            ProgressBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3)
+            ProgressBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0, onClick = onHomeClick)
+            ProgressBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1, onClick = onMemoriesClick)
+            ProgressBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2, onClick = onActivitiesClick)
+            ProgressBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3, onClick = onProfileClick)
         }
     }
 }
@@ -229,13 +246,15 @@ fun ProgressBottomBar(selectedTab: Int) {
 fun ProgressBottomBarItem(
     icon: String,
     label: String,
-    isSelected: Boolean
+    isSelected: Boolean,
+    onClick: () -> Unit = {}
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(if (isSelected) ProgressMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(text = icon, fontSize = 18.sp)

@@ -1,7 +1,11 @@
 package com.example.mindbridge.ui.support
 
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -23,8 +28,8 @@ import com.example.mindbridge.ui.theme.MindbridgeTheme
 
 val SupportBackground = Color(0xFFFAF6EE)
 val SupportTealPrimary = Color(0xFF2E695F)
-val SupportTextDark = Color(0xFF1E2A38)
-val SupportTextGray = Color(0xFF5B6E80)
+val SupportTextDark = Color.Black
+val SupportTextGray = Color.Black
 val SupportMintBg = Color(0xFFCBE5DC)
 val SupportYellowBg = Color(0xFFFFF5E4)
 
@@ -32,15 +37,28 @@ val SupportYellowBg = Color(0xFFFFF5E4)
 fun SupportScreen(
     viewModel: SupportViewModel = viewModel(),
     onBackClick: () -> Unit = {},
+    onViewContactsClick: () -> Unit = {},
+    onHelpfulInfoClick: () -> Unit = {},
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = SupportBackground,
         bottomBar = {
-            SupportBottomBar(selectedTab = state.selectedTab)
+            SupportBottomBar(
+                selectedTab = state.selectedTab,
+                onHomeClick = onHomeClick,
+                onMemoriesClick = onMemoriesClick,
+                onActivitiesClick = onActivitiesClick,
+                onProfileClick = onProfileClick
+            )
         }
     ) { innerPadding ->
         Column(
@@ -94,7 +112,20 @@ fun SupportScreen(
 
             // Action Buttons
             Button(
-                onClick = { viewModel.callCaregiver() },
+                onClick = {
+                    viewModel.callCaregiver()
+                    val phoneToCall = state.emergencyContact.phone.trim().ifEmpty { "+8801712345678" }
+                    if (phoneToCall.isNotEmpty()) {
+                        try {
+                            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phoneToCall"))
+                            context.startActivity(intent)
+                        } catch (e: Exception) {
+                            Toast.makeText(context, "Could not open dialer: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                        }
+                    } else {
+                        Toast.makeText(context, "No caregiver phone number available", Toast.LENGTH_SHORT).show()
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
@@ -112,27 +143,11 @@ fun SupportScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Button(
-                onClick = { viewModel.callEmergencyServices() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SupportTealPrimary)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(text = "🚨", fontSize = 16.sp)
-                    Text(text = "Call Emergency Services", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
             OutlinedButton(
-                onClick = { viewModel.viewContacts() },
+                onClick = {
+                    viewModel.viewContacts()
+                    onViewContactsClick()
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
@@ -149,10 +164,39 @@ fun SupportScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedButton(
+                onClick = onHelpfulInfoClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(text = "ℹ️", fontSize = 16.sp, color = SupportTealPrimary)
+                    Text(text = "Helpful Information & Guides", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = SupportTealPrimary)
+                }
+            }
+
             Spacer(modifier = Modifier.height(20.dp))
 
             // Emergency Contact Card (white bg)
             Card(
+                onClick = {
+                    val phoneToCall = state.emergencyContact.phone.trim().ifEmpty { "+8801712345678" }
+                    if (phoneToCall.isNotEmpty()) {
+                        try {
+                            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phoneToCall"))
+                            context.startActivity(intent)
+                        } catch (_: Exception) {}
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -164,7 +208,7 @@ fun SupportScreen(
                         .padding(16.dp)
                 ) {
                     Text(
-                        text = "Emergency contact · Example data",
+                        text = "Designated Caregiver / Primary Contact",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = SupportTextGray
@@ -228,7 +272,13 @@ fun SupportScreen(
 }
 
 @Composable
-fun SupportBottomBar(selectedTab: Int) {
+fun SupportBottomBar(
+    selectedTab: Int,
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {}
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = Color.White,
@@ -241,10 +291,10 @@ fun SupportBottomBar(selectedTab: Int) {
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SupportBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0)
-            SupportBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1)
-            SupportBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2)
-            SupportBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3)
+            SupportBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0, onClick = onHomeClick)
+            SupportBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1, onClick = onMemoriesClick)
+            SupportBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2, onClick = onActivitiesClick)
+            SupportBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3, onClick = onProfileClick)
         }
     }
 }
@@ -253,13 +303,15 @@ fun SupportBottomBar(selectedTab: Int) {
 fun SupportBottomBarItem(
     icon: String,
     label: String,
-    isSelected: Boolean
+    isSelected: Boolean,
+    onClick: () -> Unit = {}
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(if (isSelected) SupportMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(text = icon, fontSize = 18.sp)

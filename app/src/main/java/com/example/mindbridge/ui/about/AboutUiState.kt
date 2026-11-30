@@ -22,5 +22,8 @@ data class AboutUiState(
         AboutLink("3", "Contact Support", "Get a little help", "💬")
     ),
     val footerQuote: String = "One moment. One memory. Together.",
-    val selectedTab: Int = 3
+    val selectedTab: Int = 3,
+    val activeDialogTitle: String? = null,
+    val activeDialogContent: String = "",
+    val navigateToSupport: Boolean = false
 )

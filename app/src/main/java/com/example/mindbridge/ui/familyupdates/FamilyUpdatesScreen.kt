@@ -137,7 +137,7 @@ fun FamilyUpdatesScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "When an approved update is added, it will appear here. Enjoy your day, Margaret.",
+                                text = "When an approved update is added, it will appear here. Enjoy your day.",
                                 fontSize = 12.sp,
                                 color = FamilyUpdatesTextGray,
                                 lineHeight = 17.sp

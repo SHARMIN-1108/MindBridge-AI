@@ -2,6 +2,7 @@ package com.example.mindbridge.ui.about
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,8 +26,8 @@ import com.example.mindbridge.ui.theme.MindbridgeTheme
 
 val AboutBackground = Color(0xFFFAF6EE)
 val AboutTealPrimary = Color(0xFF2E695F)
-val AboutTextDark = Color(0xFF1E2A38)
-val AboutTextGray = Color(0xFF5B6E80)
+val AboutTextDark = Color.Black
+val AboutTextGray = Color.Black
 val AboutCardBlueBg = Color(0xFFE4EFF5)
 val AboutMintBg = Color(0xFFCBE5DC)
 
@@ -34,29 +35,68 @@ val AboutMintBg = Color(0xFFCBE5DC)
 fun AboutScreen(
     viewModel: AboutViewModel = viewModel(),
     onBackClick: () -> Unit = {},
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {},
+    onSupportClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    if (state.navigateToSupport) {
+        onSupportClick()
+        viewModel.resetNavigation()
+    }
+
+    // Info Dialog for Terms and Privacy
+    if (state.activeDialogTitle != null) {
+        AlertDialog(
+            onDismissRequest = { viewModel.closeDialog() },
+            title = { Text(text = state.activeDialogTitle!!, fontWeight = FontWeight.Bold, color = AboutTextDark) },
+            text = {
+                Text(text = state.activeDialogContent, fontSize = 14.sp, color = AboutTextDark, lineHeight = 20.sp)
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.closeDialog() },
+                    colors = ButtonDefaults.buttonColors(containerColor = AboutTealPrimary),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text(text = "Close", color = Color.White, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(20.dp)
+        )
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = AboutBackground,
         bottomBar = {
-            AboutBottomBar(selectedTab = state.selectedTab)
+            AboutBottomBar(
+                selectedTab = state.selectedTab,
+                onHomeClick = onHomeClick,
+                onMemoriesClick = onMemoriesClick,
+                onActivitiesClick = onActivitiesClick,
+                onProfileClick = onProfileClick
+            )
         }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Top Bar: Back arrow and "About MindBridge AI" title
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                    .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
@@ -69,41 +109,6 @@ fun AboutScreen(
                     fontWeight = FontWeight.Bold,
                     color = AboutTextDark
                 )
-            }
-
-            // Top Navigation Sub-bar matching image design
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
-                shadowElevation = 1.dp
-            ) {
-                Column {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp, horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceAround,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        SubTabItem(icon = "🏠", label = "Home", isSelected = false)
-                        SubTabItem(icon = "🖼️", label = "Memories", isSelected = false)
-                        SubTabItem(icon = "🧩", label = "Activities", isSelected = false)
-                        SubTabItem(icon = "👤", label = "Profile", isSelected = true)
-                    }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        contentAlignment = Alignment.CenterEnd
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .width(70.dp)
-                                .height(3.dp)
-                                .background(AboutTextDark, RoundedCornerShape(1.5.dp))
-                        )
-                    }
-                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -150,7 +155,7 @@ fun AboutScreen(
                 fontSize = 14.sp,
                 color = AboutTextDark,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 24.dp),
+                modifier = Modifier.padding(horizontal = 16.dp),
                 lineHeight = 20.sp
             )
 
@@ -158,9 +163,7 @@ fun AboutScreen(
 
             // Disclaimer Box Card
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
@@ -176,11 +179,9 @@ fun AboutScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Links List Cards
+            // Links List Cards (Terms, Privacy, Support)
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 state.links.forEach { link ->
@@ -262,26 +263,6 @@ fun AboutScreen(
 }
 
 @Composable
-fun SubTabItem(icon: String, label: String, isSelected: Boolean) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) AboutMintBg.copy(alpha = 0.6f) else Color.Transparent)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        Text(text = icon, fontSize = 18.sp)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) AboutTealPrimary else AboutTextGray
-        )
-    }
-}
-
-@Composable
 fun AboutMiniLogo(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -297,7 +278,13 @@ fun AboutMiniLogo(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun AboutBottomBar(selectedTab: Int) {
+fun AboutBottomBar(
+    selectedTab: Int,
+    onHomeClick: () -> Unit,
+    onMemoriesClick: () -> Unit,
+    onActivitiesClick: () -> Unit,
+    onProfileClick: () -> Unit
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = Color.White,
@@ -310,10 +297,10 @@ fun AboutBottomBar(selectedTab: Int) {
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AboutBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0)
-            AboutBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1)
-            AboutBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2)
-            AboutBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3)
+            AboutBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0, onClick = onHomeClick)
+            AboutBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1, onClick = onMemoriesClick)
+            AboutBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2, onClick = onActivitiesClick)
+            AboutBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3, onClick = onProfileClick)
         }
     }
 }
@@ -322,13 +309,15 @@ fun AboutBottomBar(selectedTab: Int) {
 fun AboutBottomBarItem(
     icon: String,
     label: String,
-    isSelected: Boolean
+    isSelected: Boolean,
+    onClick: () -> Unit
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(if (isSelected) AboutMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(text = icon, fontSize = 18.sp)

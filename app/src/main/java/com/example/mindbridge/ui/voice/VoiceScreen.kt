@@ -1,6 +1,9 @@
 package com.example.mindbridge.ui.voice
 
-import androidx.compose.foundation.BorderStroke
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,18 +18,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
 
 val VoiceBackground = Color(0xFFFAF6EE)
 val VoiceTealPrimary = Color(0xFF2E695F)
-val VoiceTextDark = Color(0xFF1E2A38)
-val VoiceTextGray = Color(0xFF5B6E80)
+val VoiceTextDark = Color.Black
+val VoiceTextGray = Color.Black
 val VoiceMintBg = Color(0xFFCBE5DC)
 val VoiceCardBlueBg = Color(0xFFE4EFF5)
 val VoiceYellowBg = Color(0xFFFFF5E4)
@@ -38,6 +44,15 @@ fun VoiceScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            viewModel.toggleRecording()
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -81,13 +96,20 @@ fun VoiceScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Top Banner Card: Record a Memory
+            // Top Banner Card: Record a Memory (Interactive Recording Toggle)
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { viewModel.recordMemory() },
+                    .clickable {
+                        val permCheck = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
+                        if (permCheck == PackageManager.PERMISSION_GRANTED) {
+                            viewModel.toggleRecording()
+                        } else {
+                            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    },
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = VoiceCardBlueBg),
+                colors = CardDefaults.cardColors(containerColor = if (state.isRecording) VoiceYellowBg else VoiceCardBlueBg),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
             ) {
                 Row(
@@ -102,19 +124,19 @@ fun VoiceScreen(
                             .background(Color.White, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = "🎙️", fontSize = 20.sp)
+                        Text(text = if (state.isRecording) "⏹️" else "🎙️", fontSize = 20.sp)
                     }
                     Spacer(modifier = Modifier.width(14.dp))
                     Column {
                         Text(
-                            text = "Record a Memory",
+                            text = if (state.isRecording) "Recording... Tap to Stop & Save" else "Record a Memory",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = VoiceTextDark
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Example recording control",
+                            text = if (state.isRecording) "Duration: ${state.recordingDuration}" else "Tap to record a new voice note",
                             fontSize = 12.sp,
                             color = VoiceTextGray
                         )
@@ -124,9 +146,9 @@ fun VoiceScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Section Header: Saved voices
+            // Voice Memos List Section Header
             Text(
-                text = "Saved voices",
+                text = "Saved Voice Memos",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = VoiceTextDark
@@ -134,206 +156,152 @@ fun VoiceScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Saved Voices List Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    state.records.forEachIndexed { index, record ->
-                        Column {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = record.title,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = VoiceTextDark
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = "${record.author} · ${record.date}",
-                                        fontSize = 12.sp,
-                                        color = VoiceTextGray
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = record.duration,
-                                        fontSize = 11.sp,
-                                        color = VoiceTextGray
-                                    )
-                                }
-
-                                Column(
-                                    horizontalAlignment = Alignment.End,
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Button(
-                                        onClick = { viewModel.togglePlay(record.id) },
-                                        modifier = Modifier.height(36.dp),
-                                        shape = RoundedCornerShape(10.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = VoiceCardBlueBg),
-                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
-                                    ) {
-                                        Text(text = "▶ Play", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = VoiceTextDark)
-                                    }
-                                    Text(
-                                        text = "Delete",
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = VoiceTealPrimary,
-                                        modifier = Modifier.clickable { viewModel.requestDelete(record.id) }
-                                    )
-                                }
-                            }
-
-                            if (index < state.records.size - 1) {
-                                Spacer(modifier = Modifier.height(12.dp))
-                                HorizontalDivider(color = Color(0xFFF0F4F2), thickness = 1.dp)
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Playback Player Card (mint bg)
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = VoiceMintBg),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        text = "Playback example - Emma",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = VoiceTextDark
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .background(VoiceTealPrimary, RoundedCornerShape(10.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(text = "⏸", color = Color.White, fontSize = 16.sp)
-                        }
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp))
-                                    .background(Color.White.copy(alpha = 0.7f))
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(state.playbackProgress)
-                                        .fillMaxHeight()
-                                        .background(VoiceTealPrimary)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = state.playbackTimeText,
-                                fontSize = 11.sp,
-                                color = VoiceTextGray
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Confirmation Example Card (yellow bg) if requested
-            if (state.showDeleteConfirmationForId != null) {
-                Spacer(modifier = Modifier.height(16.dp))
+            // Voice Memo Items List or Empty State
+            if (state.voiceMemos.isEmpty()) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = VoiceYellowBg),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp)
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        Text(text = "🎙️", fontSize = 32.sp)
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Confirmation example",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = VoiceTextGray
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Delete David's recording?",
-                            fontSize = 16.sp,
+                            text = "No voice memos recorded yet.",
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = VoiceTextDark
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "This removes \"A Day by the Sea\".",
+                            text = "Tap 'Record a Memory' above to record and save your first voice note.",
                             fontSize = 13.sp,
-                            color = VoiceTextGray
+                            color = VoiceTextGray,
+                            textAlign = TextAlign.Center
                         )
-                        Spacer(modifier = Modifier.height(14.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            OutlinedButton(
-                                onClick = { viewModel.cancelDelete() },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(42.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
-                            ) {
-                                Text(text = "Keep recording", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = VoiceTextDark)
-                            }
-
-                            Button(
-                                onClick = { viewModel.confirmDelete() },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(42.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = VoiceTealPrimary)
-                            ) {
-                                Text(text = "Delete", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-                            }
-                        }
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    state.voiceMemos.forEach { memo ->
+                        VoiceMemoCard(
+                            memo = memo,
+                            onPlayClick = { viewModel.togglePlay(memo.id) },
+                            onDeleteClick = { viewModel.deleteMemo(memo.id) }
+                        )
                     }
                 }
             }
 
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Prominent Record Button at the bottom
+            Button(
+                onClick = {
+                    val permCheck = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
+                    if (permCheck == PackageManager.PERMISSION_GRANTED) {
+                        viewModel.toggleRecording()
+                    } else {
+                        permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = VoiceTealPrimary)
+            ) {
+                Text(
+                    text = if (state.isRecording) "Stop & Save Voice Note" else "🎙️ Record New Voice Note",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White
+                )
+            }
+
             Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+fun VoiceMemoCard(
+    memo: VoiceMemoItem,
+    onPlayClick: () -> Unit,
+    onDeleteClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(if (memo.isPlaying) VoiceMintBg else VoiceCardBlueBg, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = if (memo.isPlaying) "⏸️" else "▶", fontSize = 16.sp, color = VoiceTealPrimary)
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column {
+                    Text(
+                        text = memo.title,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = VoiceTextDark
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "${memo.date} · ${memo.duration}",
+                        fontSize = 12.sp,
+                        color = VoiceTextGray
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(
+                    onClick = onPlayClick,
+                    modifier = Modifier.height(36.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = VoiceCardBlueBg),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                ) {
+                    Text(text = if (memo.isPlaying) "Pause" else "Replay", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = VoiceTextDark)
+                }
+
+                TextButton(
+                    onClick = onDeleteClick,
+                    modifier = Modifier.height(36.dp)
+                ) {
+                    Text(text = "Delete", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Red)
+                }
+            }
         }
     }
 }

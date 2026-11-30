@@ -33,8 +33,8 @@ import com.example.mindbridge.ui.theme.MindbridgeTheme
 // Color definitions matching the Welcome Screen design
 val WelcomeBackground = Color(0xFFFAF6EE) // Warm cream background
 val WelcomeTealPrimary = Color(0xFF2E695F) // Deep teal for Get Started button & accents
-val WelcomeTextDark = Color(0xFF1E2A38)
-val WelcomeTextGray = Color(0xFF5B6E80)
+val WelcomeTextDark = Color.Black
+val WelcomeTextGray = Color.Black
 val WelcomeBorderColor = Color(0xFFD8E2DC)
 
 @Composable

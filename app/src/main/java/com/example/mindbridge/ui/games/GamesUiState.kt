@@ -22,5 +22,7 @@ data class GamesUiState(
         GameItem("3", "Complete the Pattern", "Choose the shape that comes next.", "🟦")
     ),
     val selectedTab: Int = 2,
-    val navigateToProgress: Boolean = false
+    val navigateToProgress: Boolean = false,
+    val navigateToGamePlay: Boolean = false,
+    val selectedGameId: String = "1"
 )

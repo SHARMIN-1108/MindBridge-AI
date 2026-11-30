@@ -1,5 +1,6 @@
 package com.example.mindbridge.ui.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -28,12 +30,13 @@ import com.example.mindbridge.ui.theme.MindbridgeTheme
 
 val HomeBackground = Color(0xFFFAF6EE)
 val HomeTealPrimary = Color(0xFF2E695F)
-val HomeTextDark = Color(0xFF1E2A38)
-val HomeTextGray = Color(0xFF5B6E80)
+val HomeTextDark = Color.Black
+val HomeTextGray = Color.Black
 val CardBlueBg = Color(0xFFE4EFF5)
 val CardMintBg = Color(0xFFCBE5DC)
 val CardYellowBg = Color(0xFFFFF5E4)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = viewModel(),
@@ -43,9 +46,15 @@ fun HomeScreen(
     onMemoryClick: () -> Unit = {},
     onRemindersClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
+    onDailyCheckInClick: () -> Unit = {},
+    onFamilyUpdatesClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        viewModel.loadDashboardData()
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -61,50 +70,56 @@ fun HomeScreen(
         },
         containerColor = HomeBackground
     ) { innerPadding ->
-        Column(
+        PullToRefreshBox(
+            isRefreshing = state.isLoading,
+            onRefresh = { viewModel.loadDashboardData() },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp)
         ) {
-            // Top Bar: MindBridge AI logo + notification bell
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // Top Bar: MindBridge AI logo + Refresh button + notification bell
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .shadow(1.dp, RoundedCornerShape(8.dp))
+                                .background(Color.White, RoundedCornerShape(8.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            HomeMiniLogo(modifier = Modifier.size(18.dp))
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "MindBridge AI",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = HomeTextDark
+                        )
+                    }
+
+                    // Notification Bell Icon Button
                     Box(
                         modifier = Modifier
-                            .size(32.dp)
-                            .shadow(1.dp, RoundedCornerShape(8.dp))
-                            .background(Color.White, RoundedCornerShape(8.dp)),
+                            .size(36.dp)
+                            .background(Color.White, CircleShape)
+                            .shadow(1.dp, CircleShape)
+                            .clickable(onClick = onRemindersClick),
                         contentAlignment = Alignment.Center
                     ) {
-                        HomeMiniLogo(modifier = Modifier.size(18.dp))
+                        Text(text = "🔔", fontSize = 16.sp)
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "MindBridge AI",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = HomeTextDark
-                    )
                 }
-
-                // Notification Bell Icon Button
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .background(Color.White, CircleShape)
-                        .shadow(1.dp, CircleShape)
-                        .clickable(onClick = onRemindersClick),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = "🔔", fontSize = 16.sp)
-                }
-            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -135,7 +150,36 @@ fun HomeScreen(
                 color = HomeTextGray
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Daily Check-in Card
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onDailyCheckInClick),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = CardBlueBg)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "🌤️", fontSize = 20.sp)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(text = "Daily Check-in", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = HomeTextDark)
+                            Text(text = "How are you feeling today?", fontSize = 12.sp, color = HomeTextGray)
+                        }
+                    }
+                    Text(text = "Check in →", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = HomeTealPrimary)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             // 2x2 Grid of Feature Cards
             Column(
@@ -209,47 +253,84 @@ fun HomeScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    state.reminders.forEach { reminder ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { viewModel.toggleReminder(reminder.id) },
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                // Checkbox icon box
-                                Box(
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(if (reminder.isCompleted) HomeTealPrimary else Color.Transparent)
-                                        .border(
-                                            width = 1.5.dp,
-                                            color = if (reminder.isCompleted) HomeTealPrimary else HomeTextGray,
-                                            shape = RoundedCornerShape(6.dp)
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (reminder.isCompleted) {
-                                        Text(text = "✓", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    if (state.reminders.isEmpty()) {
+                        Text(
+                            text = "No reminders scheduled for today.",
+                            fontSize = 13.sp,
+                            color = HomeTextGray
+                        )
+                    } else {
+                        state.reminders.forEach { reminder ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { viewModel.toggleReminder(reminder.id) },
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    // Checkbox icon box
+                                    Box(
+                                        modifier = Modifier
+                                            .size(24.dp)
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .background(if (reminder.isCompleted) HomeTealPrimary else Color.Transparent)
+                                            .border(
+                                                width = 1.5.dp,
+                                                color = if (reminder.isCompleted) HomeTealPrimary else HomeTextGray,
+                                                shape = RoundedCornerShape(6.dp)
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (reminder.isCompleted) {
+                                            Text(text = "✓", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        }
                                     }
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        text = reminder.title,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = HomeTextDark
+                                    )
                                 }
-                                Spacer(modifier = Modifier.width(12.dp))
                                 Text(
-                                    text = reminder.title,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = HomeTextDark
+                                    text = reminder.time,
+                                    fontSize = 12.sp,
+                                    color = HomeTextGray
                                 )
                             }
-                            Text(
-                                text = reminder.time,
-                                fontSize = 12.sp,
-                                color = HomeTextGray
-                            )
                         }
                     }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Family Updates Card
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onFamilyUpdatesClick),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = CardYellowBg)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "💌", fontSize = 20.sp)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(text = "Family Updates", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = HomeTextDark)
+                            Text(text = "Recent moments and messages from loved ones", fontSize = 12.sp, color = HomeTextGray)
+                        }
+                    }
+                    Text(text = "View →", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = HomeTealPrimary)
                 }
             }
 
@@ -304,6 +385,7 @@ fun HomeScreen(
             }
 
             Spacer(modifier = Modifier.height(20.dp))
+        }
         }
     }
 }

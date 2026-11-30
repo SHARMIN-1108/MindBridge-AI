@@ -1,10 +1,11 @@
 package com.example.mindbridge.ui.privacy
 
-data class SharingPref(
-    val id: String,
+import com.example.mindbridge.data.local.UserSessionManager
+
+data class FixedAccessItem(
     val title: String,
-    val subtitle: String,
-    val isEnabled: Boolean
+    val description: String,
+    val iconEmoji: String
 )
 
 /**
@@ -12,13 +13,23 @@ data class SharingPref(
  */
 data class PrivacyUiState(
     val headerTitle: String = "Your choices, clearly explained",
-    val subtitle: String = "These are example preferences, not confirmed live sharing. Review choices before making changes.",
-    val caregiverName: String = "Emma Wilson · Daughter · Example",
-    val sharingPrefs: List<SharingPref> = listOf(
-        SharingPref("1", "Shared memories · On", "Emma: selected memories", true),
-        SharingPref("2", "Voice recordings · Off", "Emma: not shared", false),
-        SharingPref("3", "Activity summaries · On", "Emma: weekly activity counts", true)
+    val subtitle: String = "Privacy preferences for ${UserSessionManager.currentUserFullName}. Review choices before making changes.",
+    val caregiverName: String = "No connected caregiver",
+    val caregiverRelationship: String = "",
+    val caregiverStatus: String = "No connection",
+    val isApproved: Boolean = false,
+    val summary: String = "Your appointed care partner helps support your daily routines, reminders, and wellness. Private AI conversations remain strictly private to you.",
+    val fixedAccessItems: List<FixedAccessItem> = listOf(
+        FixedAccessItem("Daily Routines & Schedules", "Helps keep your day on track with familiar routines.", "📅"),
+        FixedAccessItem("Reminders & Medications", "Ensures key appointments and medications are remembered.", "⏰"),
+        FixedAccessItem("Family Album & Memories", "Allows viewing and contributing photos and special moments.", "🖼️"),
+        FixedAccessItem("Safe Places & Contacts", "Keeps trusted places and family emergency contacts accessible.", "🏡"),
+        FixedAccessItem("Daily Mood & Activity Progress", "Monitors daily wellness check-ins and activity progress.", "✨"),
+        FixedAccessItem("AI Companion Conversations", "Strictly private. Caregivers cannot access your AI chats.", "🔒")
     ),
-    val showDisconnectConfirmation: Boolean = true,
+    val showDisconnectConfirmation: Boolean = false,
+    val showPermissionsDialog: Boolean = false,
+    val permissionsDialogText: String = "",
+    val selectedAccessItem: FixedAccessItem? = null,
     val selectedTab: Int = 3
 )

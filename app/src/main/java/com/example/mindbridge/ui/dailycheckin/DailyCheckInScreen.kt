@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -33,6 +32,7 @@ val CheckInMintBg = Color(0xFFCBE5DC)
 fun DailyCheckInScreen(
     viewModel: DailyCheckInViewModel = viewModel(),
     onBackClick: () -> Unit = {},
+    onSaveSuccess: () -> Unit = onBackClick,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -41,7 +41,51 @@ fun DailyCheckInScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = CheckInBackground,
         bottomBar = {
-            CheckInBottomBar(selectedTab = state.selectedTab)
+            // Sticky Bottom Action Bar
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color.White,
+                shadowElevation = 8.dp
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                        .imePadding(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Button(
+                        onClick = { viewModel.saveCheckIn { onSaveSuccess() } },
+                        enabled = !state.isSaving,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = CheckInTealPrimary)
+                    ) {
+                        Text(
+                            text = if (state.isSaving) "Saving..." else "Save Check-In",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Skip for now",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CheckInTealPrimary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.skipForNow { onBackClick() } }
+                            .padding(vertical = 4.dp)
+                    )
+                }
+            }
         }
     ) { innerPadding ->
         Column(
@@ -69,6 +113,26 @@ fun DailyCheckInScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
+
+            if (state.saveSuccessMessage != null) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = CheckInMintBg)
+                ) {
+                    Text(
+                        text = "✓ ${state.saveSuccessMessage}",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CheckInTealPrimary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        textAlign = TextAlign.Center
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+            }
 
             // Header Title & Subtitle
             Text(
@@ -102,7 +166,7 @@ fun DailyCheckInScreen(
                         colors = CardDefaults.cardColors(
                             containerColor = if (isSelected) CheckInMintBg.copy(alpha = 0.5f) else Color.White
                         ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 2.dp else 0.5.dp)
                     ) {
                         Row(
                             modifier = Modifier
@@ -112,12 +176,12 @@ fun DailyCheckInScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(text = mood.icon, fontSize = 18.sp)
-                                Spacer(modifier = Modifier.width(12.dp))
+                                Text(text = mood.icon, fontSize = 22.sp)
+                                Spacer(modifier = Modifier.width(14.dp))
                                 Text(
                                     text = mood.title,
                                     fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                                     color = CheckInTextDark
                                 )
                             }
@@ -125,11 +189,11 @@ fun DailyCheckInScreen(
                             if (isSelected) {
                                 Box(
                                     modifier = Modifier
-                                        .size(22.dp)
-                                        .background(CheckInTealPrimary, RoundedCornerShape(11.dp)),
+                                        .size(24.dp)
+                                        .background(CheckInTealPrimary, RoundedCornerShape(12.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(text = "✓", fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                                    Text(text = "✓", fontSize = 13.sp, color = Color.White, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -150,6 +214,7 @@ fun DailyCheckInScreen(
             OutlinedTextField(
                 value = state.noteText,
                 onValueChange = { viewModel.onNoteChanged(it) },
+                placeholder = { Text("How are you feeling right now?") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(90.dp),
@@ -158,91 +223,15 @@ fun DailyCheckInScreen(
                     focusedBorderColor = CheckInTealPrimary,
                     unfocusedBorderColor = Color(0xFFD8E2DC),
                     focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
+                    unfocusedContainerColor = Color.White,
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    cursorColor = Color.Black
                 )
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Save Check-In Button
-            Button(
-                onClick = { viewModel.saveCheckIn() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CheckInTealPrimary)
-            ) {
-                Text(
-                    text = "Save Check-In",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Skip for now link
-            Text(
-                text = "Skip for now",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                color = CheckInTealPrimary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { viewModel.skipForNow() }
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(30.dp))
         }
-    }
-}
-
-@Composable
-fun CheckInBottomBar(selectedTab: Int) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
-        shadowElevation = 8.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp, horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            CheckInBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0)
-            CheckInBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1)
-            CheckInBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2)
-            CheckInBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3)
-        }
-    }
-}
-
-@Composable
-fun CheckInBottomBarItem(
-    icon: String,
-    label: String,
-    isSelected: Boolean
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) CheckInMintBg.copy(alpha = 0.6f) else Color.Transparent)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        Text(text = icon, fontSize = 18.sp)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) CheckInTealPrimary else CheckInTextGray
-        )
     }
 }
 

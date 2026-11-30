@@ -1,6 +1,8 @@
 package com.example.mindbridge.ui.preferences
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -29,10 +31,15 @@ val PrefTextGray = Color(0xFF5B6E80)
 val PrefCardBlueBg = Color(0xFFE4EFF5)
 val PrefMintBg = Color(0xFFCBE5DC)
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PreferencesScreen(
     viewModel: PreferencesViewModel = viewModel(),
     onBackClick: () -> Unit = {},
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -41,7 +48,13 @@ fun PreferencesScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = PrefBackground,
         bottomBar = {
-            PrefBottomBar(selectedTab = state.selectedTab)
+            PrefBottomBar(
+                selectedTab = state.selectedTab,
+                onHomeClick = onHomeClick,
+                onMemoriesClick = onMemoriesClick,
+                onActivitiesClick = onActivitiesClick,
+                onProfileClick = onProfileClick
+            )
         }
     ) { innerPadding ->
         Column(
@@ -56,13 +69,13 @@ fun PreferencesScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = PrefTextDark, fontWeight = FontWeight.Bold)
+                IconButton(onClick = onBackClick, modifier = Modifier.size(32.dp)) {
+                    Text(text = "←", fontSize = 24.sp, color = PrefTextDark, fontWeight = FontWeight.Bold)
                 }
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = "Things I Like",
-                    fontSize = 18.sp,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = PrefTextDark
                 )
@@ -90,11 +103,46 @@ fun PreferencesScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Your choices help personalize suggestions and conversation topics. They aren't a medical assessment.",
+                        text = "Your choices help personalize suggestions and conversation topics. Tap any item to edit it anytime.",
                         fontSize = 12.sp,
                         color = PrefTextGray,
                         lineHeight = 18.sp
                     )
+                }
+            }
+
+            // Success feedback banner
+            if (state.successMessage != null) {
+                Spacer(modifier = Modifier.height(14.dp))
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { viewModel.clearSuccessMessage() },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = PrefMintBg)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = "✓", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrefTealPrimary)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = state.successMessage ?: "",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = PrefTealPrimary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "✕",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = PrefTealPrimary
+                        )
+                    }
                 }
             }
 
@@ -106,7 +154,10 @@ fun PreferencesScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 state.preferences.forEach { preference ->
-                    PreferenceCard(preference = preference, onEditClick = { viewModel.editPreference(preference.id) })
+                    PreferenceCard(
+                        preference = preference,
+                        onEditClick = { viewModel.editPreference(preference.id) }
+                    )
                 }
             }
 
@@ -117,13 +168,13 @@ fun PreferencesScreen(
                 onClick = { viewModel.savePreferences() },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
+                    .height(52.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = PrefTealPrimary)
             ) {
                 Text(
                     text = "Save My Preferences",
-                    fontSize = 15.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White
                 )
@@ -134,7 +185,7 @@ fun PreferencesScreen(
             // Footer note
             Text(
                 text = "You can change your favorites anytime.",
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 color = PrefTextGray,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
@@ -142,6 +193,118 @@ fun PreferencesScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
         }
+    }
+
+    // Edit Preference Dialog
+    if (state.showEditDialog && state.editingItem != null) {
+        val editing = state.editingItem!!
+        AlertDialog(
+            onDismissRequest = { viewModel.closeEditDialog() },
+            title = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(text = editing.icon, fontSize = 24.sp)
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "Edit ${editing.title}",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = PrefTextDark
+                    )
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Text(
+                        text = "Type your favorites below, or tap any suggestion to quickly add or remove it:",
+                        fontSize = 13.sp,
+                        color = PrefTextGray,
+                        lineHeight = 18.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = state.editingText,
+                        onValueChange = { viewModel.onEditingTextChanged(it) },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("e.g. Walking · Reading", color = Color(0xFF757575)) },
+                        textStyle = LocalTextStyle.current.copy(color = Color.Black, fontSize = 15.sp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black,
+                            focusedBorderColor = PrefTealPrimary,
+                            unfocusedBorderColor = Color(0xFFB0BEC5),
+                            focusedLabelColor = PrefTealPrimary,
+                            cursorColor = PrefTealPrimary
+                        ),
+                        singleLine = false,
+                        maxLines = 3
+                    )
+
+                    if (editing.suggestions.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Suggestions (tap to select):",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.Black
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            val currentTextLower = state.editingText.lowercase()
+                            editing.suggestions.forEach { suggestion ->
+                                val isSelected = currentTextLower.contains(suggestion.lowercase())
+                                Surface(
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = if (isSelected) Color(0xFFCBE5DC) else Color(0xFFF0F4F8),
+                                    border = if (isSelected) BorderStroke(1.5.dp, PrefTealPrimary) else BorderStroke(1.dp, Color(0xFFD0DCE5)),
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .clickable { viewModel.toggleSuggestion(suggestion) }
+                                ) {
+                                    Text(
+                                        text = if (isSelected) "✓ $suggestion" else "+ $suggestion",
+                                        fontSize = 13.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        color = Color.Black,
+                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.saveEditingItem() },
+                    colors = ButtonDefaults.buttonColors(containerColor = PrefTealPrimary),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Save", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.closeEditDialog() }) {
+                    Text("Cancel", color = PrefTextGray, fontWeight = FontWeight.Medium)
+                }
+            },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(20.dp)
+        )
     }
 }
 
@@ -151,10 +314,12 @@ fun PreferenceCard(
     onEditClick: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onEditClick),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
             modifier = Modifier
@@ -169,46 +334,61 @@ fun PreferenceCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(40.dp)
                         .background(PrefCardBlueBg, RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = preference.icon, fontSize = 16.sp)
+                    Text(text = preference.icon, fontSize = 20.sp)
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = preference.title,
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = PrefTextDark
+                        color = Color.Black
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
                     Text(
                         text = preference.subtitle,
-                        fontSize = 12.sp,
-                        color = PrefTextGray
+                        fontSize = 13.sp,
+                        color = Color(0xFF2C3E50),
+                        lineHeight = 18.sp
                     )
                 }
             }
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            Text(
-                text = "Edit",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                color = PrefTealPrimary,
-                modifier = Modifier.clickable(onClick = onEditClick)
-            )
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = PrefMintBg.copy(alpha = 0.5f),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(onClick = onEditClick)
+            ) {
+                Text(
+                    text = "Edit ✏️",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PrefTealPrimary,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
         }
     }
 }
 
 @Composable
-fun PrefBottomBar(selectedTab: Int) {
+fun PrefBottomBar(
+    selectedTab: Int,
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {}
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = Color.White,
@@ -221,10 +401,30 @@ fun PrefBottomBar(selectedTab: Int) {
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PrefBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0)
-            PrefBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1)
-            PrefBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2)
-            PrefBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3)
+            PrefBottomBarItem(
+                icon = "🏠",
+                label = "Home",
+                isSelected = selectedTab == 0,
+                onClick = onHomeClick
+            )
+            PrefBottomBarItem(
+                icon = "🖼️",
+                label = "Memories",
+                isSelected = selectedTab == 1,
+                onClick = onMemoriesClick
+            )
+            PrefBottomBarItem(
+                icon = "🧩",
+                label = "Activities",
+                isSelected = selectedTab == 2,
+                onClick = onActivitiesClick
+            )
+            PrefBottomBarItem(
+                icon = "👤",
+                label = "Profile",
+                isSelected = selectedTab == 3,
+                onClick = onProfileClick
+            )
         }
     }
 }
@@ -233,13 +433,15 @@ fun PrefBottomBar(selectedTab: Int) {
 fun PrefBottomBarItem(
     icon: String,
     label: String,
-    isSelected: Boolean
+    isSelected: Boolean,
+    onClick: () -> Unit = {}
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(if (isSelected) PrefMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(text = icon, fontSize = 18.sp)

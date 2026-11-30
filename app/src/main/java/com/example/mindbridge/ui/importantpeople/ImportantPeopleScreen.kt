@@ -36,15 +36,111 @@ val ImpPeopleYellowBg = Color(0xFFFFF5E4)
 fun ImportantPeopleScreen(
     viewModel: ImportantPeopleViewModel = viewModel(),
     onBackClick: () -> Unit = {},
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    if (state.showAddDialog) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissAddDialog() },
+            title = {
+                Text(
+                    text = "Add Important Person",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    color = Color.Black
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedTextField(
+                        value = state.newPersonName,
+                        onValueChange = { viewModel.onNewNameChanged(it) },
+                        label = { Text("Name", color = Color.Black) },
+                        textStyle = LocalTextStyle.current.copy(color = Color.Black, fontSize = 15.sp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black,
+                            focusedBorderColor = ImpPeopleTealPrimary,
+                            unfocusedBorderColor = Color(0xFFB0BEC5),
+                            focusedLabelColor = Color.Black,
+                            unfocusedLabelColor = Color(0xFF444444),
+                            cursorColor = ImpPeopleTealPrimary
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = state.newPersonRelation,
+                        onValueChange = { viewModel.onNewRelationChanged(it) },
+                        label = { Text("Relationship", color = Color.Black) },
+                        textStyle = LocalTextStyle.current.copy(color = Color.Black, fontSize = 15.sp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black,
+                            focusedBorderColor = ImpPeopleTealPrimary,
+                            unfocusedBorderColor = Color(0xFFB0BEC5),
+                            focusedLabelColor = Color.Black,
+                            unfocusedLabelColor = Color(0xFF444444),
+                            cursorColor = ImpPeopleTealPrimary
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = state.newPersonNotes,
+                        onValueChange = { viewModel.onNewNotesChanged(it) },
+                        label = { Text("Notes (e.g. afternoon calls)", color = Color.Black) },
+                        textStyle = LocalTextStyle.current.copy(color = Color.Black, fontSize = 15.sp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black,
+                            focusedBorderColor = ImpPeopleTealPrimary,
+                            unfocusedBorderColor = Color(0xFFB0BEC5),
+                            focusedLabelColor = Color.Black,
+                            unfocusedLabelColor = Color(0xFF444444),
+                            cursorColor = ImpPeopleTealPrimary
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.saveNewPerson() },
+                    colors = ButtonDefaults.buttonColors(containerColor = ImpPeopleMintBg),
+                    border = BorderStroke(1.5.dp, ImpPeopleTealPrimary),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Add", color = Color.Black, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissAddDialog() }) {
+                    Text("Cancel", color = Color.Black, fontWeight = FontWeight.Medium)
+                }
+            },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(20.dp)
+        )
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = ImpPeopleBackground,
         bottomBar = {
-            ImpPeopleBottomBar(selectedTab = state.selectedTab)
+            ImpPeopleBottomBar(
+                selectedTab = state.selectedTab,
+                onHomeClick = onHomeClick,
+                onMemoriesClick = onMemoriesClick,
+                onActivitiesClick = onActivitiesClick,
+                onProfileClick = onProfileClick
+            )
         }
     ) { innerPadding ->
         Column(
@@ -103,20 +199,21 @@ fun ImportantPeopleScreen(
                 onClick = { viewModel.addPerson() },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
+                    .height(52.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ImpPeopleTealPrimary)
+                border = BorderStroke(1.5.dp, ImpPeopleTealPrimary),
+                colors = ButtonDefaults.buttonColors(containerColor = ImpPeopleMintBg)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(text = "+", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(text = "+", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.Black)
                     Text(
                         text = "Add a Person",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
                     )
                 }
             }
@@ -203,7 +300,7 @@ fun ImportantPeopleScreen(
 
             // Footer note
             Text(
-                text = "Photo placeholders · Example people",
+                text = "Keep your loved ones and emergency contacts up to date",
                 fontSize = 11.sp,
                 color = ImpPeopleTextGray,
                 textAlign = TextAlign.Center,
@@ -252,22 +349,22 @@ fun PersonCard(
                 Column {
                     Text(
                         text = person.name,
-                        fontSize = 15.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = ImpPeopleTextDark
+                        color = Color.Black
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = person.relationship,
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = ImpPeopleTextDark
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.Black
                     )
                     Spacer(modifier = Modifier.height(1.dp))
                     Text(
                         text = person.notes,
                         fontSize = 12.sp,
-                        color = ImpPeopleTextGray
+                        color = Color(0xFF2C3E50)
                     )
                 }
             }
@@ -298,7 +395,13 @@ fun PersonCard(
 }
 
 @Composable
-fun ImpPeopleBottomBar(selectedTab: Int) {
+fun ImpPeopleBottomBar(
+    selectedTab: Int,
+    onHomeClick: () -> Unit = {},
+    onMemoriesClick: () -> Unit = {},
+    onActivitiesClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {}
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = Color.White,
@@ -311,10 +414,10 @@ fun ImpPeopleBottomBar(selectedTab: Int) {
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ImpPeopleBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0)
-            ImpPeopleBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1)
-            ImpPeopleBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2)
-            ImpPeopleBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3)
+            ImpPeopleBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0, onClick = onHomeClick)
+            ImpPeopleBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1, onClick = onMemoriesClick)
+            ImpPeopleBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2, onClick = onActivitiesClick)
+            ImpPeopleBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3, onClick = onProfileClick)
         }
     }
 }
@@ -323,13 +426,15 @@ fun ImpPeopleBottomBar(selectedTab: Int) {
 fun ImpPeopleBottomBarItem(
     icon: String,
     label: String,
-    isSelected: Boolean
+    isSelected: Boolean,
+    onClick: () -> Unit = {}
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(if (isSelected) ImpPeopleMintBg.copy(alpha = 0.6f) else Color.Transparent)
+            .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(text = icon, fontSize = 18.sp)

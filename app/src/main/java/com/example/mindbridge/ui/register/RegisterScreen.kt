@@ -12,6 +12,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,17 +23,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.common.BackendServerDialog
 
 val RegisterBackground = Color(0xFFFAF6EE)
 val RegisterTealPrimary = Color(0xFF2E695F)
-val RegisterTextDark = Color(0xFF1E2A38)
-val RegisterTextGray = Color(0xFF5B6E80)
+val RegisterTextDark = Color.Black
+val RegisterTextGray = Color.Black
 val RegisterBorderColor = Color(0xFFD8E2DC)
 
 @Composable
@@ -42,6 +44,11 @@ fun RegisterScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showServerDialog by remember { mutableStateOf(false) }
+
+    if (showServerDialog) {
+        BackendServerDialog(onDismiss = { showServerDialog = false })
+    }
 
     if (state.isRegisterSuccess) {
         onRegisterSuccess()
@@ -60,6 +67,7 @@ fun RegisterScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .systemBarsPadding()
+                .imePadding() // Automatically scrolls up when keyboard opens so typing is never hidden
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.Start
         ) {
@@ -112,7 +120,10 @@ fun RegisterScreen(
                     focusedBorderColor = RegisterTealPrimary,
                     unfocusedBorderColor = RegisterBorderColor,
                     focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
+                    unfocusedContainerColor = Color.White,
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    cursorColor = Color.Black
                 ),
                 singleLine = true,
                 trailingIcon = {
@@ -134,7 +145,10 @@ fun RegisterScreen(
                     focusedBorderColor = RegisterTealPrimary,
                     unfocusedBorderColor = RegisterBorderColor,
                     focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
+                    unfocusedContainerColor = Color.White,
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    cursorColor = Color.Black
                 ),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -157,7 +171,10 @@ fun RegisterScreen(
                     focusedBorderColor = RegisterTealPrimary,
                     unfocusedBorderColor = RegisterBorderColor,
                     focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
+                    unfocusedContainerColor = Color.White,
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    cursorColor = Color.Black
                 ),
                 singleLine = true,
                 visualTransformation = if (state.passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -189,7 +206,10 @@ fun RegisterScreen(
                     focusedBorderColor = RegisterTealPrimary,
                     unfocusedBorderColor = RegisterBorderColor,
                     focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
+                    unfocusedContainerColor = Color.White,
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    cursorColor = Color.Black
                 ),
                 singleLine = true,
                 visualTransformation = if (state.confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -307,6 +327,16 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
+            if (!state.errorMessage.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = state.errorMessage!!,
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
+                )
+            }
+
             // Create Account Button
             Button(
                 onClick = { viewModel.register() },
@@ -344,13 +374,5 @@ fun RegisterScreen(
                 )
             }
         }
-    }
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun RegisterScreenPreview() {
-    MindbridgeTheme {
-        RegisterScreen()
     }
 }

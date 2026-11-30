@@ -1,5 +1,10 @@
 package com.example.mindbridge.ui.schedule
 
+import com.example.mindbridge.data.local.UserAccountDataStore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
 data class RoutineItem(
     val id: String,
     val time: String,
@@ -17,14 +22,16 @@ enum class RoutinePeriod {
  * UI State for the Daily Schedule Screen adhering to MVVM architecture.
  */
 data class ScheduleUiState(
-    val dateText: String = "Tuesday, 13 October",
-    val subtitleText: String = "One gentle step at a time.",
-    val items: List<RoutineItem> = listOf(
-        RoutineItem("1", "8:00 AM", "Breakfast", RoutinePeriod.MORNING, true, "Done"),
-        RoutineItem("2", "10:00 AM", "Morning Walk", RoutinePeriod.MORNING, false),
-        RoutineItem("3", "12:30 PM", "Lunch", RoutinePeriod.AFTERNOON, false),
-        RoutineItem("4", "4:00 PM", "Family Call", RoutinePeriod.AFTERNOON, false, "with Emma"),
-        RoutineItem("5", "9:00 PM", "Bedtime", RoutinePeriod.EVENING, false)
-    ),
-    val selectedTab: Int = 0
+    val dateText: String = SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault()).format(Date()),
+    val subtitleText: String = "Your personal daily schedule.",
+    val isLoading: Boolean = false,
+    val items: List<RoutineItem> = emptyList(),
+    val selectedTab: Int = 0,
+    val navigateToReminders: Boolean = false,
+    val showAddRoutineDialog: Boolean = false,
+    val showCalendarDialog: Boolean = false,
+    val newRoutineTitle: String = "",
+    val newRoutineTime: String = "9:00 AM",
+    val newRoutinePeriod: RoutinePeriod = RoutinePeriod.MORNING,
+    val errorMessage: String? = null
 )

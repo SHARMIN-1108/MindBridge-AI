@@ -5,11 +5,16 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,12 +31,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mindbridge.ui.common.BackendServerDialog
 import com.example.mindbridge.ui.theme.MindbridgeTheme
 
 val LoginBackground = Color(0xFFFAF6EE)
 val LoginTealPrimary = Color(0xFF2E695F)
-val LoginTextDark = Color(0xFF1E2A38)
-val LoginTextGray = Color(0xFF5B6E80)
+val LoginTextDark = Color.Black
+val LoginTextGray = Color.Black
 val LoginBorderColor = Color(0xFFD8E2DC)
 val LoginInfoBoxBg = Color(0xFFE4EFF5)
 
@@ -44,12 +50,100 @@ fun LoginScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showServerDialog by remember { mutableStateOf(false) }
+
+    if (showServerDialog) {
+        BackendServerDialog(onDismiss = { showServerDialog = false })
+    }
 
     if (state.isLoginSuccess) {
         onLoginSuccess()
     }
     if (state.navigateToRegister) {
         onCreateAccountClick()
+    }
+
+    // Forgot / Reset Password Dialog
+    if (state.showForgotPasswordDialog) {
+        AlertDialog(
+            onDismissRequest = { viewModel.closeForgotPasswordDialog() },
+            title = { Text(text = "Reset / Update Password", fontWeight = FontWeight.Bold, color = LoginTextDark) },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(text = "Enter your email address:", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LoginTextDark)
+                    OutlinedTextField(
+                        value = state.forgotEmail,
+                        onValueChange = { viewModel.onForgotEmailChanged(it) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = LoginTealPrimary,
+                            unfocusedBorderColor = LoginBorderColor,
+                            focusedContainerColor = Color.White,
+                            unfocusedContainerColor = Color.White,
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black,
+                            cursorColor = Color.Black
+                        ),
+                        singleLine = true
+                    )
+
+                    Text(text = "Enter new password (min 8 chars):", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LoginTextDark)
+                    OutlinedTextField(
+                        value = state.newPassword,
+                        onValueChange = { viewModel.onNewPasswordChanged(it) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = LoginTealPrimary,
+                            unfocusedBorderColor = LoginBorderColor,
+                            focusedContainerColor = Color.White,
+                            unfocusedContainerColor = Color.White,
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black,
+                            cursorColor = Color.Black
+                        ),
+                        visualTransformation = if (state.newPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        singleLine = true,
+                        trailingIcon = {
+                            TextButton(onClick = { viewModel.toggleNewPasswordVisibility() }) {
+                                Text(text = if (state.newPasswordVisible) "👁" else "👁‍🗨", fontSize = 16.sp)
+                            }
+                        }
+                    )
+
+                    if (!state.forgotMessage.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = state.forgotMessage!!,
+                            fontSize = 12.sp,
+                            color = if (state.forgotMessage!!.contains("success", true)) LoginTealPrimary else MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.resetPassword() },
+                    colors = ButtonDefaults.buttonColors(containerColor = LoginTealPrimary),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text(text = "Update Password", color = Color.White, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.closeForgotPasswordDialog() }) {
+                    Text(text = "Cancel", color = LoginTextDark)
+                }
+            },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(20.dp)
+        )
     }
 
     Box(
@@ -61,9 +155,12 @@ fun LoginScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .systemBarsPadding(),
+                .systemBarsPadding()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.Start
         ) {
+            Spacer(modifier = Modifier.height(12.dp))
+
             // Top Bar: Back Arrow & "Log in" title
             Row(
                 modifier = Modifier
@@ -79,8 +176,12 @@ fun LoginScreen(
                     text = "Log in",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = LoginTextDark
+                    color = LoginTextDark,
+                    modifier = Modifier.weight(1f)
                 )
+                IconButton(onClick = { showServerDialog = true }) {
+                    Text(text = "⚙", fontSize = 18.sp)
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -142,7 +243,10 @@ fun LoginScreen(
                     focusedBorderColor = LoginTealPrimary,
                     unfocusedBorderColor = LoginBorderColor,
                     focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
+                    unfocusedContainerColor = Color.White,
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    cursorColor = Color.Black
                 ),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
@@ -167,7 +271,10 @@ fun LoginScreen(
                     focusedBorderColor = LoginTealPrimary,
                     unfocusedBorderColor = LoginBorderColor,
                     focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
+                    unfocusedContainerColor = Color.White,
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black,
+                    cursorColor = Color.Black
                 ),
                 singleLine = true,
                 visualTransformation = if (state.passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -188,7 +295,7 @@ fun LoginScreen(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = LoginTealPrimary,
-                    modifier = Modifier.clickable { /* Handle forgot password */ }
+                    modifier = Modifier.clickable { viewModel.openForgotPasswordDialog() }
                 )
             }
 
@@ -215,6 +322,41 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
+            if (!state.errorMessage.isNullOrBlank()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color(0xFFFFEBEE))
+                        .padding(10.dp)
+                ) {
+                    Text(
+                        text = state.errorMessage!!,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "⚙ Tap here to check or change Server URL",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = LoginTealPrimary,
+                        modifier = Modifier.clickable { showServerDialog = true }
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            if (!state.forgotMessage.isNullOrBlank() && !state.showForgotPasswordDialog) {
+                Text(
+                    text = state.forgotMessage!!,
+                    fontSize = 13.sp,
+                    color = LoginTealPrimary,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                )
+            }
+
             // Log In Button
             Button(
                 onClick = { viewModel.login() },
@@ -232,7 +374,7 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(20.dp))
 
             // Bottom Section: New to MindBridge AI? Create account
             Column(

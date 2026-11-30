@@ -1,15 +1,30 @@
 package com.example.mindbridge
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import com.example.mindbridge.data.local.MindBridgePrefs
+import com.example.mindbridge.data.local.UserAccountDataStore
+import com.example.mindbridge.data.repository.AuthAccountRepository
+import com.example.mindbridge.data.repository.NotificationRepository
+import com.example.mindbridge.service.AlarmNotificationSyncManager
+import com.example.mindbridge.utils.NotificationHelper
+import kotlinx.coroutines.launch
 import com.example.mindbridge.ui.about.AboutScreen
 import com.example.mindbridge.ui.about.AboutViewModel
 import com.example.mindbridge.ui.addmemory.AddMemoryScreen
@@ -20,6 +35,10 @@ import com.example.mindbridge.ui.caregiver.CaregiverScreen
 import com.example.mindbridge.ui.caregiver.CaregiverViewModel
 import com.example.mindbridge.ui.companion.CompanionScreen
 import com.example.mindbridge.ui.companion.CompanionViewModel
+import com.example.mindbridge.ui.family.FamilyConnectionScreen
+import com.example.mindbridge.ui.family.FamilyConnectionViewModel
+import com.example.mindbridge.ui.gameplay.GamePlayScreen
+import com.example.mindbridge.ui.gameplay.GamePlayViewModel
 import com.example.mindbridge.ui.games.GamesScreen
 import com.example.mindbridge.ui.games.GamesViewModel
 import com.example.mindbridge.ui.home.HomeScreen
@@ -55,11 +74,26 @@ import com.example.mindbridge.ui.theme.MindbridgeTheme
 import com.example.mindbridge.ui.voice.VoiceScreen
 import com.example.mindbridge.ui.voice.VoiceViewModel
 import com.example.mindbridge.ui.welcome.WelcomeScreen
+import com.example.mindbridge.ui.aiconversations.AiConversationsScreen
+import com.example.mindbridge.ui.aiconversations.AiConversationsViewModel
+import com.example.mindbridge.ui.dailycheckin.DailyCheckInScreen
+import com.example.mindbridge.ui.dailycheckin.DailyCheckInViewModel
+import com.example.mindbridge.ui.familyupdates.FamilyUpdatesScreen
+import com.example.mindbridge.ui.familyupdates.FamilyUpdatesViewModel
+import com.example.mindbridge.ui.helpfulinformation.HelpfulInformationScreen
+import com.example.mindbridge.ui.helpfulinformation.HelpfulInformationViewModel
+import com.example.mindbridge.ui.importantpeople.ImportantPeopleScreen
+import com.example.mindbridge.ui.importantpeople.ImportantPeopleViewModel
+import com.example.mindbridge.ui.memorydetails.MemoryDetailsScreen
+import com.example.mindbridge.ui.memorydetails.MemoryDetailsViewModel
+import com.example.mindbridge.ui.preferences.PreferencesScreen
+import com.example.mindbridge.ui.preferences.PreferencesViewModel
 import com.example.mindbridge.ui.welcome.WelcomeUiState
 import com.example.mindbridge.ui.welcome.WelcomeViewModel
 
 enum class Screen {
-    SPLASH, WELCOME, LOGIN, REGISTER, HOME, SCHEDULE, COMPANION, GAMES, MEMORY, ALBUM, VOICE, REMINDERS, PLACES, PROGRESS, CAREGIVER, SUPPORT, MY_PROFILE, SETTINGS, ADD_MEMORY, NOTIFICATIONS, PRIVACY, ABOUT
+    SPLASH, WELCOME, LOGIN, REGISTER, HOME, SCHEDULE, COMPANION, GAMES, MEMORY, ALBUM, VOICE, REMINDERS, PLACES, PROGRESS, CAREGIVER, SUPPORT, MY_PROFILE, SETTINGS, ADD_MEMORY, NOTIFICATIONS, PRIVACY, ABOUT, GAME_PLAY, FAMILY_CONNECTION,
+    MEMORY_DETAILS, AI_CONVERSATIONS, PREFERENCES, IMPORTANT_PEOPLE, HELPFUL_INFO, DAILY_CHECK_IN, FAMILY_UPDATES
 }
 
 class MainActivity : ComponentActivity() {
@@ -86,9 +120,72 @@ class MainActivity : ComponentActivity() {
     private val notificationsViewModel: NotificationsViewModel by viewModels()
     private val privacyViewModel: PrivacyViewModel by viewModels()
     private val aboutViewModel: AboutViewModel by viewModels()
+    private val gamePlayViewModel: GamePlayViewModel by viewModels()
+    private val familyConnectionViewModel: FamilyConnectionViewModel by viewModels()
+    private val memoryDetailsViewModel: MemoryDetailsViewModel by viewModels()
+    private val aiConversationsViewModel: AiConversationsViewModel by viewModels()
+    private val preferencesViewModel: PreferencesViewModel by viewModels()
+    private val importantPeopleViewModel: ImportantPeopleViewModel by viewModels()
+    private val helpfulInformationViewModel: HelpfulInformationViewModel by viewModels()
+    private val dailyCheckInViewModel: DailyCheckInViewModel by viewModels()
+    private val familyUpdatesViewModel: FamilyUpdatesViewModel by viewModels()
+
+    private var pendingNotificationTargetScreen by mutableStateOf<String?>(null)
+
+    private val requestNotificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted && MindBridgePrefs.isLoggedIn()) {
+            lifecycleScope.launch {
+                NotificationRepository.registerCurrentDeviceToken(applicationContext)
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val target = intent.getStringExtra(NotificationHelper.EXTRA_TARGET_SCREEN)
+        if (!target.isNullOrBlank()) {
+            pendingNotificationTargetScreen = target
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        NotificationHelper.createChannels(this)
+        MindBridgePrefs.init(applicationContext)
+        AuthAccountRepository.init(applicationContext)
+        UserAccountDataStore.init(applicationContext)
+
+        // Cancel any lingering test notification
+        try {
+            androidx.core.app.NotificationManagerCompat.from(applicationContext).cancel(1001)
+        } catch (_: Throwable) {}
+
+        val initialTarget = intent.getStringExtra(NotificationHelper.EXTRA_TARGET_SCREEN)
+        if (!initialTarget.isNullOrBlank()) {
+            pendingNotificationTargetScreen = initialTarget
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+
+        if (MindBridgePrefs.isLoggedIn()) {
+            lifecycleScope.launch {
+                NotificationRepository.registerCurrentDeviceToken(applicationContext)
+            }
+        }
+        AlarmNotificationSyncManager.startForegroundSync(applicationContext, lifecycleScope)
+        com.example.mindbridge.utils.AlarmScheduler.syncAllTaskAlarms(applicationContext)
+
         enableEdgeToEdge()
         setContent {
             MindbridgeTheme {
@@ -97,39 +194,205 @@ class MainActivity : ComponentActivity() {
                 val loginState by loginViewModel.uiState.collectAsStateWithLifecycle()
                 val registerState by registerViewModel.uiState.collectAsStateWithLifecycle()
 
-                var currentScreen by remember { mutableStateOf(Screen.SPLASH) }
+                val screenStack = remember { mutableStateListOf(Screen.SPLASH) }
+                val currentScreen = screenStack.lastOrNull() ?: Screen.SPLASH
+                var currentProfilePatientId by remember { mutableStateOf<Int?>(null) }
+
+                fun isUserCaregiver(): Boolean {
+                    val rawRole = MindBridgePrefs.getUserRole().lowercase().trim()
+                    return rawRole == "caregiver" || rawRole == "family_caregiver"
+                }
+
+                fun navigateTo(screen: Screen) {
+                    val isCaregiver = isUserCaregiver()
+
+                    // Role destination mapping and security guards
+                    val targetScreen = when {
+                        isCaregiver && screen == Screen.HOME -> Screen.CAREGIVER
+                        isCaregiver && (screen == Screen.COMPANION || screen == Screen.AI_CONVERSATIONS) -> return
+                        !isCaregiver && screen == Screen.CAREGIVER -> return
+                        else -> screen
+                    }
+
+                    // If navigating to Caregiver Overview as caregiver
+                    if (isCaregiver && targetScreen == Screen.CAREGIVER) {
+                        if (screenStack.lastOrNull() == Screen.CAREGIVER) {
+                            caregiverViewModel.loadOverviewData()
+                            return
+                        }
+                        val caregiverIndex = screenStack.indexOf(Screen.CAREGIVER)
+                        if (caregiverIndex != -1) {
+                            while (screenStack.size > caregiverIndex + 1) {
+                                screenStack.removeAt(screenStack.size - 1)
+                            }
+                            caregiverViewModel.loadOverviewData()
+                            return
+                        }
+                    }
+
+                    // If navigating to Patient Home as patient
+                    if (!isCaregiver && targetScreen == Screen.HOME) {
+                        if (screenStack.lastOrNull() == Screen.HOME) {
+                            homeViewModel.loadDashboardData()
+                            return
+                        }
+                        val homeIndex = screenStack.indexOf(Screen.HOME)
+                        if (homeIndex != -1) {
+                            while (screenStack.size > homeIndex + 1) {
+                                screenStack.removeAt(screenStack.size - 1)
+                            }
+                            homeViewModel.loadDashboardData()
+                            return
+                        }
+                    }
+
+                    if (screenStack.lastOrNull() != targetScreen) {
+                        screenStack.add(targetScreen)
+                    }
+                }
+
+                fun goBack() {
+                    if (screenStack.size > 1) {
+                        screenStack.removeAt(screenStack.size - 1)
+                    }
+                }
+
+                fun resetAllViewModels(isNewRegistration: Boolean = false) {
+                    currentProfilePatientId = null
+                    val email = MindBridgePrefs.getUserEmail()
+                    if (isNewRegistration && email.isNotBlank()) {
+                        UserAccountDataStore.clearForNewUser(email)
+                    }
+                    com.example.mindbridge.data.repository.ScheduleRepository.resetState()
+                    com.example.mindbridge.data.repository.MemoryRepository.resetState()
+                    com.example.mindbridge.data.repository.AlbumRepository.resetState()
+                    com.example.mindbridge.data.repository.VoiceRepository.resetState()
+                    com.example.mindbridge.data.repository.PlacesRepository.resetState()
+                    com.example.mindbridge.data.repository.DailyCheckInRepository.resetState()
+                    com.example.mindbridge.data.repository.HelpfulInfoRepository.resetState()
+                    com.example.mindbridge.data.repository.ImportantPeopleRepository.resetState()
+                    com.example.mindbridge.data.repository.CaregiverRepository.resetState()
+                    com.example.mindbridge.data.repository.SupportRepository.resetState()
+                    com.example.mindbridge.data.repository.ProgressRepository.resetState()
+
+                    welcomeViewModel.resetState()
+                    loginViewModel.resetState()
+                    registerViewModel.resetState()
+                    homeViewModel.resetState()
+                    profileViewModel.resetState()
+                    remindersViewModel.resetState()
+                    familyUpdatesViewModel.resetState()
+                    scheduleViewModel.resetState()
+                    memoryViewModel.resetState()
+                    caregiverViewModel.resetState()
+                    companionViewModel.resetState()
+                    dailyCheckInViewModel.resetState()
+                    albumViewModel.resetState()
+                    voiceViewModel.resetState()
+                    notificationsViewModel.resetState()
+                    importantPeopleViewModel.resetState()
+                    helpfulInformationViewModel.resetState()
+                    preferencesViewModel.resetState()
+                    familyConnectionViewModel.resetState()
+                    settingsViewModel.resetState()
+                    placesViewModel.resetState()
+                    privacyViewModel.resetState()
+                    supportViewModel.resetState()
+                    progressViewModel.resetState()
+                    gamesViewModel.resetState()
+                    aboutViewModel.resetState()
+                    aiConversationsViewModel.resetState()
+                    addMemoryViewModel.resetState()
+                    memoryDetailsViewModel.resetState()
+                    gamePlayViewModel.resetState()
+                }
+
+                // Handle system back press navigation
+                BackHandler(enabled = screenStack.size > 1) {
+                    goBack()
+                }
 
                 // Handle initial splash transition
                 LaunchedEffect(splashState) {
-                    if (splashState is SplashUiState.Completed) {
-                        currentScreen = Screen.WELCOME
+                    if (splashState is SplashUiState.Completed && screenStack.lastOrNull() == Screen.SPLASH) {
+                        screenStack.clear()
+                        if (MindBridgePrefs.isLoggedIn()) {
+                            val dest = if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME
+                            screenStack.add(dest)
+                        } else {
+                            screenStack.add(Screen.WELCOME)
+                        }
                     }
                 }
 
                 // Handle welcome screen navigation actions
                 LaunchedEffect(welcomeState) {
                     when (welcomeState) {
-                        is WelcomeUiState.NavigateToGetStarted -> currentScreen = Screen.REGISTER
-                        is WelcomeUiState.NavigateToLogin -> currentScreen = Screen.LOGIN
+                        is WelcomeUiState.NavigateToGetStarted -> {
+                            welcomeViewModel.resetState()
+                            navigateTo(Screen.REGISTER)
+                        }
+                        is WelcomeUiState.NavigateToLogin -> {
+                            welcomeViewModel.resetState()
+                            navigateTo(Screen.LOGIN)
+                        }
                         else -> {}
+                    }
+                }
+
+                // Handle notification tap deep navigation
+                LaunchedEffect(pendingNotificationTargetScreen, currentScreen) {
+                    val target = pendingNotificationTargetScreen
+                    if (!target.isNullOrBlank() && MindBridgePrefs.isLoggedIn() && currentScreen != Screen.SPLASH) {
+                        val dest = when (target.uppercase()) {
+                            "SCHEDULE" -> Screen.SCHEDULE
+                            "REMINDERS" -> Screen.REMINDERS
+                            "DAILY_CHECK_IN", "DAILY_CHECKIN" -> Screen.DAILY_CHECK_IN
+                            "ALBUM" -> Screen.ALBUM
+                            "MEMORY" -> Screen.MEMORY
+                            "FAMILY_UPDATES" -> Screen.FAMILY_UPDATES
+                            "FAMILY_CONNECTION", "CAREGIVER" -> Screen.FAMILY_CONNECTION
+                            "SUPPORT", "EMERGENCY" -> Screen.SUPPORT
+                            "PROGRESS" -> Screen.PROGRESS
+                            "PRIVACY" -> Screen.PRIVACY
+                            "MY_PROFILE" -> Screen.MY_PROFILE
+                            "NOTIFICATIONS" -> Screen.NOTIFICATIONS
+                            else -> Screen.NOTIFICATIONS
+                        }
+                        navigateTo(dest)
+                        pendingNotificationTargetScreen = null
                     }
                 }
 
                 // Handle login success or navigation to register
                 LaunchedEffect(loginState) {
                     if (loginState.isLoginSuccess) {
-                        currentScreen = Screen.HOME
+                        resetAllViewModels(isNewRegistration = false)
+                        lifecycleScope.launch {
+                            NotificationRepository.registerCurrentDeviceToken(applicationContext)
+                        }
+                        screenStack.clear()
+                        val dest = if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME
+                        screenStack.add(dest)
                     } else if (loginState.navigateToRegister) {
-                        currentScreen = Screen.REGISTER
+                        loginViewModel.resetState()
+                        navigateTo(Screen.REGISTER)
                     }
                 }
 
                 // Handle register success or navigation to login
                 LaunchedEffect(registerState) {
                     if (registerState.isRegisterSuccess) {
-                        currentScreen = Screen.HOME
+                        resetAllViewModels(isNewRegistration = true)
+                        lifecycleScope.launch {
+                            NotificationRepository.registerCurrentDeviceToken(applicationContext)
+                        }
+                        screenStack.clear()
+                        val dest = if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME
+                        screenStack.add(dest)
                     } else if (registerState.navigateToLogin) {
-                        currentScreen = Screen.LOGIN
+                        registerViewModel.resetState()
+                        navigateTo(Screen.LOGIN)
                     }
                 }
 
@@ -140,8 +403,14 @@ class MainActivity : ComponentActivity() {
                         }
                         Screen.WELCOME -> {
                             WelcomeScreen(
-                                onGetStartedClick = { welcomeViewModel.onGetStartedClicked() },
-                                onLoginClick = { welcomeViewModel.onLoginClicked() }
+                                onGetStartedClick = {
+                                    welcomeViewModel.resetState()
+                                    navigateTo(Screen.REGISTER)
+                                },
+                                onLoginClick = {
+                                    welcomeViewModel.resetState()
+                                    navigateTo(Screen.LOGIN)
+                                }
                             )
                         }
                         Screen.LOGIN -> {
@@ -150,14 +419,17 @@ class MainActivity : ComponentActivity() {
                                 onBackClick = {
                                     loginViewModel.resetState()
                                     welcomeViewModel.resetState()
-                                    currentScreen = Screen.WELCOME
+                                    goBack()
                                 },
                                 onLoginSuccess = {
-                                    currentScreen = Screen.HOME
+                                    resetAllViewModels(isNewRegistration = false)
+                                    screenStack.clear()
+                                    val dest = if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME
+                                    screenStack.add(dest)
                                 },
                                 onCreateAccountClick = {
                                     loginViewModel.resetState()
-                                    currentScreen = Screen.REGISTER
+                                    navigateTo(Screen.REGISTER)
                                 }
                             )
                         }
@@ -167,38 +439,35 @@ class MainActivity : ComponentActivity() {
                                 onBackClick = {
                                     registerViewModel.resetState()
                                     welcomeViewModel.resetState()
-                                    currentScreen = Screen.WELCOME
+                                    goBack()
                                 },
                                 onRegisterSuccess = {
-                                    currentScreen = Screen.HOME
+                                    resetAllViewModels(isNewRegistration = true)
+                                    screenStack.clear()
+                                    val dest = if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME
+                                    screenStack.add(dest)
                                 },
                                 onLoginClick = {
                                     registerViewModel.resetState()
-                                    currentScreen = Screen.LOGIN
+                                    navigateTo(Screen.LOGIN)
                                 }
                             )
                         }
                         Screen.HOME -> {
                             HomeScreen(
                                 viewModel = homeViewModel,
-                                onScheduleClick = {
-                                    currentScreen = Screen.SCHEDULE
-                                },
-                                onCompanionClick = {
-                                    currentScreen = Screen.COMPANION
-                                },
-                                onGamesClick = {
-                                    currentScreen = Screen.GAMES
-                                },
-                                onMemoryClick = {
-                                    currentScreen = Screen.MEMORY
-                                },
-                                onRemindersClick = {
-                                    currentScreen = Screen.REMINDERS
-                                },
+                                onScheduleClick = { navigateTo(Screen.SCHEDULE) },
+                                onCompanionClick = { navigateTo(Screen.COMPANION) },
+                                onGamesClick = { navigateTo(Screen.GAMES) },
+                                onMemoryClick = { navigateTo(Screen.MEMORY) },
+                                onRemindersClick = { navigateTo(Screen.REMINDERS) },
                                 onProfileClick = {
-                                    currentScreen = Screen.CAREGIVER
-                                }
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
+                                },
+                                onDailyCheckInClick = { navigateTo(Screen.DAILY_CHECK_IN) },
+                                onFamilyUpdatesClick = { navigateTo(Screen.FAMILY_UPDATES) }
                             )
                         }
                         Screen.SCHEDULE -> {
@@ -206,7 +475,18 @@ class MainActivity : ComponentActivity() {
                                 viewModel = scheduleViewModel,
                                 onBackClick = {
                                     scheduleViewModel.resetState()
-                                    currentScreen = Screen.HOME
+                                    goBack()
+                                },
+                                onRemindersClick = {
+                                    navigateTo(Screen.REMINDERS)
+                                },
+                                onHomeClick = { navigateTo(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME) },
+                                onMemoriesClick = { navigateTo(Screen.MEMORY) },
+                                onActivitiesClick = { navigateTo(Screen.GAMES) },
+                                onProfileClick = {
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
                                 }
                             )
                         }
@@ -215,7 +495,10 @@ class MainActivity : ComponentActivity() {
                                 viewModel = companionViewModel,
                                 onBackClick = {
                                     companionViewModel.resetState()
-                                    currentScreen = Screen.HOME
+                                    goBack()
+                                },
+                                onConversationsClick = {
+                                    navigateTo(Screen.AI_CONVERSATIONS)
                                 }
                             )
                         }
@@ -224,10 +507,20 @@ class MainActivity : ComponentActivity() {
                                 viewModel = gamesViewModel,
                                 onBackClick = {
                                     gamesViewModel.resetState()
-                                    currentScreen = Screen.HOME
+                                    goBack()
                                 },
-                                onProgressClick = {
-                                    currentScreen = Screen.PROGRESS
+                                onProgressClick = { navigateTo(Screen.PROGRESS) },
+                                onPlayClick = { gameId ->
+                                    gamePlayViewModel.loadGame(gameId)
+                                    navigateTo(Screen.GAME_PLAY)
+                                },
+                                onHomeClick = { navigateTo(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME) },
+                                onMemoriesClick = { navigateTo(Screen.MEMORY) },
+                                onActivitiesClick = { /* Already on Games */ },
+                                onProfileClick = {
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
                                 }
                             )
                         }
@@ -236,13 +529,20 @@ class MainActivity : ComponentActivity() {
                                 viewModel = memoryViewModel,
                                 onBackClick = {
                                     memoryViewModel.resetState()
-                                    currentScreen = Screen.HOME
+                                    goBack()
                                 },
-                                onAlbumClick = {
-                                    currentScreen = Screen.ALBUM
+                                onAlbumClick = { navigateTo(Screen.ALBUM) },
+                                onAddMemoryClick = { navigateTo(Screen.ADD_MEMORY) },
+                                onMemoryDetailsClick = {
+                                    navigateTo(Screen.MEMORY_DETAILS)
                                 },
-                                onAddMemoryClick = {
-                                    currentScreen = Screen.ADD_MEMORY
+                                onHomeClick = { navigateTo(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME) },
+                                onMemoriesClick = { /* Already on Memory */ },
+                                onActivitiesClick = { navigateTo(Screen.GAMES) },
+                                onProfileClick = {
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
                                 }
                             )
                         }
@@ -251,13 +551,17 @@ class MainActivity : ComponentActivity() {
                                 viewModel = albumViewModel,
                                 onBackClick = {
                                     albumViewModel.resetState()
-                                    currentScreen = Screen.MEMORY
+                                    goBack()
                                 },
-                                onVoiceClick = {
-                                    currentScreen = Screen.VOICE
-                                },
-                                onPlacesClick = {
-                                    currentScreen = Screen.PLACES
+                                onVoiceClick = { navigateTo(Screen.VOICE) },
+                                onPlacesClick = { navigateTo(Screen.PLACES) },
+                                onHomeClick = { navigateTo(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME) },
+                                onMemoriesClick = { navigateTo(Screen.MEMORY) },
+                                onActivitiesClick = { navigateTo(Screen.GAMES) },
+                                onProfileClick = {
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
                                 }
                             )
                         }
@@ -266,7 +570,7 @@ class MainActivity : ComponentActivity() {
                                 viewModel = voiceViewModel,
                                 onBackClick = {
                                     voiceViewModel.resetState()
-                                    currentScreen = Screen.ALBUM
+                                    goBack()
                                 }
                             )
                         }
@@ -275,7 +579,15 @@ class MainActivity : ComponentActivity() {
                                 viewModel = remindersViewModel,
                                 onBackClick = {
                                     remindersViewModel.resetState()
-                                    currentScreen = Screen.HOME
+                                    goBack()
+                                },
+                                onHomeClick = { navigateTo(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME) },
+                                onMemoriesClick = { navigateTo(Screen.MEMORY) },
+                                onActivitiesClick = { navigateTo(Screen.GAMES) },
+                                onProfileClick = {
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
                                 }
                             )
                         }
@@ -284,7 +596,7 @@ class MainActivity : ComponentActivity() {
                                 viewModel = placesViewModel,
                                 onBackClick = {
                                     placesViewModel.resetState()
-                                    currentScreen = Screen.ALBUM
+                                    goBack()
                                 }
                             )
                         }
@@ -293,7 +605,15 @@ class MainActivity : ComponentActivity() {
                                 viewModel = progressViewModel,
                                 onBackClick = {
                                     progressViewModel.resetState()
-                                    currentScreen = Screen.GAMES
+                                    goBack()
+                                },
+                                onHomeClick = { navigateTo(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME) },
+                                onMemoriesClick = { navigateTo(Screen.MEMORY) },
+                                onActivitiesClick = { navigateTo(Screen.GAMES) },
+                                onProfileClick = {
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
                                 }
                             )
                         }
@@ -302,31 +622,46 @@ class MainActivity : ComponentActivity() {
                                 viewModel = caregiverViewModel,
                                 onBackClick = {
                                     caregiverViewModel.resetState()
-                                    currentScreen = Screen.HOME
+                                    goBack()
                                 },
                                 onHomeClick = {
-                                    currentScreen = Screen.HOME
+                                    caregiverViewModel.loadOverviewData()
                                 },
                                 onViewMemoriesClick = {
-                                    caregiverViewModel.resetState()
-                                    currentScreen = Screen.MEMORY
+                                    memoryViewModel.refreshMemories()
+                                    navigateTo(Screen.MEMORY)
                                 },
-                                onManageRemindersClick = {
-                                    caregiverViewModel.resetState()
-                                    currentScreen = Screen.REMINDERS
+                                onAlbumClick = {
+                                    albumViewModel.refreshPhotos()
+                                    navigateTo(Screen.ALBUM)
                                 },
+                                onManageRemindersClick = { navigateTo(Screen.REMINDERS) },
+                                onProgressClick = {
+                                    progressViewModel.refreshProgress()
+                                    navigateTo(Screen.PROGRESS)
+                                },
+                                onNotificationsClick = { navigateTo(Screen.NOTIFICATIONS) },
                                 onSupportClick = {
-                                    currentScreen = Screen.SUPPORT
+                                    supportViewModel.loadSupport()
+                                    navigateTo(Screen.SUPPORT)
+                                },
+                                onContactsClick = {
+                                    importantPeopleViewModel.loadPeople()
+                                    navigateTo(Screen.IMPORTANT_PEOPLE)
                                 },
                                 onProfileClick = {
-                                    currentScreen = Screen.MY_PROFILE
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
                                 },
-                                onGamesClick = {
-                                    currentScreen = Screen.GAMES
+                                onPatientProfileClick = { patientId ->
+                                    currentProfilePatientId = patientId
+                                    profileViewModel.loadProfile(patientId)
+                                    navigateTo(Screen.MY_PROFILE)
                                 },
-                                onScheduleClick = {
-                                    currentScreen = Screen.SCHEDULE
-                                }
+                                onGamesClick = { navigateTo(Screen.GAMES) },
+                                onScheduleClick = { navigateTo(Screen.SCHEDULE) },
+                                onLinkedPatientsClick = { navigateTo(Screen.FAMILY_CONNECTION) }
                             )
                         }
                         Screen.SUPPORT -> {
@@ -334,7 +669,21 @@ class MainActivity : ComponentActivity() {
                                 viewModel = supportViewModel,
                                 onBackClick = {
                                     supportViewModel.resetState()
-                                    currentScreen = Screen.CAREGIVER
+                                    goBack()
+                                },
+                                onViewContactsClick = {
+                                    navigateTo(Screen.IMPORTANT_PEOPLE)
+                                },
+                                onHelpfulInfoClick = {
+                                    navigateTo(Screen.HELPFUL_INFO)
+                                },
+                                onHomeClick = { navigateTo(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME) },
+                                onMemoriesClick = { navigateTo(Screen.MEMORY) },
+                                onActivitiesClick = { navigateTo(Screen.GAMES) },
+                                onProfileClick = {
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
                                 }
                             )
                         }
@@ -342,11 +691,26 @@ class MainActivity : ComponentActivity() {
                             ProfileScreen(
                                 viewModel = profileViewModel,
                                 onBackClick = {
+                                    currentProfilePatientId = null
                                     profileViewModel.resetState()
-                                    currentScreen = Screen.CAREGIVER
+                                    goBack()
                                 },
-                                onSettingsClick = {
-                                    currentScreen = Screen.SETTINGS
+                                onSettingsClick = { navigateTo(Screen.SETTINGS) },
+                                onPreferencesClick = { navigateTo(Screen.PREFERENCES) },
+                                onImportantPeopleClick = { navigateTo(Screen.IMPORTANT_PEOPLE) },
+                                onFamilyConnectionClick = { navigateTo(Screen.FAMILY_CONNECTION) },
+                                onTabClick = { tab ->
+                                    when (tab) {
+                                        0 -> navigateTo(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME)
+                                        1 -> navigateTo(Screen.MEMORY)
+                                        2 -> navigateTo(Screen.GAMES)
+                                        3 -> {
+                                            if (currentProfilePatientId != null) {
+                                                currentProfilePatientId = null
+                                                profileViewModel.loadProfile(null)
+                                            }
+                                        }
+                                    }
                                 }
                             )
                         }
@@ -355,20 +719,29 @@ class MainActivity : ComponentActivity() {
                                 viewModel = settingsViewModel,
                                 onBackClick = {
                                     settingsViewModel.resetState()
-                                    currentScreen = Screen.MY_PROFILE
+                                    goBack()
+                                },
+                                onHomeClick = {
+                                    resetAllViewModels(isNewRegistration = false)
+                                    screenStack.clear()
+                                    screenStack.add(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME)
                                 },
                                 onLogoutClick = {
-                                    settingsViewModel.resetState()
-                                    currentScreen = Screen.WELCOME
+                                    settingsViewModel.logout()
+                                    com.example.mindbridge.data.local.UserSessionManager.clearSession()
+                                    resetAllViewModels(isNewRegistration = false)
+                                    screenStack.clear()
+                                    screenStack.add(Screen.WELCOME)
                                 },
-                                onNotificationsClick = {
-                                    currentScreen = Screen.NOTIFICATIONS
-                                },
-                                onPrivacyClick = {
-                                    currentScreen = Screen.PRIVACY
-                                },
-                                onAboutClick = {
-                                    currentScreen = Screen.ABOUT
+                                onNotificationsClick = { navigateTo(Screen.NOTIFICATIONS) },
+                                onPrivacyClick = { navigateTo(Screen.PRIVACY) },
+                                onAboutClick = { navigateTo(Screen.ABOUT) },
+                                onMemoriesClick = { navigateTo(Screen.MEMORY) },
+                                onActivitiesClick = { navigateTo(Screen.GAMES) },
+                                onProfileClick = {
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
                                 }
                             )
                         }
@@ -377,11 +750,11 @@ class MainActivity : ComponentActivity() {
                                 viewModel = addMemoryViewModel,
                                 onBackClick = {
                                     addMemoryViewModel.resetState()
-                                    currentScreen = Screen.MEMORY
+                                    goBack()
                                 },
                                 onSaveSuccess = {
                                     addMemoryViewModel.resetState()
-                                    currentScreen = Screen.MEMORY
+                                    goBack()
                                 }
                             )
                         }
@@ -390,7 +763,23 @@ class MainActivity : ComponentActivity() {
                                 viewModel = notificationsViewModel,
                                 onBackClick = {
                                     notificationsViewModel.resetState()
-                                    currentScreen = Screen.SETTINGS
+                                    goBack()
+                                },
+                                onNotificationClick = { item ->
+                                    val dest = when (item.type.uppercase()) {
+                                        "ROUTINE_REMINDER", "OVERDUE_TASK" -> Screen.SCHEDULE
+                                        "MEDICATION_REMINDER", "APPOINTMENT_REMINDER", "MISSED_MEDICATION" -> Screen.REMINDERS
+                                        "DAILY_CHECKIN" -> Screen.DAILY_CHECK_IN
+                                        "FAMILY_PHOTO" -> Screen.ALBUM
+                                        "MEMORY_ADDED", "VOICE_MEMORY" -> Screen.MEMORY
+                                        "FAMILY_UPDATE" -> Screen.FAMILY_UPDATES
+                                        "CAREGIVER_REQUEST", "CAREGIVER_REQUEST_STATUS" -> Screen.FAMILY_CONNECTION
+                                        "EMERGENCY" -> Screen.SUPPORT
+                                        else -> null
+                                    }
+                                    if (dest != null) {
+                                        navigateTo(dest)
+                                    }
                                 }
                             )
                         }
@@ -399,7 +788,7 @@ class MainActivity : ComponentActivity() {
                                 viewModel = privacyViewModel,
                                 onBackClick = {
                                     privacyViewModel.resetState()
-                                    currentScreen = Screen.SETTINGS
+                                    goBack()
                                 }
                             )
                         }
@@ -408,7 +797,129 @@ class MainActivity : ComponentActivity() {
                                 viewModel = aboutViewModel,
                                 onBackClick = {
                                     aboutViewModel.resetState()
-                                    currentScreen = Screen.SETTINGS
+                                    goBack()
+                                },
+                                onHomeClick = {
+                                    aboutViewModel.resetState()
+                                    navigateTo(Screen.HOME)
+                                },
+                                onMemoriesClick = { navigateTo(Screen.MEMORY) },
+                                onActivitiesClick = { navigateTo(Screen.GAMES) },
+                                onProfileClick = {
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
+                                },
+                                onSupportClick = { navigateTo(Screen.SUPPORT) }
+                            )
+                        }
+                        Screen.GAME_PLAY -> {
+                            GamePlayScreen(
+                                viewModel = gamePlayViewModel,
+                                onBackClick = {
+                                    gamePlayViewModel.resetState()
+                                    goBack()
+                                }
+                            )
+                        }
+                        Screen.FAMILY_CONNECTION -> {
+                            FamilyConnectionScreen(
+                                viewModel = familyConnectionViewModel,
+                                onBackClick = {
+                                    familyConnectionViewModel.resetState()
+                                    goBack()
+                                },
+                                onPatientProfileClick = { patientId ->
+                                    currentProfilePatientId = patientId
+                                    profileViewModel.loadProfile(patientId)
+                                    navigateTo(Screen.MY_PROFILE)
+                                },
+                                onHomeClick = { navigateTo(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME) },
+                                onMemoriesClick = { navigateTo(Screen.MEMORY) },
+                                onActivitiesClick = { navigateTo(Screen.GAMES) },
+                                onProfileClick = {
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
+                                }
+                            )
+                        }
+                        Screen.MEMORY_DETAILS -> {
+                            MemoryDetailsScreen(
+                                viewModel = memoryDetailsViewModel,
+                                onBackClick = {
+                                    memoryDetailsViewModel.resetState()
+                                    goBack()
+                                }
+                            )
+                        }
+                        Screen.AI_CONVERSATIONS -> {
+                            AiConversationsScreen(
+                                viewModel = aiConversationsViewModel,
+                                onBackClick = {
+                                    aiConversationsViewModel.resetState()
+                                    goBack()
+                                }
+                            )
+                        }
+                        Screen.PREFERENCES -> {
+                            PreferencesScreen(
+                                viewModel = preferencesViewModel,
+                                onBackClick = {
+                                    preferencesViewModel.resetState()
+                                    goBack()
+                                },
+                                onHomeClick = { navigateTo(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME) },
+                                onMemoriesClick = { navigateTo(Screen.MEMORY) },
+                                onActivitiesClick = { navigateTo(Screen.GAMES) },
+                                onProfileClick = {
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
+                                }
+                            )
+                        }
+                        Screen.IMPORTANT_PEOPLE -> {
+                            ImportantPeopleScreen(
+                                viewModel = importantPeopleViewModel,
+                                onBackClick = {
+                                    importantPeopleViewModel.resetState()
+                                    goBack()
+                                },
+                                onHomeClick = { navigateTo(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME) },
+                                onMemoriesClick = { navigateTo(Screen.MEMORY) },
+                                onActivitiesClick = { navigateTo(Screen.GAMES) },
+                                onProfileClick = {
+                                    currentProfilePatientId = null
+                                    profileViewModel.loadProfile(null)
+                                    navigateTo(Screen.MY_PROFILE)
+                                }
+                            )
+                        }
+                        Screen.HELPFUL_INFO -> {
+                            HelpfulInformationScreen(
+                                viewModel = helpfulInformationViewModel,
+                                onBackClick = {
+                                    helpfulInformationViewModel.resetState()
+                                    goBack()
+                                }
+                            )
+                        }
+                        Screen.DAILY_CHECK_IN -> {
+                            DailyCheckInScreen(
+                                viewModel = dailyCheckInViewModel,
+                                onBackClick = {
+                                    dailyCheckInViewModel.resetState()
+                                    goBack()
+                                }
+                            )
+                        }
+                        Screen.FAMILY_UPDATES -> {
+                            FamilyUpdatesScreen(
+                                viewModel = familyUpdatesViewModel,
+                                onBackClick = {
+                                    familyUpdatesViewModel.resetState()
+                                    goBack()
                                 }
                             )
                         }
@@ -416,5 +927,17 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AlarmNotificationSyncManager.startForegroundSync(applicationContext, lifecycleScope)
+        com.example.mindbridge.utils.AlarmScheduler.syncAllTaskAlarms(applicationContext)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        AlarmNotificationSyncManager.stopForegroundSync()
+        AlarmNotificationSyncManager.scheduleNextCheck(applicationContext)
     }
 }

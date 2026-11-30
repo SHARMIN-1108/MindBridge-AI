@@ -191,7 +191,12 @@ fun MemoryDetailsScreen(
                             .clickable { viewModel.playVoiceNote() },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = "▷", fontSize = 16.sp, color = MemoryDetailsTealPrimary, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = if (state.isPlayingVoice) "⏸" else "▷",
+                            fontSize = 16.sp,
+                            color = MemoryDetailsTealPrimary,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }

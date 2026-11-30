@@ -12,10 +12,6 @@ data class PlaceItem(
  */
 data class PlacesUiState(
     val subtitle: String = "Places you know, with a little help to get there.",
-    val places: List<PlaceItem> = listOf(
-        PlaceItem("1", "Home", "Your home on Willow Lane", "🏠"),
-        PlaceItem("2", "Family Home", "Emma's home - Oak Street", "🏡"),
-        PlaceItem("3", "Local Park", "Riverside Park - garden entrance", "🌳")
-    ),
+    val places: List<PlaceItem> = emptyList(),
     val selectedTab: Int = 0
 )

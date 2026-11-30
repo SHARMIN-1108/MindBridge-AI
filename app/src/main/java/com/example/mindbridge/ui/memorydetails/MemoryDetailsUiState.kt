@@ -6,10 +6,11 @@ package com.example.mindbridge.ui.memorydetails
 data class MemoryDetailsUiState(
     val title: String = "Family Picnic",
     val date: String = "18 May 2026",
-    val subtitle: String = "Emma, Lily and me in the garden.",
-    val description: String = "We shared tea and sandwiches in the sunshine. Lily helped choose flowers for the table.",
-    val associatedPeople: String = "With Margaret, Emma and Lily",
-    val voiceNoteTitle: String = "Emma's voice note",
-    val voiceNoteSubtitle: String = "0:24 · Playback example",
+    val subtitle: String = "Time together in the garden.",
+    val description: String = "We shared tea and sandwiches in the sunshine and gathered flowers for the table.",
+    val associatedPeople: String = "With Family and Loved Ones",
+    val voiceNoteTitle: String = "Family voice note",
+    val voiceNoteSubtitle: String = "0:24 · Tap to listen",
+    val isPlayingVoice: Boolean = false,
     val selectedTab: Int = 1
 )
