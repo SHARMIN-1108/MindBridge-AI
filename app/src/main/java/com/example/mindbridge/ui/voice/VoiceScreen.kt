@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.voice
+﻿package com.example.mindbridge.ui.voice
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -28,14 +28,15 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val VoiceBackground = Color(0xFFFAF6EE)
-val VoiceTealPrimary = Color(0xFF2E695F)
-val VoiceTextDark = Color.Black
-val VoiceTextGray = Color.Black
-val VoiceMintBg = Color(0xFFCBE5DC)
-val VoiceCardBlueBg = Color(0xFFE4EFF5)
-val VoiceYellowBg = Color(0xFFFFF5E4)
+val VoiceBackground get() = ThemeManager.appBackground
+val VoiceTealPrimary get() = ThemeManager.primaryColor
+val VoiceTextDark get() = ThemeManager.textDark
+val VoiceTextGray get() = ThemeManager.textMuted
+val VoiceMintBg get() = ThemeManager.cardMintBg
+val VoiceCardBlueBg get() = ThemeManager.cardBlueBg
+val VoiceYellowBg get() = ThemeManager.cardYellowBg
 
 @Composable
 fun VoiceScreen(

@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.companion
+﻿package com.example.mindbridge.ui.companion
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -26,13 +26,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val CompanionBackground = Color(0xFFFAF6EE)
-val CompanionTealPrimary = Color(0xFF2E695F)
-val CompanionTextDark = Color.Black
-val CompanionTextGray = Color.Black
-val CompanionBubbleBg = Color(0xFFFFFFFF)
-val CompanionAvatarBg = Color(0xFFE4EFF5)
+val CompanionBackground get() = ThemeManager.appBackground
+val CompanionTealPrimary get() = ThemeManager.primaryColor
+val CompanionTextDark get() = ThemeManager.textDark
+val CompanionTextGray get() = ThemeManager.textMuted
+val CompanionBubbleBg get() = ThemeManager.surfaceWhite
+val CompanionAvatarBg get() = ThemeManager.cardMintBg
 
 @Composable
 fun CompanionScreen(

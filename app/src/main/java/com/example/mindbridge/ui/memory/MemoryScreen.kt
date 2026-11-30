@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.memory
+﻿package com.example.mindbridge.ui.memory
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,13 +22,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val MemoryBackground = Color(0xFFFAF6EE)
-val MemoryTealPrimary = Color(0xFF2E695F)
-val MemoryTextDark = Color.Black
-val MemoryTextGray = Color.Black
-val MemoryMintBg = Color(0xFFCBE5DC)
-val MemoryCardBlueBg = Color(0xFFE4EFF5)
+val MemoryBackground get() = ThemeManager.appBackground
+val MemoryTealPrimary get() = ThemeManager.primaryColor
+val MemoryTextDark get() = ThemeManager.textDark
+val MemoryTextGray get() = ThemeManager.textMuted
+val MemoryMintBg get() = ThemeManager.cardMintBg
+val MemoryCardBlueBg get() = ThemeManager.cardBlueBg
 
 @Composable
 fun MemoryScreen(

@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.aiconversations
+﻿package com.example.mindbridge.ui.aiconversations
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,13 +20,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val AiConvBackground = Color(0xFFFAF6EE)
-val AiConvTealPrimary = Color(0xFF2E695F)
-val AiConvTextDark = Color(0xFF1E2A38)
-val AiConvTextGray = Color(0xFF5B6E80)
-val AiConvCardBlueBg = Color(0xFFE4EFF5)
-val AiConvMintBg = Color(0xFFCBE5DC)
+val AiConvBackground get() = ThemeManager.appBackground
+val AiConvTealPrimary get() = ThemeManager.primaryColor
+val AiConvTextDark get() = ThemeManager.textDark
+val AiConvTextGray get() = ThemeManager.textMuted
+val AiConvCardBlueBg get() = ThemeManager.cardBlueBg
+val AiConvMintBg get() = ThemeManager.cardMintBg
 
 @Composable
 fun AiConversationsScreen(

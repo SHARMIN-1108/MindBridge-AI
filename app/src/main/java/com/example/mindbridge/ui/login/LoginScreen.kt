@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.login
+﻿package com.example.mindbridge.ui.login
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -33,13 +33,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.common.BackendServerDialog
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val LoginBackground = Color(0xFFFAF6EE)
-val LoginTealPrimary = Color(0xFF2E695F)
-val LoginTextDark = Color.Black
-val LoginTextGray = Color.Black
-val LoginBorderColor = Color(0xFFD8E2DC)
-val LoginInfoBoxBg = Color(0xFFE4EFF5)
+val LoginBackground get() = ThemeManager.appBackground
+val LoginTealPrimary get() = ThemeManager.primaryColor
+val LoginTextDark get() = ThemeManager.textDark
+val LoginTextGray get() = ThemeManager.textMuted
+val LoginBorderColor get() = ThemeManager.borderColor
+val LoginInfoBoxBg get() = ThemeManager.cardInfoBg
 
 @Composable
 fun LoginScreen(

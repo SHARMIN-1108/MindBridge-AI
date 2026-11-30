@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.importantpeople
+﻿package com.example.mindbridge.ui.importantpeople
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -23,14 +23,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val ImpPeopleBackground = Color(0xFFFAF6EE)
-val ImpPeopleTealPrimary = Color(0xFF2E695F)
-val ImpPeopleTextDark = Color(0xFF1E2A38)
-val ImpPeopleTextGray = Color(0xFF5B6E80)
-val ImpPeopleCardBlueBg = Color(0xFFE4EFF5)
-val ImpPeopleMintBg = Color(0xFFCBE5DC)
-val ImpPeopleYellowBg = Color(0xFFFFF5E4)
+val ImpPeopleBackground get() = ThemeManager.appBackground
+val ImpPeopleTealPrimary get() = ThemeManager.primaryColor
+val ImpPeopleTextDark get() = ThemeManager.textDark
+val ImpPeopleTextGray get() = ThemeManager.textMuted
+val ImpPeopleCardBlueBg get() = ThemeManager.cardBlueBg
+val ImpPeopleMintBg get() = ThemeManager.cardMintBg
+val ImpPeopleYellowBg get() = ThemeManager.cardYellowBg
 
 @Composable
 fun ImportantPeopleScreen(

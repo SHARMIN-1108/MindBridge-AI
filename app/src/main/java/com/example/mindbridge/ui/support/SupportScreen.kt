@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.support
+﻿package com.example.mindbridge.ui.support
 
 import android.content.Intent
 import android.net.Uri
@@ -25,13 +25,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val SupportBackground = Color(0xFFFAF6EE)
-val SupportTealPrimary = Color(0xFF2E695F)
-val SupportTextDark = Color.Black
-val SupportTextGray = Color.Black
-val SupportMintBg = Color(0xFFCBE5DC)
-val SupportYellowBg = Color(0xFFFFF5E4)
+val SupportBackground get() = ThemeManager.appBackground
+val SupportTealPrimary get() = ThemeManager.primaryColor
+val SupportTextDark get() = ThemeManager.textDark
+val SupportTextGray get() = ThemeManager.textMuted
+val SupportMintBg get() = ThemeManager.cardMintBg
+val SupportYellowBg get() = ThemeManager.cardYellowBg
 
 @Composable
 fun SupportScreen(

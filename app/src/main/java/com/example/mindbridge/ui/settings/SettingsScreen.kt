@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.settings
+﻿package com.example.mindbridge.ui.settings
 
 import androidx.compose.foundation.BorderStroke
 import com.example.mindbridge.data.local.MindBridgePrefs
@@ -22,14 +22,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val SettingsBackground = Color(0xFFFAF6EE)
-val SettingsTealPrimary = Color(0xFF2E695F)
-val SettingsTextDark = Color.Black
-val SettingsTextGray = Color.Black
-val SettingsCardBlueBg = Color(0xFFE4EFF5)
-val SettingsMintBg = Color(0xFFCBE5DC)
-val SettingsYellowBg = Color(0xFFFFF5E4)
+val SettingsBackground get() = ThemeManager.appBackground
+val SettingsTealPrimary get() = ThemeManager.primaryColor
+val SettingsTextDark get() = ThemeManager.textDark
+val SettingsTextGray get() = ThemeManager.textMuted
+val SettingsCardBlueBg get() = ThemeManager.cardBlueBg
+val SettingsMintBg get() = ThemeManager.cardMintBg
+val SettingsYellowBg get() = ThemeManager.cardYellowBg
 
 @Composable
 fun SettingsScreen(

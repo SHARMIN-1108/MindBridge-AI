@@ -1,4 +1,4 @@
-package com.example.mindbridge.ui.helpfulinformation
+﻿package com.example.mindbridge.ui.helpfulinformation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -19,11 +19,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 
-val HelpInfoBackground = Color(0xFFFAF6EE)
-val HelpInfoTealPrimary = Color(0xFF2E695F)
-val HelpInfoTextDark = Color(0xFF1E2A38)
-val HelpInfoTextGray = Color(0xFF5B6E80)
+val HelpInfoBackground get() = ThemeManager.appBackground
+val HelpInfoTealPrimary get() = ThemeManager.primaryColor
+val HelpInfoTextDark get() = ThemeManager.textDark
+val HelpInfoTextGray get() = ThemeManager.textMuted
 val HelpInfoCardWarmBg = Color(0xFFFFF9F0)
 val HelpInfoMintBg = Color(0xFFE2F0EC)
 
