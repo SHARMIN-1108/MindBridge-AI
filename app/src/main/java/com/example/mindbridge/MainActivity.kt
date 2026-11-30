@@ -71,6 +71,7 @@ import com.example.mindbridge.ui.splash.SplashViewModel
 import com.example.mindbridge.ui.support.SupportScreen
 import com.example.mindbridge.ui.support.SupportViewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.ThemeManager
 import com.example.mindbridge.ui.voice.VoiceScreen
 import com.example.mindbridge.ui.voice.VoiceViewModel
 import com.example.mindbridge.ui.welcome.WelcomeScreen
@@ -396,7 +397,10 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                Surface(modifier = Modifier.fillMaxSize()) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = ThemeManager.appBackground
+                ) {
                     when (currentScreen) {
                         Screen.SPLASH -> {
                             SplashScreen()
