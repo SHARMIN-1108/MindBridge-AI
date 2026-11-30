@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.memorydetails
+package com.example.mindbridge.ui.memorydetails
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -26,14 +26,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.R
 import com.example.mindbridge.ui.theme.MindbridgeTheme
-import com.example.mindbridge.ui.theme.ThemeManager
 
-val MemoryDetailsBackground get() = ThemeManager.appBackground
-val MemoryDetailsTealPrimary get() = ThemeManager.primaryColor
-val MemoryDetailsTextDark get() = ThemeManager.textDark
-val MemoryDetailsTextGray get() = ThemeManager.textMuted
-val MemoryDetailsCardBlueBg get() = ThemeManager.cardBlueBg
-val MemoryDetailsMintBg get() = ThemeManager.cardMintBg
+val MemoryDetailsBackground = Color(0xFFFAF6EE)
+val MemoryDetailsTealPrimary = Color(0xFF2E695F)
+val MemoryDetailsTextDark = Color(0xFF1E2A38)
+val MemoryDetailsTextGray = Color(0xFF5B6E80)
+val MemoryDetailsCardBlueBg = Color(0xFFE4EFF5)
+val MemoryDetailsMintBg = Color(0xFFCBE5DC)
 
 @Composable
 fun MemoryDetailsScreen(

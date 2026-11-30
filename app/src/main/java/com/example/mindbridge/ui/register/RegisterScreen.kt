@@ -1,6 +1,4 @@
-﻿package com.example.mindbridge.ui.register
-
-import com.example.mindbridge.ui.theme.ThemeManager
+package com.example.mindbridge.ui.register
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -31,11 +29,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.common.BackendServerDialog
 
-val RegisterBackground get() = ThemeManager.appBackground
-val RegisterTealPrimary get() = ThemeManager.primaryColor
-val RegisterTextDark get() = ThemeManager.textDark
-val RegisterTextGray get() = ThemeManager.textMuted
-val RegisterBorderColor get() = ThemeManager.borderColor
+val RegisterBackground = Color(0xFFFAF6EE)
+val RegisterTealPrimary = Color(0xFF2E695F)
+val RegisterTextDark = Color.Black
+val RegisterTextGray = Color.Black
+val RegisterBorderColor = Color(0xFFD8E2DC)
 
 @Composable
 fun RegisterScreen(

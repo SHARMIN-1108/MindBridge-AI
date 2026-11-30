@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.addmemory
+package com.example.mindbridge.ui.addmemory
 
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -30,14 +30,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
-import com.example.mindbridge.ui.theme.ThemeManager
 
-val AddMemoryBackground get() = ThemeManager.appBackground
-val AddMemoryTealPrimary get() = ThemeManager.primaryColor
-val AddMemoryTextDark get() = ThemeManager.textDark
-val AddMemoryTextGray get() = ThemeManager.textMuted
-val AddMemoryMintBg get() = ThemeManager.cardMintBg
-val AddMemoryCardBlueBg get() = ThemeManager.cardBlueBg
+val AddMemoryBackground = Color(0xFFFAF6EE)
+val AddMemoryTealPrimary = Color(0xFF2E695F)
+val AddMemoryTextDark = Color.Black
+val AddMemoryTextGray = Color.Black
+val AddMemoryMintBg = Color(0xFFCBE5DC)
+val AddMemoryCardBlueBg = Color(0xFFE4EFF5)
 
 @Composable
 fun AddMemoryScreen(

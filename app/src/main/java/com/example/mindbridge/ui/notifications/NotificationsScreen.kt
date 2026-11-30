@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.notifications
+package com.example.mindbridge.ui.notifications
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,14 +23,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.data.network.model.NotificationItem
 import com.example.mindbridge.ui.theme.MindbridgeTheme
-import com.example.mindbridge.ui.theme.ThemeManager
 
-val NotifBackground get() = ThemeManager.appBackground
-val NotifTealPrimary get() = ThemeManager.primaryColor
-val NotifTextDark get() = ThemeManager.textDark
-val NotifTextGray get() = ThemeManager.textMuted
-val NotifMintBg get() = ThemeManager.cardMintBg
-val NotifCardBlueBg get() = ThemeManager.cardBlueBg
+val NotifBackground = Color(0xFFFAF6EE)
+val NotifTealPrimary = Color(0xFF2E695F)
+val NotifTextDark = Color(0xFF1E2A38)
+val NotifTextGray = Color(0xFF5B6E80)
+val NotifMintBg = Color(0xFFCBE5DC)
+val NotifCardBlueBg = Color(0xFFE4EFF5)
 
 @Composable
 fun NotificationsScreen(

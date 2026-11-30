@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.home
+package com.example.mindbridge.ui.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -27,15 +27,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
-import com.example.mindbridge.ui.theme.ThemeManager
 
-val HomeBackground get() = ThemeManager.appBackground
-val HomeTealPrimary get() = ThemeManager.primaryColor
-val HomeTextDark get() = ThemeManager.textDark
-val HomeTextGray get() = ThemeManager.textMuted
+val HomeBackground = Color(0xFFFAF6EE)
+val HomeTealPrimary = Color(0xFF2E695F)
+val HomeTextDark = Color.Black
+val HomeTextGray = Color.Black
 val CardBlueBg = Color(0xFFE4EFF5)
-val CardMintBg get() = ThemeManager.cardMintBg
-val CardYellowBg get() = ThemeManager.cardYellowBg
+val CardMintBg = Color(0xFFCBE5DC)
+val CardYellowBg = Color(0xFFFFF5E4)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

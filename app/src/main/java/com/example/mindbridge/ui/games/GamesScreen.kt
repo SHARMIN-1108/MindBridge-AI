@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.games
+package com.example.mindbridge.ui.games
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,13 +23,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
-import com.example.mindbridge.ui.theme.ThemeManager
 
-val GamesBackground get() = ThemeManager.appBackground
-val GamesTealPrimary get() = ThemeManager.primaryColor
-val GamesTextDark get() = ThemeManager.textDark
-val GamesTextGray get() = ThemeManager.textMuted
-val GamesCardBlueBg get() = ThemeManager.cardBlueBg
+val GamesBackground = Color(0xFFFAF6EE)
+val GamesTealPrimary = Color(0xFF2E695F)
+val GamesTextDark = Color.Black
+val GamesTextGray = Color.Black
+val GamesCardBlueBg = Color(0xFFE4EFF5)
 
 @Composable
 fun GamesScreen(

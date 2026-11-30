@@ -12,53 +12,27 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import com.example.mindbridge.data.local.MindBridgePrefs
 
 private val DarkColorScheme = darkColorScheme(
-    primary = DreamyLavenderPalette.MistyLavender,
-    secondary = DreamyLavenderPalette.DustyViolet,
-    tertiary = DreamyLavenderPalette.RoseMist,
-    background = Color(0xFF1E1926),
-    surface = Color(0xFF282233),
-    onPrimary = Color.Black,
-    onBackground = Color(0xFFF9F6FB),
-    onSurface = Color(0xFFF9F6FB)
+    primary = Purple80,
+    secondary = PurpleGrey80,
+    tertiary = Pink80
 )
 
-private val DreamyLavenderColorScheme = lightColorScheme(
-    primary = DreamyLavenderPalette.PrimaryBrand,
-    onPrimary = Color.White,
-    primaryContainer = DreamyLavenderPalette.MistyLavender,
-    onPrimaryContainer = DreamyLavenderPalette.DeepPlum,
-    secondary = DreamyLavenderPalette.DustyViolet,
-    onSecondary = Color.White,
-    tertiary = DreamyLavenderPalette.WarmPeach,
-    background = DreamyLavenderPalette.AppBackground,
-    onBackground = DreamyLavenderPalette.TextPrimary,
-    surface = Color.White,
-    onSurface = DreamyLavenderPalette.TextPrimary,
-    outline = DreamyLavenderPalette.BorderSubtle
-)
-
-private val OriginalTealColorScheme = lightColorScheme(
-    primary = Color(0xFF2E695F),
-    secondary = Color(0xFFCBE5DC),
-    tertiary = Color(0xFFFFF5E4),
-    background = Color(0xFFFAF6EE),
-    surface = Color.White,
-    onPrimary = Color.White,
-    onBackground = Color.Black,
-    onSurface = Color.Black
+private val LightColorScheme = lightColorScheme(
+    primary = Purple40,
+    secondary = PurpleGrey40,
+    tertiary = Pink40
 )
 
 @Composable
 fun MindbridgeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
+    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -66,9 +40,9 @@ fun MindbridgeTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
+
         darkTheme -> DarkColorScheme
-        ThemeManager.isLavender -> DreamyLavenderColorScheme
-        else -> OriginalTealColorScheme
+        else -> LightColorScheme
     }
 
     val textSizePref by MindBridgePrefs.textSizePreferenceFlow.collectAsState()

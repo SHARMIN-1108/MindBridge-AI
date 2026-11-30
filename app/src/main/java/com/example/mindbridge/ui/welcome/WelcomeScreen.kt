@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.welcome
+package com.example.mindbridge.ui.welcome
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -29,14 +29,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import com.example.mindbridge.R
 import com.example.mindbridge.ui.theme.MindbridgeTheme
-import com.example.mindbridge.ui.theme.ThemeManager
 
 // Color definitions matching the Welcome Screen design
-val WelcomeBackground get() = ThemeManager.appBackground // Warm cream background
-val WelcomeTealPrimary get() = ThemeManager.primaryColor // Deep teal for Get Started button & accents
-val WelcomeTextDark get() = ThemeManager.textDark
-val WelcomeTextGray get() = ThemeManager.textMuted
-val WelcomeBorderColor get() = ThemeManager.borderColor
+val WelcomeBackground = Color(0xFFFAF6EE) // Warm cream background
+val WelcomeTealPrimary = Color(0xFF2E695F) // Deep teal for Get Started button & accents
+val WelcomeTextDark = Color.Black
+val WelcomeTextGray = Color.Black
+val WelcomeBorderColor = Color(0xFFD8E2DC)
 
 @Composable
 fun WelcomeScreen(

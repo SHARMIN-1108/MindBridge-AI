@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.family
+package com.example.mindbridge.ui.family
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -24,15 +24,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.data.network.model.CaregiverConnectionDto
 import com.example.mindbridge.ui.theme.MindbridgeTheme
-import com.example.mindbridge.ui.theme.ThemeManager
 
-val FamilyBackground get() = ThemeManager.appBackground
-val FamilyTealPrimary get() = ThemeManager.primaryColor
-val FamilyTextDark get() = ThemeManager.textDark
-val FamilyTextGray get() = ThemeManager.textMuted
-val FamilyMintBg get() = ThemeManager.cardMintBg
-val FamilyCardBlueBg get() = ThemeManager.cardBlueBg
-val FamilyWarmYellowBg get() = ThemeManager.cardYellowBg
+val FamilyBackground = Color(0xFFFAF6EE)
+val FamilyTealPrimary = Color(0xFF2E695F)
+val FamilyTextDark = Color.Black
+val FamilyTextGray = Color(0xFF4A5568)
+val FamilyMintBg = Color(0xFFCBE5DC)
+val FamilyCardBlueBg = Color(0xFFE4EFF5)
+val FamilyWarmYellowBg = Color(0xFFFFF5E4)
 
 @Composable
 fun FamilyConnectionScreen(

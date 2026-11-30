@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.splash
+package com.example.mindbridge.ui.splash
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mindbridge.R
 import com.example.mindbridge.ui.theme.MindbridgeTheme
-import com.example.mindbridge.ui.theme.ThemeManager
 
 /**
  * Splash Screen composable displaying the saved image vector asset from drawable

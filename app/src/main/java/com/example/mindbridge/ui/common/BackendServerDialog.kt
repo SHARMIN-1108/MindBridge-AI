@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mindbridge.data.local.MindBridgePrefs
 import com.example.mindbridge.data.network.ApiClient
-import com.example.mindbridge.ui.theme.ThemeManager
 
 @Composable
 fun BackendServerDialog(
@@ -38,7 +37,7 @@ fun BackendServerDialog(
                 Text(
                     text = "Current Active Endpoint: $activeHost",
                     fontSize = 12.sp,
-                    color = ThemeManager.primaryColor,
+                    color = Color(0xFF2E695F),
                     fontWeight = FontWeight.Medium
                 )
                 Spacer(modifier = Modifier.height(12.dp))

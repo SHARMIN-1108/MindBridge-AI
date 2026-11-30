@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.privacy
+package com.example.mindbridge.ui.privacy
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -21,15 +21,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
-import com.example.mindbridge.ui.theme.ThemeManager
 
-val PrivacyBackground get() = ThemeManager.appBackground
-val PrivacyTealPrimary get() = ThemeManager.primaryColor
-val PrivacyTextDark get() = ThemeManager.textDark
-val PrivacyTextGray get() = ThemeManager.textMuted
-val PrivacyCardBlueBg get() = ThemeManager.cardBlueBg
-val PrivacyMintBg get() = ThemeManager.cardMintBg
-val PrivacyYellowBg get() = ThemeManager.cardYellowBg
+val PrivacyBackground = Color(0xFFFAF6EE)
+val PrivacyTealPrimary = Color(0xFF2E695F)
+val PrivacyTextDark = Color.Black
+val PrivacyTextGray = Color.Black
+val PrivacyCardBlueBg = Color(0xFFE4EFF5)
+val PrivacyMintBg = Color(0xFFCBE5DC)
+val PrivacyYellowBg = Color(0xFFFFF5E4)
 
 @Composable
 fun PrivacyScreen(

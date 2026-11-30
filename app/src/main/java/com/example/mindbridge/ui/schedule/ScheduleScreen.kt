@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.schedule
+package com.example.mindbridge.ui.schedule
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -26,16 +26,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mindbridge.ui.theme.MindbridgeTheme
-import com.example.mindbridge.ui.theme.ThemeManager
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-val ScheduleBackground get() = ThemeManager.appBackground
-val ScheduleTealPrimary get() = ThemeManager.primaryColor
-val ScheduleTextDark get() = ThemeManager.textDark
-val ScheduleTextGray get() = ThemeManager.textMuted
-val ScheduleMintBg get() = ThemeManager.cardMintBg
+val ScheduleBackground = Color(0xFFFAF6EE)
+val ScheduleTealPrimary = Color(0xFF2E695F)
+val ScheduleTextDark = Color.Black
+val ScheduleTextGray = Color.Black
+val ScheduleMintBg = Color(0xFFCBE5DC)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
