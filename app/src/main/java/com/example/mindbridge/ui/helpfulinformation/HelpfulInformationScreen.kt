@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.helpfulinformation
+package com.example.mindbridge.ui.helpfulinformation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -100,7 +100,7 @@ fun HelpfulInformationScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = HelpInfoBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             HelpInfoBottomBar(selectedTab = state.selectedTab)
         }
@@ -118,14 +118,14 @@ fun HelpfulInformationScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = HelpInfoTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "Helpful Information",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = HelpInfoTextDark
+                    color = Color.White
                 )
             }
 
@@ -136,13 +136,13 @@ fun HelpfulInformationScreen(
                 text = "A few things that help me",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = HelpInfoTextDark
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "A simple card to review with someone you trust.",
                 fontSize = 13.sp,
-                color = HelpInfoTextGray
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -276,7 +276,7 @@ fun HelpfulInformationScreen(
 fun HelpInfoBottomBar(selectedTab: Int) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ThemeManager.navBarBackground,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -313,7 +313,7 @@ fun HelpInfoBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) HelpInfoTealPrimary else HelpInfoTextGray
+            color = if (isSelected) ThemeManager.navItemSelectedColor else ThemeManager.navItemUnselectedColor
         )
     }
 }

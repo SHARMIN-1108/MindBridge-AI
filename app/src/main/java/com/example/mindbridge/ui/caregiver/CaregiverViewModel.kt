@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.mindbridge.data.local.MindBridgePrefs
 import com.example.mindbridge.data.local.UserAccountDataStore
 import com.example.mindbridge.data.local.UserSessionManager
+import com.example.mindbridge.data.network.ApiClient
 import com.example.mindbridge.data.network.model.CaregiverMedicationItem
 import com.example.mindbridge.data.repository.CaregiverRepository
 import kotlinx.coroutines.delay
@@ -92,6 +93,9 @@ class CaregiverViewModel : ViewModel() {
                                     appointments = appts
                                 )
                             }
+                            loadCognitiveProgressForPatient(overviewResponse.patientId)
+                        } else {
+                            clearCognitiveProgress()
                         }
                     }
                 }
@@ -104,6 +108,11 @@ class CaregiverViewModel : ViewModel() {
     }
 
     fun selectPatient(patientId: Int) {
+        val previousPid = MindBridgePrefs.getActivePatientId()
+        if (previousPid != null && previousPid != patientId) {
+            MindBridgePrefs.saveLocalMedicationsJson("")
+            UserAccountDataStore.saveReminders(emptyList())
+        }
         MindBridgePrefs.saveActivePatientId(patientId)
         val selected = _uiState.value.approvedPatients.find { it.patientId == patientId }
             ?: CaregiverRepository.approvedPatients.value.find { it.patientId == patientId }
@@ -216,6 +225,9 @@ class CaregiverViewModel : ViewModel() {
                             appointments = appts
                         )
                     }
+                    loadCognitiveProgressForPatient(overviewResponse.patientId)
+                } else {
+                    clearCognitiveProgress()
                 }
             }
             _uiState.update { it.copy(isLoading = false) }
@@ -474,8 +486,50 @@ class CaregiverViewModel : ViewModel() {
         _uiState.update { it.copy(navigateToReminders = true) }
     }
 
-    fun openGames() {
-        _uiState.update { it.copy(navigateToGames = true) }
+    private suspend fun loadCognitiveProgressForPatient(patientId: Int) {
+        try {
+            val res = ApiClient.apiService.getProgress(patientId)
+            if (res.isSuccessful && res.body()?.success == true) {
+                val body = res.body()!!
+                val gamesPlayed = body.gamesPlayed ?: 0
+                val totalScore = body.totalScore ?: 0
+                val highestLevel = (body.highestLevel ?: 1).coerceAtLeast(1)
+                val brainMetric = body.metrics.firstOrNull {
+                    it.title.contains("Brain", ignoreCase = true) ||
+                        it.title.contains("Game", ignoreCase = true) ||
+                        it.title.contains("Cognitive", ignoreCase = true)
+                }
+                val hasActivity = gamesPlayed > 0 || totalScore > 0
+                _uiState.update { st ->
+                    st.copy(
+                        cognitiveGamesPlayed = gamesPlayed,
+                        cognitiveTotalScore = totalScore,
+                        cognitiveHighestLevel = highestLevel,
+                        cognitiveLastActivityDate = body.dateRange?.takeIf { it.isNotBlank() },
+                        cognitiveSummaryText = brainMetric?.valueText?.takeIf { it.isNotBlank() }
+                            ?: if (hasActivity) "$totalScore pts ($gamesPlayed played)" else "",
+                        cognitiveProgressFraction = (brainMetric?.progress ?: 0f).coerceIn(0f, 1f),
+                        hasCognitiveActivity = hasActivity
+                    )
+                }
+            }
+        } catch (_: Throwable) {
+            // Preserve existing state gracefully without fabricating progress
+        }
+    }
+
+    private fun clearCognitiveProgress() {
+        _uiState.update {
+            it.copy(
+                cognitiveGamesPlayed = 0,
+                cognitiveTotalScore = 0,
+                cognitiveHighestLevel = 1,
+                cognitiveLastActivityDate = null,
+                cognitiveSummaryText = "",
+                cognitiveProgressFraction = 0f,
+                hasCognitiveActivity = false
+            )
+        }
     }
 
     fun openSchedule() {
@@ -488,7 +542,6 @@ class CaregiverViewModel : ViewModel() {
                 navigateToSupport = false,
                 navigateToMemories = false,
                 navigateToReminders = false,
-                navigateToGames = false,
                 navigateToSchedule = false
             )
         }
@@ -501,7 +554,6 @@ class CaregiverViewModel : ViewModel() {
                 navigateToSupport = false,
                 navigateToMemories = false,
                 navigateToReminders = false,
-                navigateToGames = false,
                 navigateToSchedule = false,
                 showContactDialog = false,
                 showAddContactDialog = false,

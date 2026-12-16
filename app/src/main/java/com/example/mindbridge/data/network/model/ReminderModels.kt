@@ -16,7 +16,9 @@ data class ReminderApiItem(
     @SerializedName("reminderDate") val reminderDate: String? = null,
     @SerializedName("reminderTime") val reminderTime: String? = null,
     @SerializedName("completedAt") val completedAt: String? = null,
-    @SerializedName("completedTimestamp") val completedTimestamp: String? = null
+    @SerializedName("completedTimestamp") val completedTimestamp: String? = null,
+    @SerializedName("acknowledgedAt") val acknowledgedAt: String? = null,
+    @SerializedName("acknowledgedBy") val acknowledgedBy: Int? = null
 )
 
 data class GetRemindersResponse(
@@ -73,6 +75,21 @@ data class ToggleReminderResponse(
     @SerializedName("id") val id: String? = null,
     @SerializedName("isCompleted") val isCompleted: Boolean = false,
     @SerializedName("status") val status: String? = null
+)
+
+data class AcknowledgeReminderRequest(
+    @SerializedName("id") val id: String,
+    @SerializedName("patientId") val patientId: Int? = null
+)
+
+data class AcknowledgeReminderResponse(
+    @SerializedName("success") val success: Boolean,
+    @SerializedName("message") val message: String? = null,
+    @SerializedName("id") val id: String? = null,
+    @SerializedName("isCompleted") val isCompleted: Boolean = false,
+    @SerializedName("status") val status: String? = null,
+    @SerializedName("acknowledgedAt") val acknowledgedAt: String? = null,
+    @SerializedName("acknowledgedBy") val acknowledgedBy: Int? = null
 )
 
 data class DeleteReminderRequest(

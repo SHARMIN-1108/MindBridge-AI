@@ -13,7 +13,8 @@ data class ReminderItem(
     val isToday: Boolean,
     val repeatType: String = "None",
     val category: String = "today",
-    val detailedStatus: String = "To do"
+    val detailedStatus: String = "To do",
+    val acknowledgedAt: String? = null
 )
 
 /**
@@ -24,6 +25,7 @@ data class RemindersUiState(
     val subtitleText: String = "Your personal reminders.",
     val reminders: List<ReminderItem> = emptyList(),
     val selectedTab: Int = 0, // 0 = Today, 1 = Upcoming, 2 = History
+    val medicationOnlyFilter: Boolean = false,
     val showAddDialog: Boolean = false,
     val newTitle: String = "",
     val newTime: String = "3:00 PM",

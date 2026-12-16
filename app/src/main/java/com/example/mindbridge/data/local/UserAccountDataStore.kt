@@ -91,14 +91,14 @@ object UserAccountDataStore {
     }
 
     /**
-     * Sanitizes a reminder list by removing the six legacy Figma demo/sample items.
-     * Preserves all genuine user-created reminders, both synced and unsynced.
+     * Preserves all genuine reminders (including numeric IDs 1-6 and common titles like Lunch/Breakfast).
+     * Only filters malformed blank items or explicit demo-prefixed fixtures.
      */
     fun sanitizeReminders(list: List<ReminderItem>): List<ReminderItem> {
         return list.filterNot { item ->
-            val titleClean = item.title.trim().lowercase()
+            val titleClean = item.title.trim()
             val idClean = item.id.trim()
-            (idClean in LEGACY_DEMO_REMINDER_IDS) || (titleClean in LEGACY_DEMO_REMINDER_TITLES)
+            idClean.isEmpty() || titleClean.isEmpty() || idClean.startsWith("demo_", ignoreCase = true)
         }
     }
 

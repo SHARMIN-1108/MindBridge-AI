@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.privacy
+package com.example.mindbridge.ui.privacy
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -120,7 +120,7 @@ fun PrivacyScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = PrivacyBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             PrivacyBottomBar(selectedTab = state.selectedTab)
         }
@@ -138,14 +138,14 @@ fun PrivacyScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = PrivacyTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "Privacy and Sharing",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = PrivacyTextDark
+                    color = Color.White
                 )
             }
 
@@ -156,13 +156,13 @@ fun PrivacyScreen(
                 text = state.headerTitle,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = PrivacyTextDark
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = state.subtitle,
                 fontSize = 13.sp,
-                color = PrivacyTextGray,
+                color = Color(0xFFB8F0E5),
                 lineHeight = 18.sp
             )
 
@@ -172,12 +172,14 @@ fun PrivacyScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(ThemeManager.glassyCardBackground)
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -189,7 +191,7 @@ fun PrivacyScreen(
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
-                                .background(PrivacyCardBlueBg, RoundedCornerShape(10.dp)),
+                                .background(ThemeManager.glassyTileBackground, RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(text = "👥", fontSize = 16.sp)
@@ -202,13 +204,13 @@ fun PrivacyScreen(
                                 text = "Caregiver connection",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = PrivacyTextDark
+                                color = ThemeManager.glassyTextDark
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "${state.caregiverName} · ${state.caregiverStatus}",
                                 fontSize = 12.sp,
-                                color = PrivacyTextGray
+                                color = ThemeManager.glassyTextMedium
                             )
                         }
                     }
@@ -219,10 +221,11 @@ fun PrivacyScreen(
                         onClick = { viewModel.reviewCaregiver() },
                         modifier = Modifier.height(36.dp),
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = PrivacyCardBlueBg),
+                        border = BorderStroke(1.dp, Color(0xFF72D8CB).copy(alpha = 0.6f)),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.85f)),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
                     ) {
-                        Text(text = "Review", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = PrivacyTextDark)
+                        Text(text = "Review", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ThemeManager.glassyTextDark)
                     }
                 }
             }
@@ -234,13 +237,13 @@ fun PrivacyScreen(
                 text = "Care Partner Access",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = PrivacyTextDark
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "When approved, your care partner receives fixed access to support daily care. You don't have to manage complicated individual sharing settings.",
                 fontSize = 13.sp,
-                color = PrivacyTextGray,
+                color = Color(0xFFB8F0E5),
                 lineHeight = 18.sp
             )
 
@@ -256,13 +259,15 @@ fun PrivacyScreen(
                             .fillMaxWidth()
                             .clickable { viewModel.onAccessItemClicked(item) },
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(14.dp),
+                                .background(ThemeManager.glassyCardBackground)
+                                .padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(text = item.iconEmoji, fontSize = 22.sp)
@@ -272,13 +277,13 @@ fun PrivacyScreen(
                                     text = item.title,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = PrivacyTextDark
+                                    color = ThemeManager.glassyTextDark
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = item.description,
                                     fontSize = 12.sp,
-                                    color = PrivacyTextGray,
+                                    color = ThemeManager.glassyTextMedium,
                                     lineHeight = 16.sp
                                 )
                             }
@@ -388,7 +393,7 @@ fun PrivacyScreen(
 fun PrivacyBottomBar(selectedTab: Int) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ThemeManager.navBarBackground,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -425,7 +430,7 @@ fun PrivacyBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) PrivacyTealPrimary else PrivacyTextGray
+            color = if (isSelected) ThemeManager.navItemSelectedColor else ThemeManager.navItemUnselectedColor
         )
     }
 }

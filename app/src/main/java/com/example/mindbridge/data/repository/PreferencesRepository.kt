@@ -24,8 +24,12 @@ object PreferencesRepository {
     private val _preferences = MutableStateFlow<List<PreferenceItem>>(PreferencesUiState.defaultPreferences())
     val preferences: StateFlow<List<PreferenceItem>> = _preferences.asStateFlow()
 
+    fun resetState() {
+        _preferences.value = PreferencesUiState.defaultPreferences()
+    }
+
     private fun resolvePatientId(patientId: Int?): Int? {
-        return patientId ?: if (MindBridgePrefs.getUserRole().equals("CAREGIVER", ignoreCase = true)) {
+        return patientId ?: if (MindBridgePrefs.isCaregiverRole()) {
             MindBridgePrefs.getActivePatientId()
         } else null
     }
@@ -41,9 +45,9 @@ object PreferencesRepository {
                     val jsonObject = JSONObject(jsonStr)
                     val mergedList = PreferencesUiState.defaultPreferences().map { item ->
                         if (jsonObject.has(item.id)) {
-                            item.copy(subtitle = jsonObject.optString(item.id, item.subtitle))
+                            item.copy(subtitle = jsonObject.optString(item.id, "").trim())
                         } else {
-                            item
+                            item.copy(subtitle = "")
                         }
                     }
                     _preferences.value = mergedList
@@ -51,20 +55,19 @@ object PreferencesRepository {
                     return@withContext mergedList
                 } else if (body.preferences != null) {
                     val p = body.preferences
+                    val byId = mapOf(
+                        "1" to (p.favoriteActivities ?: ""),
+                        "2" to (p.favoriteMusic ?: ""),
+                        "3" to (p.favoriteFoods ?: ""),
+                        "4" to (p.hobbies ?: ""),
+                        "5" to (p.familiarPlaces ?: ""),
+                        "6" to (p.conversationTopics ?: "")
+                    )
                     val jsonObject = JSONObject()
-                    p.favoriteActivities?.let { jsonObject.put("activities", it) }
-                    p.favoriteMusic?.let { jsonObject.put("music", it) }
-                    p.favoriteFoods?.let { jsonObject.put("food", it) }
-                    p.hobbies?.let { jsonObject.put("hobbies", it) }
-                    p.familiarPlaces?.let { jsonObject.put("places", it) }
-                    p.conversationTopics?.let { jsonObject.put("topics", it) }
+                    byId.forEach { (id, value) -> jsonObject.put(id, value.trim()) }
 
                     val mergedList = PreferencesUiState.defaultPreferences().map { item ->
-                        if (jsonObject.has(item.id)) {
-                            item.copy(subtitle = jsonObject.optString(item.id, item.subtitle))
-                        } else {
-                            item
-                        }
+                        item.copy(subtitle = byId[item.id]?.trim().orEmpty())
                     }
                     _preferences.value = mergedList
                     MindBridgePrefs.savePersonalPreferencesJson(jsonObject.toString())
@@ -82,15 +85,17 @@ object PreferencesRepository {
                 val jsonObject = JSONObject(localJson)
                 val list = PreferencesUiState.defaultPreferences().map { item ->
                     if (jsonObject.has(item.id)) {
-                        item.copy(subtitle = jsonObject.optString(item.id, item.subtitle))
-                    } else item
+                        item.copy(subtitle = jsonObject.optString(item.id, "").trim())
+                    } else item.copy(subtitle = "")
                 }
                 _preferences.value = list
                 return@withContext list
             } catch (_: Throwable) {}
         }
 
-        PreferencesUiState.defaultPreferences()
+        val emptyDefaults = PreferencesUiState.defaultPreferences()
+        _preferences.value = emptyDefaults
+        emptyDefaults
     }
 
     suspend fun savePreferences(list: List<PreferenceItem>, patientId: Int? = null): Boolean = withContext(Dispatchers.IO) {

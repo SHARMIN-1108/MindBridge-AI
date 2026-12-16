@@ -1,5 +1,9 @@
 package com.example.mindbridge.data.repository
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import com.example.mindbridge.data.local.MindBridgePrefs
 import com.example.mindbridge.data.network.ApiClient
 import com.example.mindbridge.data.network.ApiService
@@ -8,6 +12,10 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.ByteArrayOutputStream
 
 /**
  * Repository responsible for user Profile operations.
@@ -124,6 +132,72 @@ class ProfileRepository(
 
     suspend fun updateProfileName(name: String): Result<ProfileDto> {
         return updateProfileDetails(name = name)
+    }
+
+    suspend fun uploadProfilePhoto(
+        context: Context,
+        imageUriString: String,
+        name: String? = null
+    ): Result<ProfileDto> = withContext(Dispatchers.IO) {
+        try {
+            val token = MindBridgePrefs.getAuthToken()
+            if (token.isNullOrBlank()) {
+                return@withContext Result.failure(Exception("No authentication token found. Please log in again."))
+            }
+            val uri = Uri.parse(imageUriString)
+            val rawBytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: return@withContext Result.failure(Exception("Unable to read selected image"))
+
+            // Compress/resize large camera photos to stay well under PHP's 5 MB limit
+            val uploadBytes = try {
+                val decoded = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size)
+                if (decoded != null) {
+                    val maxDim = 1024
+                    val scaled = if (decoded.width > maxDim || decoded.height > maxDim) {
+                        val ratio = minOf(maxDim.toFloat() / decoded.width, maxDim.toFloat() / decoded.height)
+                        Bitmap.createScaledBitmap(
+                            decoded,
+                            (decoded.width * ratio).toInt().coerceAtLeast(1),
+                            (decoded.height * ratio).toInt().coerceAtLeast(1),
+                            true
+                        )
+                    } else {
+                        decoded
+                    }
+                    ByteArrayOutputStream().use { baos ->
+                        scaled.compress(Bitmap.CompressFormat.JPEG, 85, baos)
+                        baos.toByteArray()
+                    }
+                } else rawBytes
+            } catch (_: Throwable) {
+                rawBytes
+            }
+
+            val imageReqBody = uploadBytes.toRequestBody("image/jpeg".toMediaTypeOrNull())
+            val imagePart = MultipartBody.Part.createFormData("profile_image", "profile.jpg", imageReqBody)
+            val nameBody = name?.trim()?.takeIf { it.isNotEmpty() }
+                ?.toRequestBody("text/plain".toMediaTypeOrNull())
+
+            val response = apiService.updateProfileWithPhoto(
+                name = nameBody,
+                profileImage = imagePart,
+                authHeader = "Bearer $token"
+            )
+            if (response.isSuccessful && response.body() != null) {
+                val body = response.body()!!
+                if (body.success && body.profile != null) {
+                    Result.success(body.profile)
+                } else {
+                    Result.failure(Exception(body.message ?: "Failed to upload profile photo"))
+                }
+            } else {
+                val msg = parseErrorMessage(response.errorBody()?.string())
+                Result.failure(Exception(msg))
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("ProfileRepository", "uploadProfilePhoto error: ${e.message}", e)
+            Result.failure(Exception("Unable to upload photo: ${e.localizedMessage ?: "Network error"}"))
+        }
     }
 
     private fun parseErrorMessage(errorJson: String?): String {

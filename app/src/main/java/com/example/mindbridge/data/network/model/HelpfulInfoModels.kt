@@ -13,7 +13,8 @@ data class HelpfulInfoDto(
     val phoneNumber: String = "",
     val communicationStyle: String = "",
     val importantNotes: String = "",
-    val noticeText: String = ""
+    val noticeText: String = "",
+    val updatedByRole: String? = null
 )
 
 data class SaveHelpfulInfoRequest(
@@ -22,6 +23,7 @@ data class SaveHelpfulInfoRequest(
     val phoneNumber: String? = null,
     val communicationStyle: String? = null,
     val importantNotes: String? = null,
-    @SerializedName("patient_id") val patientId: Int? = null
+    @SerializedName("patient_id") val patientId: Int? = null,
+    val updatedByRole: String? = null
 )
 

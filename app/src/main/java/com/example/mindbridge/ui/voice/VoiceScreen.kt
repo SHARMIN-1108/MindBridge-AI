@@ -1,9 +1,10 @@
-﻿package com.example.mindbridge.ui.voice
+package com.example.mindbridge.ui.voice
 
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -57,7 +58,7 @@ fun VoiceScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = VoiceBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             VoiceBottomBar(selectedTab = state.selectedTab)
         }
@@ -75,14 +76,14 @@ fun VoiceScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = VoiceTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "Memories in Their Voice",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = VoiceTextDark
+                    color = Color.White
                 )
             }
 
@@ -92,7 +93,7 @@ fun VoiceScreen(
             Text(
                 text = state.subtitle,
                 fontSize = 13.sp,
-                color = VoiceTextGray
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -152,7 +153,7 @@ fun VoiceScreen(
                 text = "Saved Voice Memos",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = VoiceTextDark
+                color = Color.White
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -242,12 +243,14 @@ fun VoiceMemoCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
                 .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -259,7 +262,7 @@ fun VoiceMemoCard(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .background(if (memo.isPlaying) VoiceMintBg else VoiceCardBlueBg, CircleShape),
+                        .background(ThemeManager.glassyTileBackground, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(text = if (memo.isPlaying) "⏸️" else "▶", fontSize = 16.sp, color = VoiceTealPrimary)
@@ -272,13 +275,13 @@ fun VoiceMemoCard(
                         text = memo.title,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = VoiceTextDark
+                        color = ThemeManager.glassyTextDark
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "${memo.date} · ${memo.duration}",
                         fontSize = 12.sp,
-                        color = VoiceTextGray
+                        color = ThemeManager.glassyTextMedium
                     )
                 }
             }
@@ -290,17 +293,18 @@ fun VoiceMemoCard(
                     onClick = onPlayClick,
                     modifier = Modifier.height(36.dp),
                     shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = VoiceCardBlueBg),
+                    border = BorderStroke(1.dp, Color(0xFF72D8CB).copy(alpha = 0.6f)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.85f)),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
                 ) {
-                    Text(text = if (memo.isPlaying) "Pause" else "Replay", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = VoiceTextDark)
+                    Text(text = if (memo.isPlaying) "Pause" else "Replay", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ThemeManager.glassyTextDark)
                 }
 
                 TextButton(
                     onClick = onDeleteClick,
                     modifier = Modifier.height(36.dp)
                 ) {
-                    Text(text = "Delete", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Red)
+                    Text(text = "Delete", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFC62828))
                 }
             }
         }
@@ -311,7 +315,7 @@ fun VoiceMemoCard(
 fun VoiceBottomBar(selectedTab: Int) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ThemeManager.navBarBackground,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -348,7 +352,7 @@ fun VoiceBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) VoiceTealPrimary else VoiceTextGray
+            color = if (isSelected) ThemeManager.navItemSelectedColor else ThemeManager.navItemUnselectedColor
         )
     }
 }

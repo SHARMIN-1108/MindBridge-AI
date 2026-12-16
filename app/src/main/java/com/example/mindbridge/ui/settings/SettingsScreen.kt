@@ -1,8 +1,9 @@
-﻿package com.example.mindbridge.ui.settings
+package com.example.mindbridge.ui.settings
 
 import androidx.compose.foundation.BorderStroke
 import com.example.mindbridge.data.local.MindBridgePrefs
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -21,8 +22,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mindbridge.ui.theme.MidnightBluePalette
 import com.example.mindbridge.ui.theme.MindbridgeTheme
+import com.example.mindbridge.ui.theme.RichMintTealPalette
 import com.example.mindbridge.ui.theme.ThemeManager
+import com.example.mindbridge.ui.theme.ThemePreset
 
 val SettingsBackground get() = ThemeManager.appBackground
 val SettingsTealPrimary get() = ThemeManager.primaryColor
@@ -44,9 +48,11 @@ fun SettingsScreen(
     onMemoriesClick: () -> Unit = {},
     onActivitiesClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
+    onSwitchAccountClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val activeThemePreset by MindBridgePrefs.themePresetFlow.collectAsStateWithLifecycle()
 
     if (state.navigateToNotifications) {
         onNotificationsClick()
@@ -96,7 +102,7 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { viewModel.closeDialogs() }) { Text("Cancel", color = SettingsTextDark) }
             },
-            containerColor = Color.White,
+            containerColor = ThemeManager.surfaceWhite,
             shape = RoundedCornerShape(20.dp)
         )
     }
@@ -132,7 +138,7 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { viewModel.closeDialogs() }) { Text("Cancel", color = SettingsTextDark) }
             },
-            containerColor = Color.White,
+            containerColor = ThemeManager.surfaceWhite,
             shape = RoundedCornerShape(20.dp)
         )
     }
@@ -160,14 +166,14 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { viewModel.closeDialogs() }) { Text("Cancel", color = SettingsTextDark) }
             },
-            containerColor = Color.White,
+            containerColor = ThemeManager.surfaceWhite,
             shape = RoundedCornerShape(20.dp)
         )
     }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = SettingsBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             SettingsBottomBar(
                 selectedTab = state.selectedTab,
@@ -191,18 +197,65 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = SettingsTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "Settings",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = SettingsTextDark
+                    color = Color.White
                 )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
+
+            // Theme Appearance Selector (Midnight Blue vs Original Mint)
+            Text(
+                text = "Theme Appearance",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = ThemeManager.headerTextOnDark
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Switch between Midnight Blue and Original Mint anytime",
+                fontSize = 12.sp,
+                color = ThemeManager.subtitleOnDark
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                ThemePreviewCard(
+                    title = "🌌 Midnight Blue",
+                    subtitle = "Navy, electric blue & cyan",
+                    swatches = listOf(
+                        MidnightBluePalette.Background,
+                        MidnightBluePalette.ElectricBlue,
+                        MidnightBluePalette.Cyan
+                    ),
+                    isSelected = activeThemePreset == ThemePreset.MIDNIGHT_BLUE,
+                    onClick = { viewModel.selectTheme(ThemePreset.MIDNIGHT_BLUE) },
+                    modifier = Modifier.weight(1f)
+                )
+                ThemePreviewCard(
+                    title = "🌿 Original Mint",
+                    subtitle = "Classic mint & deep teal",
+                    swatches = listOf(
+                        RichMintTealPalette.DarkTeal,
+                        RichMintTealPalette.Teal,
+                        RichMintTealPalette.Aqua
+                    ),
+                    isSelected = activeThemePreset == ThemePreset.RICH_DARK_TEAL,
+                    onClick = { viewModel.selectTheme(ThemePreset.RICH_DARK_TEAL) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
 
             // Settings Items List
             Column(
@@ -262,12 +315,26 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Previously Logged In / Saved Accounts Section
-            Text(
-                text = "Previously Logged In Accounts",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = SettingsTextDark
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Previously Logged In Accounts",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+                TextButton(onClick = onSwitchAccountClick) {
+                    Text(
+                        text = "Switch / Manage →",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFFB8F0E5)
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(10.dp))
 
             Column(
@@ -279,7 +346,7 @@ fun SettingsScreen(
                     Text(
                         text = "No saved accounts",
                         fontSize = 13.sp,
-                        color = SettingsTextGray,
+                        color = Color(0xFFB8F0E5),
                         modifier = Modifier.padding(vertical = 4.dp)
                     )
                 } else {
@@ -289,14 +356,16 @@ fun SettingsScreen(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(enabled = !isCurrent) { viewModel.switchToAccount(acc.email) },
+                                .clickable { onSwitchAccountClick() },
                             shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = if (isCurrent) SettingsMintBg.copy(alpha = 0.5f) else Color.White),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .background(ThemeManager.glassyCardBackground)
                                     .padding(16.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
@@ -323,7 +392,7 @@ fun SettingsScreen(
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
-                                            text = acc.email,
+                                            text = com.example.mindbridge.data.repository.AuthAccountRepository.maskEmail(acc.email),
                                             fontSize = 12.sp,
                                             color = SettingsTextGray
                                         )
@@ -347,13 +416,13 @@ fun SettingsScreen(
                                     }
                                 } else {
                                     Button(
-                                        onClick = { viewModel.switchToAccount(acc.email) },
+                                        onClick = onSwitchAccountClick,
                                         modifier = Modifier.height(36.dp),
                                         shape = RoundedCornerShape(10.dp),
                                         colors = ButtonDefaults.buttonColors(containerColor = SettingsTealPrimary),
                                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
                                     ) {
-                                        Text(text = "Switch", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                                        Text(text = "Verify & Switch", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                                     }
                                 }
                             }
@@ -484,12 +553,14 @@ fun SettingCard(
             .fillMaxWidth()
             .clickable(onClick = onOpenClick),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
                 .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -500,11 +571,12 @@ fun SettingCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
-                        .background(SettingsCardBlueBg, RoundedCornerShape(10.dp)),
+                        .size(38.dp)
+                        .background(ThemeManager.glassyTileBackground, RoundedCornerShape(10.dp))
+                        .border(1.dp, ThemeManager.glassyTileBorder, RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = setting.icon.ifEmpty { setting.iconEmoji }, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = SettingsTealPrimary)
+                    Text(text = setting.icon.ifEmpty { setting.iconEmoji }, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = SettingsTealPrimary)
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
@@ -512,15 +584,15 @@ fun SettingCard(
                 Column {
                     Text(
                         text = setting.title,
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = SettingsTextDark
+                        color = ThemeManager.glassyTextDark
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = setting.subtitle,
                         fontSize = 12.sp,
-                        color = SettingsTextGray
+                        color = ThemeManager.glassyTextMedium
                     )
                 }
             }
@@ -531,11 +603,82 @@ fun SettingCard(
                 onClick = onOpenClick,
                 modifier = Modifier.height(36.dp),
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SettingsCardBlueBg),
+                border = BorderStroke(1.dp, ThemeManager.glassyTileBorder),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (ThemeManager.isMidnightBlue) ThemeManager.primaryColor else Color.White.copy(alpha = 0.85f)
+                ),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
             ) {
-                Text(text = "Open", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SettingsTextDark)
+                Text(
+                    text = "Open",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (ThemeManager.isMidnightBlue) Color.White else ThemeManager.glassyTextDark
+                )
             }
+        }
+    }
+}
+
+@Composable
+fun ThemePreviewCard(
+    title: String,
+    subtitle: String,
+    swatches: List<Color>,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(
+            width = if (isSelected) 2.dp else 1.2.dp,
+            color = if (isSelected) ThemeManager.primaryMedium else ThemeManager.borderColor
+        ),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
+                .padding(14.dp)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                swatches.forEach { swatch ->
+                    Box(
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(swatch)
+                            .border(1.dp, Color.White.copy(alpha = 0.45f), RoundedCornerShape(6.dp))
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = title,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = ThemeManager.glassyTextDark
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                fontSize = 11.sp,
+                color = ThemeManager.glassyTextMedium
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = if (isSelected) "✓ Selected" else "Tap to apply",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isSelected) ThemeManager.primaryMedium else ThemeManager.glassyTextMuted
+            )
         }
     }
 }
@@ -548,50 +691,13 @@ fun SettingsBottomBar(
     onActivitiesClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
-        shadowElevation = 8.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp, horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            SettingsBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0, onClick = onHomeClick)
-            SettingsBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1, onClick = onMemoriesClick)
-            SettingsBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2, onClick = onActivitiesClick)
-            SettingsBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3, onClick = onProfileClick)
-        }
-    }
-}
-
-@Composable
-fun SettingsBottomBarItem(
-    icon: String,
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit = {}
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        Text(text = icon, fontSize = 18.sp)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) SettingsTealPrimary else SettingsTextGray
-        )
-    }
+    com.example.mindbridge.ui.common.GlassyBottomNavigationBar(
+        selectedTab = selectedTab,
+        onHomeClick = onHomeClick,
+        onMemoriesClick = onMemoriesClick,
+        onActivitiesClick = onActivitiesClick,
+        onProfileClick = onProfileClick
+    )
 }
 
 @Preview(showBackground = true, showSystemUi = true)

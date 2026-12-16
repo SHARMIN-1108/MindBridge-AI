@@ -20,6 +20,7 @@ object MindBridgePrefs {
     private const val KEY_ACCOUNTS_JSON = "key_registered_accounts_json"
     private const val KEY_SOUND_PREF = "sound_preference"
     private const val KEY_TEXT_SIZE_PREF = "text_size_preference"
+    private const val KEY_THEME_PRESET = "theme_preset"
     private const val KEY_USER_AGE = "user_age"
     const val KEY_NOTIF_REMINDERS = "notif_pref_reminders"
     const val KEY_NOTIF_FAMILY = "notif_pref_family"
@@ -32,16 +33,24 @@ object MindBridgePrefs {
     private const val KEY_ACTIVE_PATIENT_ROLE = "key_active_patient_role"
     private const val KEY_PERSONAL_PREFERENCES_JSON = "key_personal_preferences_json"
     private const val KEY_MEDICATIONS_JSON = "key_local_medications_json"
+    private const val KEY_PREFERRED_CALL_NAME = "key_preferred_call_name"
+    private const val KEY_PENDING_REMINDER_COMPLETIONS_JSON = "key_pending_reminder_completions_json"
 
     private var sharedPreferences: SharedPreferences? = null
 
     private val _textSizePreferenceFlow = MutableStateFlow("Normal")
     val textSizePreferenceFlow: StateFlow<String> = _textSizePreferenceFlow.asStateFlow()
 
+    private val _themePresetFlow = MutableStateFlow(com.example.mindbridge.ui.theme.ThemePreset.MIDNIGHT_BLUE)
+    val themePresetFlow: StateFlow<com.example.mindbridge.ui.theme.ThemePreset> = _themePresetFlow.asStateFlow()
+
     fun init(context: Context) {
         if (sharedPreferences == null) {
             sharedPreferences = context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             _textSizePreferenceFlow.value = getTextSizePreference()
+            val savedTheme = getThemePreset()
+            _themePresetFlow.value = savedTheme
+            com.example.mindbridge.ui.theme.ThemeManager.currentPreset = savedTheme
         }
     }
 
@@ -61,26 +70,37 @@ object MindBridgePrefs {
     fun saveAuthToken(token: String?, expiresAt: String? = null) {
         fallbackToken = token
         fallbackTokenExpires = expiresAt
+        SecureAccountVault.saveActiveToken(token, expiresAt)
         try {
-            val editor = prefs?.edit()?.putString(KEY_TOKEN, token)
-            if (expiresAt != null) {
-                editor?.putString(KEY_TOKEN_EXPIRES, expiresAt)
-            } else if (token == null) {
-                editor?.remove(KEY_TOKEN_EXPIRES)
-            }
-            editor?.apply()
+            // Ensure tokens are never stored in unencrypted SharedPreferences
+            prefs?.edit()
+                ?.remove(KEY_TOKEN)
+                ?.remove(KEY_TOKEN_EXPIRES)
+                ?.apply()
         } catch (_: Throwable) {}
     }
 
     fun getAuthToken(): String? {
+        val vaultToken = SecureAccountVault.getActiveToken()?.token?.takeIf { it.isNotBlank() }
+        if (vaultToken != null) return vaultToken
         return try {
-            prefs?.getString(KEY_TOKEN, null) ?: fallbackToken
+            val legacy = prefs?.getString(KEY_TOKEN, null)
+            if (!legacy.isNullOrBlank()) {
+                val legacyExp = prefs?.getString(KEY_TOKEN_EXPIRES, null)
+                SecureAccountVault.saveActiveToken(legacy, legacyExp)
+                prefs?.edit()?.remove(KEY_TOKEN)?.remove(KEY_TOKEN_EXPIRES)?.apply()
+                legacy
+            } else {
+                fallbackToken
+            }
         } catch (_: Throwable) {
             fallbackToken
         }
     }
 
     fun getAuthTokenExpires(): String? {
+        val vaultExp = SecureAccountVault.getActiveToken()?.tokenExpires?.takeIf { it.isNotBlank() }
+        if (vaultExp != null) return vaultExp
         return try {
             prefs?.getString(KEY_TOKEN_EXPIRES, null) ?: fallbackTokenExpires
         } catch (_: Throwable) {
@@ -131,6 +151,48 @@ object MindBridgePrefs {
         }
     }
 
+    fun isCaregiverRole(role: String? = getUserRole()): Boolean {
+        val r = role?.trim()?.lowercase() ?: return false
+        return r == "caregiver" || r == "family_caregiver" || r == "family caregiver" || r == "primary caregiver"
+    }
+
+    fun isPlaceholderName(name: String?): Boolean {
+        val t = name?.trim()?.lowercase() ?: return true
+        return t.isBlank() || t == "patient" || t == "user" || t == "unknown" ||
+            t == "caregiver" || t == "no approved patient linked"
+    }
+
+    fun sanitizeDisplayName(name: String?): String? {
+        val trimmed = name?.trim() ?: return null
+        return if (isPlaceholderName(trimmed)) null else trimmed
+    }
+
+    fun getSafeUserDisplayName(): String {
+        return sanitizeDisplayName(getUserName()) ?: ""
+    }
+
+    private var fallbackPreferredCallName: String? = null
+
+    fun savePreferredCallName(name: String?) {
+        val clean = sanitizeDisplayName(name)
+        fallbackPreferredCallName = clean
+        try {
+            if (clean == null) {
+                prefs?.edit()?.remove(KEY_PREFERRED_CALL_NAME)?.apply()
+            } else {
+                prefs?.edit()?.putString(KEY_PREFERRED_CALL_NAME, clean)?.apply()
+            }
+        } catch (_: Throwable) {}
+    }
+
+    fun getPreferredCallName(): String? {
+        return try {
+            sanitizeDisplayName(prefs?.getString(KEY_PREFERRED_CALL_NAME, null) ?: fallbackPreferredCallName)
+        } catch (_: Throwable) {
+            sanitizeDisplayName(fallbackPreferredCallName)
+        }
+    }
+
     fun getUserEmail(): String {
         return try {
             prefs?.getString(KEY_USER_EMAIL, null) ?: fallbackUserEmail
@@ -175,6 +237,27 @@ object MindBridgePrefs {
             prefs?.getString(KEY_TEXT_SIZE_PREF, null) ?: fallbackTextSizePref
         } catch (_: Throwable) {
             fallbackTextSizePref
+        }
+    }
+
+    fun saveThemePreset(preset: com.example.mindbridge.ui.theme.ThemePreset) {
+        _themePresetFlow.value = preset
+        com.example.mindbridge.ui.theme.ThemeManager.currentPreset = preset
+        try {
+            prefs?.edit()?.putString(KEY_THEME_PRESET, preset.name)?.apply()
+        } catch (_: Throwable) {}
+    }
+
+    fun getThemePreset(): com.example.mindbridge.ui.theme.ThemePreset {
+        return try {
+            val saved = prefs?.getString(KEY_THEME_PRESET, null)
+            if (saved != null) {
+                com.example.mindbridge.ui.theme.ThemePreset.valueOf(saved)
+            } else {
+                com.example.mindbridge.ui.theme.ThemePreset.MIDNIGHT_BLUE
+            }
+        } catch (_: Throwable) {
+            com.example.mindbridge.ui.theme.ThemePreset.MIDNIGHT_BLUE
         }
     }
 
@@ -224,10 +307,10 @@ object MindBridgePrefs {
     fun savePersonalPreferencesJson(json: String) {
         try {
             val uId = getUserId()
-            val userKey = if (uId > 0) "${KEY_PERSONAL_PREFERENCES_JSON}_$uId" else KEY_PERSONAL_PREFERENCES_JSON
+            if (uId <= 0) return
+            val userKey = "${KEY_PERSONAL_PREFERENCES_JSON}_$uId"
             prefs?.edit()
                 ?.putString(userKey, json)
-                ?.putString(KEY_PERSONAL_PREFERENCES_JSON, json)
                 ?.apply()
         } catch (_: Throwable) {}
     }
@@ -235,8 +318,9 @@ object MindBridgePrefs {
     fun getPersonalPreferencesJson(): String? {
         return try {
             val uId = getUserId()
-            val userKey = if (uId > 0) "${KEY_PERSONAL_PREFERENCES_JSON}_$uId" else KEY_PERSONAL_PREFERENCES_JSON
-            prefs?.getString(userKey, null) ?: prefs?.getString(KEY_PERSONAL_PREFERENCES_JSON, null)
+            if (uId <= 0) return null
+            val userKey = "${KEY_PERSONAL_PREFERENCES_JSON}_$uId"
+            prefs?.getString(userKey, null)
         } catch (_: Throwable) {
             null
         }
@@ -245,10 +329,10 @@ object MindBridgePrefs {
     fun saveLocalMedicationsJson(json: String) {
         try {
             val uId = getUserId()
-            val userKey = if (uId > 0) "${KEY_MEDICATIONS_JSON}_$uId" else KEY_MEDICATIONS_JSON
+            if (uId <= 0) return
+            val userKey = "${KEY_MEDICATIONS_JSON}_$uId"
             prefs?.edit()
                 ?.putString(userKey, json)
-                ?.putString(KEY_MEDICATIONS_JSON, json)
                 ?.apply()
         } catch (_: Throwable) {}
     }
@@ -256,8 +340,9 @@ object MindBridgePrefs {
     fun getLocalMedicationsJson(): String? {
         return try {
             val uId = getUserId()
-            val userKey = if (uId > 0) "${KEY_MEDICATIONS_JSON}_$uId" else KEY_MEDICATIONS_JSON
-            prefs?.getString(userKey, null) ?: prefs?.getString(KEY_MEDICATIONS_JSON, null)
+            if (uId <= 0) return null
+            val userKey = "${KEY_MEDICATIONS_JSON}_$uId"
+            prefs?.getString(userKey, null)
         } catch (_: Throwable) {
             null
         }
@@ -384,6 +469,38 @@ object MindBridgePrefs {
         }
     }
 
+    private val fallbackPendingReminderCompletionsByScope = mutableMapOf<String, String>()
+
+    private fun pendingCompletionsScopeKey(): String {
+        val uId = getUserId()
+        return if (uId > 0) "${KEY_PENDING_REMINDER_COMPLETIONS_JSON}_$uId" else KEY_PENDING_REMINDER_COMPLETIONS_JSON
+    }
+
+    fun savePendingReminderCompletionsJson(json: String?) {
+        val scopeKey = pendingCompletionsScopeKey()
+        if (json.isNullOrBlank()) {
+            fallbackPendingReminderCompletionsByScope.remove(scopeKey)
+        } else {
+            fallbackPendingReminderCompletionsByScope[scopeKey] = json
+        }
+        try {
+            if (json.isNullOrBlank()) {
+                prefs?.edit()?.remove(scopeKey)?.apply()
+            } else {
+                prefs?.edit()?.putString(scopeKey, json)?.apply()
+            }
+        } catch (_: Throwable) {}
+    }
+
+    fun getPendingReminderCompletionsJson(): String? {
+        val scopeKey = pendingCompletionsScopeKey()
+        return try {
+            prefs?.getString(scopeKey, null) ?: fallbackPendingReminderCompletionsByScope[scopeKey]
+        } catch (_: Throwable) {
+            fallbackPendingReminderCompletionsByScope[scopeKey]
+        }
+    }
+
     fun isLoggedIn(): Boolean {
         val token = getAuthToken()
         if (token.isNullOrBlank()) return false
@@ -404,6 +521,7 @@ object MindBridgePrefs {
     fun clear() {
         fallbackToken = null
         fallbackTokenExpires = null
+        SecureAccountVault.clearActiveToken()
         fallbackUserId = -1
         fallbackUserName = ""
         fallbackUserEmail = ""
@@ -412,9 +530,12 @@ object MindBridgePrefs {
         fallbackFcmToken = null
         fallbackActivePatientName = null
         fallbackActivePatientRole = null
+        fallbackPreferredCallName = null
+        fallbackPendingReminderCompletionsByScope.remove(KEY_PENDING_REMINDER_COMPLETIONS_JSON)
         saveActivePatientId(null)
         saveActivePatientName(null)
         saveActivePatientRole(null)
+        savePreferredCallName(null)
         try {
             prefs?.edit()
                 ?.remove(KEY_TOKEN)
@@ -428,6 +549,10 @@ object MindBridgePrefs {
                 ?.remove(KEY_ACTIVE_PATIENT_NAME)
                 ?.remove(KEY_ACTIVE_PATIENT_ROLE)
                 ?.remove(KEY_FCM_TOKEN)
+                ?.remove(KEY_PERSONAL_PREFERENCES_JSON)
+                ?.remove(KEY_MEDICATIONS_JSON)
+                ?.remove(KEY_PREFERRED_CALL_NAME)
+                ?.remove(KEY_PENDING_REMINDER_COMPLETIONS_JSON)
                 ?.apply()
         } catch (_: Throwable) {}
     }

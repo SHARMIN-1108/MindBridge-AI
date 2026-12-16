@@ -1,7 +1,9 @@
-﻿package com.example.mindbridge.ui.about
+package com.example.mindbridge.ui.about
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -74,7 +76,7 @@ fun AboutScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = AboutBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             AboutBottomBar(
                 selectedTab = state.selectedTab,
@@ -101,14 +103,14 @@ fun AboutScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = AboutTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "About MindBridge AI",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AboutTextDark
+                    color = Color.White
                 )
             }
 
@@ -132,20 +134,20 @@ fun AboutScreen(
                 text = state.appName,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = AboutTextDark
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = state.tagline,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = AboutTealPrimary
+                color = Color(0xFF72D8CB)
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = state.versionText,
                 fontSize = 12.sp,
-                color = AboutTextGray
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -154,7 +156,7 @@ fun AboutScreen(
             Text(
                 text = state.descriptionText,
                 fontSize = 14.sp,
-                color = AboutTextDark,
+                color = Color.White.copy(alpha = 0.9f),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 16.dp),
                 lineHeight = 20.sp
@@ -166,16 +168,23 @@ fun AboutScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
-                Text(
-                    text = state.disclaimerText,
-                    fontSize = 12.sp,
-                    color = AboutTextGray,
-                    modifier = Modifier.padding(16.dp),
-                    lineHeight = 18.sp
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(16.dp)
+                ) {
+                    Text(
+                        text = state.disclaimerText,
+                        fontSize = 12.sp,
+                        color = ThemeManager.glassyTextMedium,
+                        lineHeight = 18.sp
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -189,12 +198,14 @@ fun AboutScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .background(ThemeManager.glassyCardBackground)
                                 .padding(16.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
@@ -206,7 +217,8 @@ fun AboutScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(36.dp)
-                                        .background(AboutCardBlueBg, RoundedCornerShape(10.dp)),
+                                        .background(ThemeManager.glassyTileBackground, RoundedCornerShape(10.dp))
+                                        .border(1.dp, ThemeManager.glassyTileBorder, RoundedCornerShape(10.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(text = link.iconEmoji, fontSize = 16.sp)
@@ -219,13 +231,13 @@ fun AboutScreen(
                                         text = link.title,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = AboutTextDark
+                                        color = ThemeManager.glassyTextDark
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = link.subtitle,
                                         fontSize = 12.sp,
-                                        color = AboutTextGray
+                                        color = ThemeManager.glassyTextMedium
                                     )
                                 }
                             }
@@ -236,10 +248,11 @@ fun AboutScreen(
                                 onClick = { viewModel.openLink(link.id) },
                                 modifier = Modifier.height(36.dp),
                                 shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = AboutCardBlueBg),
+                                border = BorderStroke(1.dp, Color(0xFF72D8CB).copy(alpha = 0.6f)),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.85f)),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
                             ) {
-                                Text(text = "Open", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = AboutTextDark)
+                                Text(text = "Open", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                             }
                         }
                     }
@@ -253,7 +266,7 @@ fun AboutScreen(
                 text = state.footerQuote,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
-                color = AboutTextGray,
+                color = Color(0xFFB8F0E5),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -288,7 +301,7 @@ fun AboutBottomBar(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ThemeManager.navBarBackground,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -327,7 +340,7 @@ fun AboutBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) AboutTealPrimary else AboutTextGray
+            color = if (isSelected) ThemeManager.navItemSelectedColor else ThemeManager.navItemUnselectedColor
         )
     }
 }

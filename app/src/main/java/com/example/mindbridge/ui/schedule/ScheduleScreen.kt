@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.schedule
+package com.example.mindbridge.ui.schedule
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -197,7 +197,7 @@ fun ScheduleScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = ScheduleBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             ScheduleBottomBar(
                 onHomeClick = onHomeClick,
@@ -270,14 +270,17 @@ fun ScheduleScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             if (state.items.isEmpty()) {
-                Card(
+                Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    shadowElevation = 3.dp
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .background(ThemeManager.glassyCardBackground)
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -287,13 +290,13 @@ fun ScheduleScreen(
                             text = "No routines added yet.",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = ScheduleTextDark
+                            color = ThemeManager.glassyTextDark
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Tap '+ Add Custom Routine' below to create your own schedule at your own pace.",
                             fontSize = 13.sp,
-                            color = ScheduleTextGray,
+                            color = ThemeManager.glassyTextMedium,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -348,13 +351,14 @@ fun ScheduleScreen(
                     .fillMaxWidth()
                     .height(50.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                border = BorderStroke(1.2.dp, Color(0xFF72D8CB)),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = ThemeManager.glassyInputContainerFocused)
             ) {
                 Text(
                     text = "+ Add Reminder",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = ScheduleTealPrimary
+                    color = ThemeManager.glassyTextDark
                 )
             }
 
@@ -387,7 +391,7 @@ fun RoutineSection(
                 text = title,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = ScheduleTextDark
+                color = Color.White
             )
         }
 
@@ -413,17 +417,14 @@ fun RoutineCard(
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val cardBg = if (item.isCompleted) ScheduleMintBg else Color.White
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(cardBg)
+            .background(ThemeManager.glassyCardBackground)
             .border(
-                width = if (item.isCompleted) 0.dp else 1.dp,
-                color = if (item.isCompleted) Color.Transparent else ScheduleTealPrimary.copy(alpha = 0.2f),
-                shape = RoundedCornerShape(16.dp)
+                BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                RoundedCornerShape(16.dp)
             )
             .clickable(onClick = onClick)
             .padding(14.dp)
@@ -441,7 +442,8 @@ fun RoutineCard(
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .background(Color.White, RoundedCornerShape(10.dp)),
+                        .background(ThemeManager.glassyTileBackground, RoundedCornerShape(10.dp))
+                        .border(1.dp, ThemeManager.glassyTileBorder, RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(text = "📌", fontSize = 16.sp)
@@ -455,7 +457,7 @@ fun RoutineCard(
                             text = item.time,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
-                            color = ScheduleTextGray
+                            color = ThemeManager.glassyTextMedium
                         )
                     }
                     Spacer(modifier = Modifier.height(2.dp))
@@ -463,14 +465,14 @@ fun RoutineCard(
                         text = item.title,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = ScheduleTextDark
+                        color = ThemeManager.glassyTextDark
                     )
                 }
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onDelete) {
-                    Text(text = "Delete", fontSize = 12.sp, color = Color.Red, fontWeight = FontWeight.SemiBold)
+                    Text(text = "Delete", fontSize = 12.sp, color = Color(0xFFC62828), fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 // Checkbox indicator
@@ -481,7 +483,7 @@ fun RoutineCard(
                         .background(if (item.isCompleted) ScheduleTealPrimary else Color.Transparent)
                         .border(
                             width = 1.5.dp,
-                            color = if (item.isCompleted) ScheduleTealPrimary else ScheduleTextGray,
+                            color = if (item.isCompleted) ScheduleTealPrimary else Color(0xFF72D8CB),
                             shape = RoundedCornerShape(6.dp)
                         ),
                     contentAlignment = Alignment.Center

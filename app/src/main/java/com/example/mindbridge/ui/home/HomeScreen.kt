@@ -61,15 +61,15 @@ fun HomeScreen(
         modifier = modifier.fillMaxSize(),
         bottomBar = {
             HomeBottomBar(
-                selectedTab = state.selectedTab,
-                onTabSelected = { viewModel.selectTab(it) },
-                onHomeClick = {},
+                selectedTab = HomeTab.HOME,
+                onTabSelected = {},
+                onHomeClick = { viewModel.loadDashboardData() },
                 onMemoryClick = onMemoryClick,
                 onActivitiesClick = onGamesClick,
                 onProfileClick = onProfileClick
             )
         },
-        containerColor = HomeBackground
+        containerColor = Color.Transparent
     ) { innerPadding ->
         PullToRefreshBox(
             isRefreshing = state.isLoading,
@@ -91,34 +91,49 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .shadow(1.dp, RoundedCornerShape(8.dp))
-                                .background(Color.White, RoundedCornerShape(8.dp)),
-                            contentAlignment = Alignment.Center
+                        Surface(
+                            modifier = Modifier.size(34.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, ThemeManager.glassyTileBorder),
+                            shadowElevation = 2.dp
                         ) {
-                            HomeMiniLogo(modifier = Modifier.size(18.dp))
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(ThemeManager.glassyTileBackground),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                HomeMiniLogo(modifier = Modifier.size(18.dp))
+                            }
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "MindBridge AI",
-                            fontSize = 15.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (ThemeManager.isRichDarkTeal) Color.White else HomeTextDark
+                            color = Color.White
                         )
                     }
 
                     // Notification Bell Icon Button
-                    Box(
+                    Surface(
                         modifier = Modifier
-                            .size(36.dp)
-                            .background(Color.White, CircleShape)
-                            .shadow(1.dp, CircleShape)
+                            .size(38.dp)
                             .clickable(onClick = onRemindersClick),
-                        contentAlignment = Alignment.Center
+                        shape = CircleShape,
+                        color = Color.Transparent,
+                        border = BorderStroke(1.dp, ThemeManager.glassyTileBorder),
+                        shadowElevation = 2.dp
                     ) {
-                        Text(text = "🔔", fontSize = 16.sp)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(ThemeManager.glassyTileBackground),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = "🔔", fontSize = 16.sp)
+                        }
                     }
                 }
 
@@ -128,8 +143,8 @@ fun HomeScreen(
             Text(
                 text = state.dateText,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (ThemeManager.isRichDarkTeal) ThemeManager.subtitleOnDark else HomeTextGray
+                fontWeight = FontWeight.SemiBold,
+                color = ThemeManager.subtitleOnDark
             )
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -139,7 +154,7 @@ fun HomeScreen(
                 text = "${state.greeting}, ${state.userName}",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (ThemeManager.isRichDarkTeal) Color.White else HomeTextDark
+                color = ThemeManager.headerTextOnDark
             )
 
             Spacer(modifier = Modifier.height(2.dp))
@@ -148,41 +163,52 @@ fun HomeScreen(
             Text(
                 text = "Let's take today one moment at a time.",
                 fontSize = 14.sp,
-                color = if (ThemeManager.isRichDarkTeal) ThemeManager.subtitleOnDark else HomeTextGray
+                color = ThemeManager.subtitleOnDark
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Daily Check-in Card
-            Card(
+            // Daily Check-in Card (Glassy frosted container)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onDailyCheckInClick),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = CardBlueBg)
+                shape = RoundedCornerShape(18.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 3.dp
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(ThemeManager.glassyCardBackground)
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(text = "🌤️", fontSize = 20.sp)
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .background(ThemeManager.glassyTileBackground, RoundedCornerShape(12.dp))
+                                .border(1.dp, ThemeManager.glassyTileBorder, RoundedCornerShape(12.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = "🌤️", fontSize = 20.sp)
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text(text = "Daily Check-in", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = HomeTextDark)
-                            Text(text = "How are you feeling today?", fontSize = 12.sp, color = HomeTextGray)
+                            Text(text = "Daily Check-in", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
+                            Text(text = "How are you feeling today?", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = ThemeManager.glassyTextMedium)
                         }
                     }
-                    Text(text = "Check in →", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = HomeTealPrimary)
+                    Text(text = "Check in →", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = HomeTealPrimary)
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 2x2 Grid of Feature Cards
+            // 2x2 Grid of Feature Cards (Glassy frosted containers)
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -234,23 +260,25 @@ fun HomeScreen(
                 text = "Today's Reminders",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (ThemeManager.isRichDarkTeal) Color.White else HomeTextDark
+                color = Color.White
             )
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Reminders Container Card
-            Card(
+            // Reminders Container Card (Glassy frosted container)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onRemindersClick),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                shape = RoundedCornerShape(18.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 3.dp
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(ThemeManager.glassyCardBackground)
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -258,7 +286,8 @@ fun HomeScreen(
                         Text(
                             text = "No reminders scheduled for today.",
                             fontSize = 13.sp,
-                            color = HomeTextGray
+                            fontWeight = FontWeight.Medium,
+                            color = ThemeManager.glassyTextMedium
                         )
                     } else {
                         state.reminders.forEach { reminder ->
@@ -278,7 +307,7 @@ fun HomeScreen(
                                             .background(if (reminder.isCompleted) HomeTealPrimary else Color.Transparent)
                                             .border(
                                                 width = 1.5.dp,
-                                                color = if (reminder.isCompleted) HomeTealPrimary else HomeTextGray,
+                                                color = if (reminder.isCompleted) HomeTealPrimary else ThemeManager.glassyTileBorder,
                                                 shape = RoundedCornerShape(6.dp)
                                             ),
                                         contentAlignment = Alignment.Center
@@ -291,14 +320,15 @@ fun HomeScreen(
                                     Text(
                                         text = reminder.title,
                                         fontSize = 14.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = HomeTextDark
+                                        fontWeight = FontWeight.Bold,
+                                        color = ThemeManager.glassyTextDark
                                     )
                                 }
                                 Text(
                                     text = reminder.time,
                                     fontSize = 12.sp,
-                                    color = HomeTextGray
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = ThemeManager.glassyTextMedium
                                 )
                             }
                         }
@@ -308,45 +338,62 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Family Updates Card
-            Card(
+            // Family Updates Card (Glassy frosted container)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onFamilyUpdatesClick),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = CardYellowBg)
+                shape = RoundedCornerShape(18.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 3.dp
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(ThemeManager.glassyCardBackground)
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(text = "💌", fontSize = 20.sp)
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .background(ThemeManager.glassyTileBackground, RoundedCornerShape(12.dp))
+                                .border(1.dp, ThemeManager.glassyTileBorder, RoundedCornerShape(12.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = "💌", fontSize = 20.sp)
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text(text = "Family Updates", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = HomeTextDark)
-                            Text(text = "Recent moments and messages from loved ones", fontSize = 12.sp, color = HomeTextGray)
+                            Text(text = "Family Updates", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
+                            Text(text = "Recent moments and messages from loved ones", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = ThemeManager.glassyTextMedium)
                         }
                     }
-                    Text(text = "View →", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = HomeTealPrimary)
+                    Text(text = "View →", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = HomeTealPrimary)
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Daily Motivation / Progress Card
-            Box(
+            // Daily Motivation / Progress Card (Glassy frosted container)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(CardMintBg)
-                    .clickable(onClick = onGamesClick)
-                    .padding(16.dp)
+                    .clickable(onClick = onGamesClick),
+                shape = RoundedCornerShape(18.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 3.dp
             ) {
-                Column {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(16.dp)
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -354,15 +401,15 @@ fun HomeScreen(
                     ) {
                         Text(
                             text = "A lovely start to your day",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = HomeTextDark
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ThemeManager.glassyTextDark
                         )
                         Text(
                             text = "${state.completedCount} of ${state.totalCount}",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = HomeTextGray
+                            fontWeight = FontWeight.Bold,
+                            color = ThemeManager.glassyTextMedium
                         )
                     }
                     Spacer(modifier = Modifier.height(10.dp))
@@ -372,11 +419,11 @@ fun HomeScreen(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(RoundedCornerShape(3.dp))
-                            .background(Color.White.copy(alpha = 0.6f))
+                            .background(Color(0xFFB8F0E5).copy(alpha = 0.40f))
                     ) {
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth(state.completedCount.toFloat() / state.totalCount.toFloat())
+                                .fillMaxWidth(if (state.totalCount > 0) state.completedCount.toFloat() / state.totalCount.toFloat() else 0f)
                                 .fillMaxHeight()
                                 .clip(RoundedCornerShape(3.dp))
                                 .background(HomeTealPrimary)
@@ -399,24 +446,37 @@ fun FeatureCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
+    Surface(
         modifier = modifier
-            .height(100.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(backgroundColor)
-            .clickable(onClick = onClick)
-            .padding(14.dp)
+            .height(112.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        color = Color.Transparent,
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        shadowElevation = 3.dp
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .background(ThemeManager.glassyCardBackground)
+                .padding(14.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(text = icon, fontSize = 20.sp)
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(ThemeManager.glassyTileBackground, RoundedCornerShape(12.dp))
+                    .border(1.dp, ThemeManager.glassyTileBorder, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = icon, fontSize = 20.sp)
+            }
             Text(
                 text = title,
-                fontSize = 14.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
-                color = HomeTextDark
+                color = ThemeManager.glassyTextDark,
+                lineHeight = 18.sp
             )
         }
     }
@@ -431,86 +491,16 @@ fun HomeBottomBar(
     onActivitiesClick: () -> Unit,
     onProfileClick: () -> Unit
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = if (ThemeManager.isRichDarkTeal) Color(0xFF00383C) else Color.White,
-        shadowElevation = 8.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp, horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            BottomBarItem(
-                icon = "🏠",
-                label = "Home",
-                isSelected = selectedTab == HomeTab.HOME,
-                onClick = {
-                    onTabSelected(HomeTab.HOME)
-                    onHomeClick()
-                }
-            )
-            BottomBarItem(
-                icon = "🖼️",
-                label = "Memories",
-                isSelected = selectedTab == HomeTab.MEMORIES,
-                onClick = {
-                    onTabSelected(HomeTab.MEMORIES)
-                    onMemoryClick()
-                }
-            )
-            BottomBarItem(
-                icon = "🧩",
-                label = "Activities",
-                isSelected = selectedTab == HomeTab.ACTIVITIES,
-                onClick = {
-                    onTabSelected(HomeTab.ACTIVITIES)
-                    onActivitiesClick()
-                }
-            )
-            BottomBarItem(
-                icon = "👤",
-                label = "Profile",
-                isSelected = selectedTab == HomeTab.PROFILE,
-                onClick = {
-                    onTabSelected(HomeTab.PROFILE)
-                    onProfileClick()
-                }
-            )
-        }
-    }
-}
-
-@Composable
-fun BottomBarItem(
-    icon: String,
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        Text(text = icon, fontSize = 18.sp)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) {
-                if (ThemeManager.isRichDarkTeal) Color(0xFF004C4C) else HomeTealPrimary
-            } else {
-                if (ThemeManager.isRichDarkTeal) Color(0xFFD1ECE6) else HomeTextGray
-            }
-        )
-    }
+    com.example.mindbridge.ui.common.GlassyBottomNavigationBar(
+        selectedTab = 0,
+        onHomeClick = {
+            onTabSelected(HomeTab.HOME)
+            onHomeClick()
+        },
+        onMemoriesClick = onMemoryClick,
+        onActivitiesClick = onActivitiesClick,
+        onProfileClick = onProfileClick
+    )
 }
 
 @Composable

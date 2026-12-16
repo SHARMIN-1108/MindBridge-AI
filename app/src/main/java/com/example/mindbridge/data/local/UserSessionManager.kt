@@ -47,5 +47,8 @@ object UserSessionManager {
 
     fun clearSession() {
         MindBridgePrefs.clear()
+        OfflineReminderCompletionQueue.clear()
+        com.example.mindbridge.data.repository.CaregiverRepository.resetState()
+        com.example.mindbridge.data.repository.PreferencesRepository.resetState()
     }
 }

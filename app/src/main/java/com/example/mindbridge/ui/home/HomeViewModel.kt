@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.mindbridge.data.local.MindBridgePrefs
 import com.example.mindbridge.data.local.UserAccountDataStore
 import com.example.mindbridge.data.repository.ReminderRepository
+import com.example.mindbridge.utils.GreetingUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +30,15 @@ class HomeViewModel(
         refreshUser()
     }
 
+    fun refreshDateAndGreeting() {
+        _uiState.update {
+            it.copy(
+                dateText = GreetingUtils.formatFullDate(),
+                greeting = GreetingUtils.getTimeBasedGreeting()
+            )
+        }
+    }
+
     fun refreshUser() {
         val name = MindBridgePrefs.getUserName()
         val displayName = if (name.isNotBlank()) name else "User"
@@ -39,6 +49,8 @@ class HomeViewModel(
         _uiState.update { 
             it.copy(
                 userName = displayName,
+                dateText = GreetingUtils.formatFullDate(),
+                greeting = GreetingUtils.getTimeBasedGreeting(),
                 reminders = userReminders,
                 completedCount = completed,
                 totalCount = userReminders.size,

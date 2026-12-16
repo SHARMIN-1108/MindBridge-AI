@@ -41,6 +41,8 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
     implementation(libs.firebase.messaging)
+    implementation(libs.litertlm.android)
+    implementation(libs.tensorflow.lite)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp)

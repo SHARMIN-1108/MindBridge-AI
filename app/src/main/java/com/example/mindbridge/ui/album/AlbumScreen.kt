@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.album
+package com.example.mindbridge.ui.album
 
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -83,7 +83,7 @@ fun AlbumScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = AlbumBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             AlbumBottomBar(
                 selectedTab = state.selectedTab,
@@ -110,14 +110,14 @@ fun AlbumScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                        Text(text = "←", fontSize = 20.sp, color = AlbumTextDark, fontWeight = FontWeight.Bold)
+                        Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                     }
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
                         text = "My Family Album",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = AlbumTextDark
+                        color = Color.White
                     )
                 }
 
@@ -139,7 +139,7 @@ fun AlbumScreen(
             Text(
                 text = state.subtitle,
                 fontSize = 13.sp,
-                color = AlbumTextGray
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -173,11 +173,13 @@ fun AlbumScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent)
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .background(ThemeManager.glassyCardBackground)
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -187,13 +189,13 @@ fun AlbumScreen(
                             text = "No photos in this category yet.",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = AlbumTextDark
+                            color = ThemeManager.glassyTextDark
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Tap '+ Add Photo from Gallery' below to upload photos.",
                             fontSize = 13.sp,
-                            color = AlbumTextGray,
+                            color = ThemeManager.glassyTextMedium,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -232,7 +234,7 @@ fun AlbumScreen(
                 text = "Person name - selected photo",
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
-                color = AlbumTextDark
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(
@@ -369,11 +371,14 @@ fun AlbumPhotoCard(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
         ) {
             // Photo thumbnail box with decoded bitmap or emoji thumb
             Box(
@@ -444,7 +449,7 @@ fun AlbumBottomBar(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ThemeManager.navBarBackground,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -483,7 +488,7 @@ fun AlbumBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) AlbumTealPrimary else AlbumTextGray
+            color = if (isSelected) ThemeManager.navItemSelectedColor else ThemeManager.navItemUnselectedColor
         )
     }
 }

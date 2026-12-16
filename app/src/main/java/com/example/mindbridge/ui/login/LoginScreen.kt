@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.login
+package com.example.mindbridge.ui.login
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -150,7 +150,7 @@ fun LoginScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(LoginBackground)
+            .background(Color.Transparent)
             .padding(24.dp)
     ) {
         Column(
@@ -170,18 +170,18 @@ fun LoginScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = LoginTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "Log in",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = LoginTextDark,
+                    color = Color.White,
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = { showServerDialog = true }) {
-                    Text(text = "⚙", fontSize = 18.sp)
+                    Text(text = "⚙", fontSize = 18.sp, color = Color.White)
                 }
             }
 
@@ -191,21 +191,28 @@ fun LoginScreen(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .shadow(1.dp, RoundedCornerShape(8.dp))
-                        .background(Color.White, RoundedCornerShape(8.dp)),
-                    contentAlignment = Alignment.Center
+                Surface(
+                    modifier = Modifier.size(34.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, ThemeManager.glassyTileBorder),
+                    shadowElevation = 2.dp
                 ) {
-                    LoginMiniLogo(modifier = Modifier.size(18.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(ThemeManager.glassyTileBackground),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        LoginMiniLogo(modifier = Modifier.size(18.dp))
+                    }
                 }
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = "MindBridge AI",
-                    fontSize = 15.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = LoginTextDark
+                    color = Color.White
                 )
             }
 
@@ -216,13 +223,13 @@ fun LoginScreen(
                 text = "Welcome back",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
-                color = LoginTextDark
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Let's reconnect with your day.",
                 fontSize = 14.sp,
-                color = LoginTextGray
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -231,8 +238,8 @@ fun LoginScreen(
             Text(
                 text = "Email",
                 fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                color = LoginTextDark
+                fontWeight = FontWeight.Bold,
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
@@ -242,12 +249,12 @@ fun LoginScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = LoginTealPrimary,
-                    unfocusedBorderColor = LoginBorderColor,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    cursorColor = Color.Black
+                    unfocusedBorderColor = ThemeManager.glassyTileBorder,
+                    focusedContainerColor = ThemeManager.glassyInputContainerFocused,
+                    unfocusedContainerColor = ThemeManager.glassyInputContainerUnfocused,
+                    focusedTextColor = ThemeManager.glassyTextDark,
+                    unfocusedTextColor = ThemeManager.glassyTextDark,
+                    cursorColor = LoginTealPrimary
                 ),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
@@ -259,8 +266,8 @@ fun LoginScreen(
             Text(
                 text = "Password",
                 fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                color = LoginTextDark
+                fontWeight = FontWeight.Bold,
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
@@ -270,12 +277,12 @@ fun LoginScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = LoginTealPrimary,
-                    unfocusedBorderColor = LoginBorderColor,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    cursorColor = Color.Black
+                    unfocusedBorderColor = ThemeManager.glassyTileBorder,
+                    focusedContainerColor = ThemeManager.glassyInputContainerFocused,
+                    unfocusedContainerColor = ThemeManager.glassyInputContainerUnfocused,
+                    focusedTextColor = ThemeManager.glassyTextDark,
+                    unfocusedTextColor = ThemeManager.glassyTextDark,
+                    cursorColor = LoginTealPrimary
                 ),
                 singleLine = true,
                 visualTransformation = if (state.passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -295,30 +302,38 @@ fun LoginScreen(
                     text = "Forgot password?",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = LoginTealPrimary,
+                    color = Color(0xFFB8F0E5),
                     modifier = Modifier.clickable { viewModel.openForgotPasswordDialog() }
                 )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Info Card Box
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(LoginInfoBoxBg)
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically
+            // Info Card Box (Glassy frosted container)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 2.dp
             ) {
-                Text(text = "ⓘ", fontSize = 18.sp, color = LoginTealPrimary)
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = "Enter your email and password. We'll help if you need it.",
-                    fontSize = 12.sp,
-                    color = LoginTextGray,
-                    lineHeight = 16.sp
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(text = "ⓘ", fontSize = 18.sp, color = LoginTealPrimary)
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Enter your email and password. We'll help if you need it.",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = ThemeManager.glassyTextDark,
+                        lineHeight = 16.sp
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -385,24 +400,32 @@ fun LoginScreen(
                 Text(
                     text = "New to MindBridge AI?",
                     fontSize = 13.sp,
-                    color = LoginTextGray
+                    color = Color(0xFFB8F0E5)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = { viewModel.navigateToRegister() },
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .height(50.dp)
+                        .clickable { viewModel.navigateToRegister() },
                     shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, LoginBorderColor),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    shadowElevation = 2.dp
                 ) {
-                    Text(
-                        text = "Create account",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = LoginTextDark
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(ThemeManager.glassyCardBackground),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Create account",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ThemeManager.glassyTextDark
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -411,7 +434,7 @@ fun LoginScreen(
                 Text(
                     text = "Your memories are personal. We keep them private.",
                     fontSize = 11.sp,
-                    color = LoginTextGray,
+                    color = Color(0xFFB8F0E5),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )

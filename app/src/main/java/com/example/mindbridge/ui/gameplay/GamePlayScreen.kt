@@ -1,6 +1,8 @@
-﻿package com.example.mindbridge.ui.gameplay
+package com.example.mindbridge.ui.gameplay
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -40,7 +42,7 @@ fun GamePlayScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = GamePlayBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             GamePlayBottomBar(selectedTab = 2)
         }
@@ -61,14 +63,14 @@ fun GamePlayScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                        Text(text = "←", fontSize = 20.sp, color = GamePlayTextDark, fontWeight = FontWeight.Bold)
+                        Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                     }
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
                         text = state.gameTitle,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = GamePlayTextDark
+                        color = Color.White
                     )
                 }
 
@@ -93,19 +95,25 @@ fun GamePlayScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = GamePlayCardBlueBg),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
-                Text(
-                    text = state.feedbackMessage,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = GamePlayTextDark,
-                    textAlign = TextAlign.Center,
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(18.dp)
-                )
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(18.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = state.feedbackMessage,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = ThemeManager.glassyTextDark,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -170,11 +178,14 @@ fun GamePlayScreen(
                         modifier = Modifier
                             .size(160.dp),
                         shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Box(
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(ThemeManager.glassyCardBackground),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(text = state.targetObjects.joinToString(" "), fontSize = 48.sp)
@@ -184,7 +195,7 @@ fun GamePlayScreen(
                     Text(
                         text = "Memorize this object...",
                         fontSize = 14.sp,
-                        color = GamePlayTextGray
+                        color = Color(0xFFB8F0E5)
                     )
                 } else {
                     Column(
@@ -225,7 +236,8 @@ fun GamePlayScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White, RoundedCornerShape(16.dp))
+                        .background(ThemeManager.glassyCardBackground, RoundedCornerShape(16.dp))
+                        .border(BorderStroke(1.2.dp, ThemeManager.glassyCardBorder), RoundedCornerShape(16.dp))
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
@@ -289,9 +301,10 @@ fun GamePlayScreen(
                         .fillMaxWidth()
                         .height(50.dp),
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                    border = BorderStroke(1.2.dp, Color(0xFF72D8CB)),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = ThemeManager.glassyInputContainerFocused)
                 ) {
-                    Text(text = "Restart Game", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = GamePlayTealPrimary)
+                    Text(text = "Restart Game", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                 }
             }
 

@@ -1,8 +1,6 @@
 package com.example.mindbridge.ui.home
 
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.example.mindbridge.utils.GreetingUtils
 
 data class Reminder(
     val id: String,
@@ -16,8 +14,8 @@ data class Reminder(
  */
 data class HomeUiState(
     val userName: String = "",
-    val dateText: String = SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault()).format(Date()),
-    val greeting: String = "Good morning",
+    val dateText: String = GreetingUtils.formatFullDate(),
+    val greeting: String = GreetingUtils.getTimeBasedGreeting(),
     val reminders: List<Reminder> = emptyList(),
     val completedCount: Int = 0,
     val totalCount: Int = 0,

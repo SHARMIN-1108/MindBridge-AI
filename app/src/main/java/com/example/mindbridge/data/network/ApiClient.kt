@@ -3,6 +3,9 @@ package com.example.mindbridge.data.network
 import android.os.Build
 import android.util.Log
 import com.example.mindbridge.data.local.MindBridgePrefs
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import okhttp3.Dns
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -30,7 +33,14 @@ import java.util.concurrent.TimeUnit
  */
 object ApiClient {
 
-    const val BASE_URL = "http://127.0.0.1/MindBridge_backend/"
+    const val BASE_URL = "https://r13hncr2-80.inc1.devtunnels.ms/MindBridge_backend/"
+
+    private val _sessionExpiredEvent = MutableStateFlow<String?>(null)
+    val sessionExpiredEvent: StateFlow<String?> = _sessionExpiredEvent.asStateFlow()
+
+    fun clearSessionExpiredEvent() {
+        _sessionExpiredEvent.value = null
+    }
 
     private data class BackendEndpoint(
         val scheme: String,
@@ -125,6 +135,9 @@ object ApiClient {
         val requestBuilder = originalRequest.newBuilder()
             .header("Accept", "application/json")
 
+        val hadAuthToken = !originalRequest.header("Authorization").isNullOrBlank() ||
+            !MindBridgePrefs.getAuthToken().isNullOrBlank()
+
         if (originalRequest.header("Authorization").isNullOrBlank()) {
             val token = MindBridgePrefs.getAuthToken()
             if (!token.isNullOrBlank()) {
@@ -132,7 +145,14 @@ object ApiClient {
             }
         }
 
-        chain.proceed(requestBuilder.build())
+        val response = chain.proceed(requestBuilder.build())
+        val path = originalRequest.url.encodedPath
+        val isAuthEndpoint = path.contains("/auth/login.php") || path.contains("/auth/signup.php")
+        if (response.code == 401 && hadAuthToken && !isAuthEndpoint && MindBridgePrefs.isLoggedIn()) {
+            safeLog("ApiClient", "HTTP 401 Unauthorized on $path — flagging session expired")
+            _sessionExpiredEvent.value = "Your session has expired or was logged out. Please log in again so your data can sync with the server."
+        }
+        response
     }
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {

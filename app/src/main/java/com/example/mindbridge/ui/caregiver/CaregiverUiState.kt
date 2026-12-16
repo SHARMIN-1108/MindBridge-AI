@@ -54,6 +54,12 @@ data class CaregiverUiState(
     val navigateToSupport: Boolean = false,
     val navigateToMemories: Boolean = false,
     val navigateToReminders: Boolean = false,
-    val navigateToGames: Boolean = false,
-    val navigateToSchedule: Boolean = false
+    val navigateToSchedule: Boolean = false,
+    val cognitiveGamesPlayed: Int = 0,
+    val cognitiveTotalScore: Int = 0,
+    val cognitiveHighestLevel: Int = 1,
+    val cognitiveLastActivityDate: String? = null,
+    val cognitiveSummaryText: String = "",
+    val cognitiveProgressFraction: Float = 0f,
+    val hasCognitiveActivity: Boolean = false
 )

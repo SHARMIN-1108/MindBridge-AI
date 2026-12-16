@@ -22,9 +22,13 @@ class RemindersViewModel(
     val uiState: StateFlow<RemindersUiState> = _uiState.asStateFlow()
 
     private fun getActivePatientId(): Int? {
-        return if (MindBridgePrefs.getUserRole().equals("CAREGIVER", ignoreCase = true)) {
+        return if (MindBridgePrefs.isCaregiverRole()) {
             MindBridgePrefs.getActivePatientId()
         } else null
+    }
+
+    fun setMedicationFilter(enabled: Boolean) {
+        _uiState.update { it.copy(medicationOnlyFilter = enabled, selectedTab = 0) }
     }
 
     init {
@@ -37,7 +41,14 @@ class RemindersViewModel(
 
     fun refreshReminders() {
         val currentLocal = UserAccountDataStore.getReminders()
-        _uiState.update { it.copy(reminders = currentLocal, isLoading = true, errorMessage = null) }
+        _uiState.update {
+            it.copy(
+                dateText = com.example.mindbridge.utils.GreetingUtils.formatShortDate(),
+                reminders = currentLocal,
+                isLoading = true,
+                errorMessage = null
+            )
+        }
         val patientId = getActivePatientId()
         viewModelScope.launch {
             val result = reminderRepository.getReminders(patientId)
@@ -102,6 +113,7 @@ class RemindersViewModel(
             val repeatType = state.newRepeatType
             val dateLabel = if (isToday) "Today" else state.newDateNote.ifBlank { "Upcoming" }
             val patientId = getActivePatientId()
+            android.util.Log.i("ReminderTrace", "saveNewReminder() clicked titleLen=${title.length} isToday=$isToday repeat=$repeatType patientId=$patientId")
             viewModelScope.launch {
                 val result = reminderRepository.addReminder(
                     title = title,
@@ -112,6 +124,7 @@ class RemindersViewModel(
                     patientId = patientId
                 )
                 result.onSuccess { newReminder ->
+                    android.util.Log.i("ReminderTrace", "saveNewReminder() server confirmed id=${newReminder.id}")
                     _uiState.update {
                         val currentReminders = it.reminders.filter { r -> r.id != newReminder.id }
                         val updatedList = listOf(newReminder) + currentReminders
@@ -141,9 +154,11 @@ class RemindersViewModel(
 
     fun toggleReminder(id: String) {
         val state = _uiState.value
+        var targetCompleted: Boolean? = null
         val updated = state.reminders.map { rem ->
             if (rem.id == id) {
                 val toggled = !rem.isCompleted
+                targetCompleted = toggled
                 rem.copy(
                     isCompleted = toggled,
                     status = if (toggled) "Completed" else "To do",
@@ -152,9 +167,16 @@ class RemindersViewModel(
             } else rem
         }
         _uiState.update { it.copy(reminders = updated) }
+        UserAccountDataStore.saveReminders(updated)
+        if (targetCompleted == true) {
+            try {
+                com.example.mindbridge.utils.AlarmScheduler.cancelTaskAlarm(com.example.mindbridge.MindBridgeApp.context, id, "reminder")
+                com.example.mindbridge.utils.AlarmScheduler.cancelTaskAlarm(com.example.mindbridge.MindBridgeApp.context, id, "appointment")
+            } catch (_: Throwable) {}
+        }
         val patientId = getActivePatientId()
         viewModelScope.launch {
-            reminderRepository.toggleReminder(id, patientId)
+            reminderRepository.toggleReminder(id, patientId, desiredCompleted = targetCompleted)
             try {
                 com.example.mindbridge.utils.AlarmScheduler.syncAllTaskAlarms(com.example.mindbridge.MindBridgeApp.context)
             } catch (_: Throwable) {}
@@ -274,6 +296,8 @@ class RemindersViewModel(
                 )
                 refreshReminders()
                 try {
+                    com.example.mindbridge.utils.AlarmScheduler.cancelTaskAlarm(com.example.mindbridge.MindBridgeApp.context, id, "reminder")
+                    com.example.mindbridge.utils.AlarmScheduler.cancelTaskAlarm(com.example.mindbridge.MindBridgeApp.context, id, "appointment")
                     com.example.mindbridge.utils.AlarmScheduler.syncAllTaskAlarms(com.example.mindbridge.MindBridgeApp.context)
                 } catch (_: Throwable) {}
             }
@@ -326,7 +350,7 @@ class RemindersViewModel(
             val clean = input.trim()
             if (clean.isBlank()) return "10:00 AM"
 
-            val regex = Regex("""(\d{1,2})[:.](\d{2})(?::\d{2})?\s*(AM|PM|am|pm)?""")
+            val regex = Regex("""(\d{1,2})\s*[:.]\s*(\d{2})(?:\s*[:.]\s*\d{2})?\s*(AM|PM|am|pm)?""")
             val match = regex.find(clean)
             if (match != null) {
                 val rawHour = match.groupValues[1].toIntOrNull() ?: 10

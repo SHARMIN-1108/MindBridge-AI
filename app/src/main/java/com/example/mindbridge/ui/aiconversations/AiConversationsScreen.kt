@@ -1,5 +1,6 @@
 package com.example.mindbridge.ui.aiconversations
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -39,7 +40,7 @@ fun AiConversationsScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = AiConvBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             AiConvBottomBar(selectedTab = state.selectedTab)
         }
@@ -163,12 +164,14 @@ fun ConversationCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
                 .padding(16.dp)
         ) {
             Row(
@@ -180,7 +183,7 @@ fun ConversationCard(
                     text = conversation.title,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AiConvTextDark
+                    color = ThemeManager.glassyTextDark
                 )
             }
 
@@ -189,7 +192,7 @@ fun ConversationCard(
             Text(
                 text = conversation.dateTime,
                 fontSize = 11.sp,
-                color = AiConvTextGray
+                color = ThemeManager.glassyTextMuted
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -197,7 +200,7 @@ fun ConversationCard(
             Text(
                 text = conversation.snippet,
                 fontSize = 13.sp,
-                color = AiConvTextDark,
+                color = ThemeManager.glassyTextMedium,
                 lineHeight = 18.sp
             )
 
@@ -220,7 +223,7 @@ fun ConversationCard(
                     text = "Remove",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = AiConvTextGray,
+                    color = Color(0xFFC62828),
                     modifier = Modifier.clickable(onClick = onRemoveClick)
                 )
             }

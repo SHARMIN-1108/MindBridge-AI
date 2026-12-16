@@ -1,10 +1,11 @@
-﻿package com.example.mindbridge.ui.profile
+package com.example.mindbridge.ui.profile
 
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,9 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.platform.LocalFocusManager
@@ -46,6 +45,33 @@ val ProfileTextGray get() = ThemeManager.textMuted
 val ProfileCardBlueBg get() = ThemeManager.cardBlueBg
 val ProfileMintBg get() = ThemeManager.cardMintBg
 
+// Glassy Surface Design Tokens (Frosted Mint Glass over Deep Teal)
+private val GlassyCardBackgroundBrush = androidx.compose.ui.graphics.Brush.verticalGradient(
+    colors = listOf(
+        Color(0xFFFFFFFF).copy(alpha = 0.85f),
+        Color(0xFFDCF1EB).copy(alpha = 0.68f)
+    )
+)
+private val GlassyCardBorderBrush = androidx.compose.ui.graphics.Brush.linearGradient(
+    colors = listOf(
+        Color.White.copy(alpha = 0.95f),
+        Color(0xFF72D8CB).copy(alpha = 0.70f),
+        Color.White.copy(alpha = 0.45f)
+    )
+)
+private val GlassyTileBackgroundBrush = androidx.compose.ui.graphics.Brush.verticalGradient(
+    colors = listOf(
+        Color.White.copy(alpha = 0.92f),
+        Color(0xFFE8F6F2).copy(alpha = 0.80f)
+    )
+)
+private val GlassyTileBorder = Color(0xFF72D8CB).copy(alpha = 0.60f)
+
+// Consistent readable dark teal typography inside cards
+private val GlassyTextDark = Color(0xFF0F3B36)       // Rich Deep Teal (High Contrast)
+private val GlassyTextMedium = Color(0xFF1E524B)     // Legible Dark Teal
+private val GlassyTextMuted = Color(0xFF336860)      // Legible Muted Teal
+
 @Composable
 fun ProfileScreen(
     viewModel: ProfileViewModel = viewModel(),
@@ -69,18 +95,50 @@ fun ProfileScreen(
         }
     }
 
-    val profileBitmap = remember(state.profilePicture) {
-        if (!state.profilePicture.isNullOrBlank()) {
-            try {
-                val uri = Uri.parse(state.profilePicture)
-                val inputStream = context.contentResolver.openInputStream(uri)
-                BitmapFactory.decodeStream(inputStream)
-                    ?.asImageBitmap()
-            } catch (_: Throwable) {
-                null
-            }
-        } else {
+    var profileBitmap by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(state.profilePicture) {
+        val raw = state.profilePicture
+        profileBitmap = if (raw.isNullOrBlank()) {
             null
+        } else {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                try {
+                    if (raw.startsWith("content://") || raw.startsWith("file://")) {
+                        context.contentResolver.openInputStream(Uri.parse(raw))?.use {
+                            BitmapFactory.decodeStream(it)?.asImageBitmap()
+                        }
+                    } else {
+                        val cleanRel = raw.trimStart('/')
+                        val candidates = if (raw.startsWith("http://") || raw.startsWith("https://")) {
+                            listOf(raw)
+                        } else {
+                            val activeHost = com.example.mindbridge.data.local.MindBridgePrefs.getActiveBaseUrl()
+                                ?.takeIf { it.isNotBlank() }
+                            listOfNotNull(
+                                activeHost?.let { "http://$it/MindBridge_backend/$cleanRel" },
+                                "http://127.0.0.1/MindBridge_backend/$cleanRel",
+                                "http://172.23.53.198/MindBridge_backend/$cleanRel"
+                            ).distinct()
+                        }
+                        var decoded: androidx.compose.ui.graphics.ImageBitmap? = null
+                        for (urlStr in candidates) {
+                            try {
+                                val conn = java.net.URL(urlStr).openConnection() as java.net.HttpURLConnection
+                                conn.connectTimeout = 2500
+                                conn.readTimeout = 4000
+                                conn.inputStream.use { stream ->
+                                    decoded = BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                                }
+                                conn.disconnect()
+                                if (decoded != null) break
+                            } catch (_: Throwable) {}
+                        }
+                        decoded
+                    }
+                } catch (_: Throwable) {
+                    null
+                }
+            }
         }
     }
 
@@ -161,7 +219,7 @@ fun ProfileScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = ProfileBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             ProfileBottomBar(selectedTab = state.selectedTab, onTabClick = onTabClick)
         }
@@ -180,14 +238,14 @@ fun ProfileScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = ProfileTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = state.screenTitle,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = ProfileTextDark
+                    color = Color.White
                 )
             }
 
@@ -227,48 +285,51 @@ fun ProfileScreen(
                     Text(
                         text = "Loading profile...",
                         fontSize = 13.sp,
-                        color = ProfileTextGray
+                        color = Color(0xFFB8F0E5)
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Profile Avatar (Only opens gallery when editing profile is unlocked)
+            // Profile Avatar (Only opens gallery when editing own profile is unlocked)
+            val canEditOwnProfile = state.patientId == null
             Box(
                 modifier = Modifier
-                    .size(84.dp)
+                    .size(92.dp)
                     .clip(CircleShape)
-                    .background(ProfileCardBlueBg)
-                    .clickable(enabled = !state.isPatientProfile && state.isEditingProfile) {
+                    .background(GlassyCardBackgroundBrush)
+                    .border(2.dp, GlassyCardBorderBrush, CircleShape)
+                    .clickable(enabled = canEditOwnProfile && state.isEditingProfile) {
                         galleryLauncher.launch("image/*")
                     },
                 contentAlignment = Alignment.Center
             ) {
-                if (profileBitmap != null) {
+                val bmp = profileBitmap
+                if (bmp != null) {
                     Image(
-                        bitmap = profileBitmap,
+                        bitmap = bmp,
                         contentDescription = "Profile Photo",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
                 } else {
-                    Text(text = "👤", fontSize = 36.sp)
+                    Text(text = "👤", fontSize = 40.sp)
                 }
             }
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            if (!state.isPatientProfile) {
+            if (canEditOwnProfile) {
                 Text(
                     text = when {
                         state.isEditingProfile && profileBitmap != null -> "Tap photo to change · [Delete Photo below]"
                         state.isEditingProfile -> "Tap icon to upload photo from gallery"
                         else -> "Tap 'Edit Profile' below to unlock editing & photo upload"
                     },
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = ProfileTealPrimary,
+                    color = Color(0xFFB8F0E5),
                     textAlign = TextAlign.Center
                 )
 
@@ -286,81 +347,97 @@ fun ProfileScreen(
                 text = state.fullName,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = ProfileTextDark
+                color = Color.White
             )
 
             if (state.isCaregiverAccount) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = ProfileMintBg
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, GlassyCardBorderBrush),
+                    shadowElevation = 2.dp
                 ) {
-                    Text(
-                        text = "Caregiver Account · " + state.userRole.ifBlank { "Primary Caregiver" },
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ProfileTealPrimary,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .background(GlassyCardBackgroundBrush)
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = "Caregiver Account · " + state.userRole.ifBlank { "Primary Caregiver" },
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = GlassyTextDark
+                        )
+                    }
                 }
             } else if (state.isPatientProfile) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = ProfileMintBg
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, GlassyCardBorderBrush),
+                    shadowElevation = 2.dp
                 ) {
-                    Text(
-                        text = "Approved Connection · " + (state.relationshipTitle ?: "Care Recipient"),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ProfileTealPrimary,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .background(GlassyCardBackgroundBrush)
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = "Approved Connection · " + (state.relationshipTitle ?: "Care Recipient"),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = GlassyTextDark
+                        )
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
             if (state.isCaregiverAccount) {
-                // Caregiver Account Details Card
-                Card(
+                // Caregiver Account Details Card (Glassy frosted container)
+                Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, GlassyCardBorderBrush),
+                    shadowElevation = 3.dp
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
+                            .background(GlassyCardBackgroundBrush)
+                            .padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
                             text = "Account Details",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = ProfileTextDark
+                            color = GlassyTextDark
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = "Email", fontSize = 13.sp, color = ProfileTextGray)
+                            Text(text = "Email", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = GlassyTextMedium)
                             Text(
                                 text = state.email.ifBlank { "varshni2985@gmail.com" },
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = ProfileTextDark
+                                color = GlassyTextDark
                             )
                         }
-                        HorizontalDivider(color = Color(0xFFF0F0F0))
+                        HorizontalDivider(color = Color(0xFF72D8CB).copy(alpha = 0.35f))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = "Phone Number", fontSize = 13.sp, color = ProfileTextGray)
+                            Text(text = "Phone Number", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = GlassyTextMedium)
                             Text(
                                 text = state.phoneNumber.ifBlank { "+8801712345678" },
                                 fontSize = 13.sp,
@@ -373,46 +450,50 @@ fun ProfileScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Assigned Patient Card
-                Card(
+                // Assigned Patient Card (Glassy frosted container)
+                Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = ProfileCardBlueBg),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, GlassyCardBorderBrush),
+                    shadowElevation = 3.dp
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .background(GlassyCardBackgroundBrush)
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(44.dp)
-                                .background(Color.White, CircleShape),
+                                .size(46.dp)
+                                .background(GlassyTileBackgroundBrush, CircleShape)
+                                .border(1.dp, GlassyTileBorder, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(text = "🩺", fontSize = 20.sp)
                         }
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Assigned Care Recipient",
                                 fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = FontWeight.Bold,
                                 color = ProfileTealPrimary
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = state.assignedPatientName.ifBlank { "Sharmin" },
+                                text = state.assignedPatientName.ifBlank { "Not assigned yet" },
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = ProfileTextDark
+                                color = GlassyTextDark
                             )
                             Text(
                                 text = "Approved • Active Oversight",
                                 fontSize = 11.sp,
-                                color = ProfileTextGray
+                                fontWeight = FontWeight.Medium,
+                                color = GlassyTextMedium
                             )
                         }
                     }
@@ -420,33 +501,35 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(14.dp))
             }
 
-            // Preferred Name & Age Card Container (Available with Keypad Tick & OK button on both Patient & Caregiver)
-            Card(
+            // Preferred Name & Age Card Container (Glassy frosted container)
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                shape = RoundedCornerShape(20.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, GlassyCardBorderBrush),
+                shadowElevation = 3.dp
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .background(GlassyCardBackgroundBrush)
+                        .padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Name Field with Keypad Tick (Done) action
+                    // Name Field
                     Column {
                         Text(
                             text = if (state.isCaregiverAccount) "Caregiver Name" else "Preferred name · Used in greetings",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = ProfileTextGray
+                            fontWeight = FontWeight.Bold,
+                            color = GlassyTextDark
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         OutlinedTextField(
                             value = state.preferredName,
                             onValueChange = { viewModel.onPreferredNameChanged(it) },
                             modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("Enter name", fontSize = 14.sp, color = Color.Gray) },
+                            placeholder = { Text("Enter name", fontSize = 14.sp, color = GlassyTextMuted) },
                             shape = RoundedCornerShape(12.dp),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Text,
@@ -460,31 +543,31 @@ fun ProfileScreen(
                             ),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = ProfileTealPrimary,
-                                unfocusedBorderColor = Color(0xFFD8E2DC),
-                                focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White,
-                                focusedTextColor = Color.Black,
-                                unfocusedTextColor = Color.Black,
-                                cursorColor = Color.Black
+                                unfocusedBorderColor = GlassyTileBorder,
+                                focusedContainerColor = Color.White.copy(alpha = 0.90f),
+                                unfocusedContainerColor = Color.White.copy(alpha = 0.72f),
+                                focusedTextColor = GlassyTextDark,
+                                unfocusedTextColor = GlassyTextDark,
+                                cursorColor = ProfileTealPrimary
                             ),
                             singleLine = true
                         )
                     }
 
-                    // Age Field with Keypad Tick (Done) action
+                    // Age Field
                     Column {
                         Text(
                             text = "Age",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = ProfileTextGray
+                            fontWeight = FontWeight.Bold,
+                            color = GlassyTextDark
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         OutlinedTextField(
                             value = state.age,
                             onValueChange = { viewModel.onAgeChanged(it) },
                             modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("Enter age", fontSize = 14.sp, color = Color.Gray) },
+                            placeholder = { Text("Enter age", fontSize = 14.sp, color = GlassyTextMuted) },
                             shape = RoundedCornerShape(12.dp),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Number,
@@ -498,12 +581,12 @@ fun ProfileScreen(
                             ),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = ProfileTealPrimary,
-                                unfocusedBorderColor = Color(0xFFD8E2DC),
-                                focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White,
-                                focusedTextColor = Color.Black,
-                                unfocusedTextColor = Color.Black,
-                                cursorColor = Color.Black
+                                unfocusedBorderColor = GlassyTileBorder,
+                                focusedContainerColor = Color.White.copy(alpha = 0.90f),
+                                unfocusedContainerColor = Color.White.copy(alpha = 0.72f),
+                                focusedTextColor = GlassyTextDark,
+                                unfocusedTextColor = GlassyTextDark,
+                                cursorColor = ProfileTealPrimary
                             ),
                             singleLine = true
                         )
@@ -513,16 +596,16 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Section Header: My app preferences
+            // Section Header: App preferences (Luminous white on deep teal background)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Start
             ) {
                 Text(
                     text = "App preferences",
-                    fontSize = 16.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = ProfileTextDark
+                    color = Color.White
                 )
             }
 
@@ -550,44 +633,62 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // Option: Things I Like (Personal Preferences) - Patient Only
-                OutlinedButton(
-                    onClick = onPreferencesClick,
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                        .height(52.dp)
+                        .clickable(onClick = onPreferencesClick),
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, GlassyCardBorderBrush),
+                    shadowElevation = 3.dp
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(GlassyCardBackgroundBrush)
+                            .padding(horizontal = 18.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = "⭐ Things I Like (Personal Preferences)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = ProfileTextDark)
-                        Text(text = "→", fontSize = 16.sp, color = ProfileTealPrimary)
+                        Text(
+                            text = "⭐ Things I Like (Personal Preferences)",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = GlassyTextDark
+                        )
+                        Text(text = "→", fontSize = 16.sp, color = ProfileTealPrimary, fontWeight = FontWeight.Bold)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // Option: People in My Life (Important People) - Patient Only
-                OutlinedButton(
-                    onClick = onImportantPeopleClick,
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                        .height(52.dp)
+                        .clickable(onClick = onImportantPeopleClick),
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, GlassyCardBorderBrush),
+                    shadowElevation = 3.dp
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(GlassyCardBackgroundBrush)
+                            .padding(horizontal = 18.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = "👥 People in My Life (Important People)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = ProfileTextDark)
-                        Text(text = "→", fontSize = 16.sp, color = ProfileTealPrimary)
+                        Text(
+                            text = "👥 People in My Life (Important People)",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = GlassyTextDark
+                        )
+                        Text(text = "→", fontSize = 16.sp, color = ProfileTealPrimary, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -595,48 +696,63 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(10.dp))
 
             // Family connection option
-            OutlinedButton(
-                onClick = onFamilyConnectionClick,
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                    .height(52.dp)
+                    .clickable(onClick = onFamilyConnectionClick),
+                shape = RoundedCornerShape(16.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, GlassyCardBorderBrush),
+                shadowElevation = 3.dp
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(GlassyCardBackgroundBrush)
+                        .padding(horizontal = 18.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = if (state.isCaregiverAccount) "🤝 Connected Patients & Family" else "🤝 Manage Family Connection",
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ProfileTextDark
+                        fontWeight = FontWeight.Bold,
+                        color = GlassyTextDark
                     )
-                    Text(text = "→", fontSize = 16.sp, color = ProfileTealPrimary)
+                    Text(text = "→", fontSize = 16.sp, color = ProfileTealPrimary, fontWeight = FontWeight.Bold)
                 }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
 
             // Open Full Settings Button
-            OutlinedButton(
-                onClick = onSettingsClick,
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                    .height(52.dp)
+                    .clickable(onClick = onSettingsClick),
+                shape = RoundedCornerShape(16.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, GlassyCardBorderBrush),
+                shadowElevation = 3.dp
             ) {
-                Text(
-                    text = "Open Full Settings",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = ProfileTealPrimary
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(GlassyCardBackgroundBrush)
+                        .padding(horizontal = 18.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Open Full Settings",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = ProfileTealPrimary
+                    )
+                    Text(text = "⚙️", fontSize = 16.sp)
+                }
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -662,7 +778,7 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(10.dp))
             }
 
-            if (!state.isPatientProfile) {
+            if (state.patientId == null) {
                 // Action Button: Edit Profile / Save Profile
                 Button(
                     onClick = { viewModel.editProfile() },
@@ -693,17 +809,19 @@ fun PreferenceCard(
     icon: String,
     onEditClick: () -> Unit
 ) {
-    Card(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onEditClick() },
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        shape = RoundedCornerShape(18.dp),
+        color = Color.Transparent,
+        border = BorderStroke(1.2.dp, GlassyCardBorderBrush),
+        shadowElevation = 3.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(GlassyCardBackgroundBrush)
                 .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -714,41 +832,55 @@ fun PreferenceCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
-                        .background(ProfileCardBlueBg, RoundedCornerShape(10.dp)),
+                        .size(42.dp)
+                        .background(GlassyTileBackgroundBrush, RoundedCornerShape(12.dp))
+                        .border(1.dp, GlassyTileBorder, RoundedCornerShape(12.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = icon, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ProfileTealPrimary)
+                    Text(text = icon, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ProfileTealPrimary)
                 }
 
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(14.dp))
 
                 Column {
                     Text(
                         text = title,
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = ProfileTextDark
+                        color = GlassyTextDark
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = subtitle,
-                        fontSize = 12.sp,
-                        color = ProfileTextGray
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = GlassyTextMedium
                     )
                 }
             }
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            Button(
-                onClick = onEditClick,
-                modifier = Modifier.height(36.dp),
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = ProfileCardBlueBg),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.dp, GlassyTileBorder),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(onClick = onEditClick)
             ) {
-                Text(text = "Edit", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ProfileTextDark)
+                Box(
+                    modifier = Modifier
+                        .background(GlassyTileBackgroundBrush)
+                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                ) {
+                    Text(
+                        text = "Edit ✏️",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = GlassyTextDark
+                    )
+                }
             }
         }
     }
@@ -759,50 +891,13 @@ fun ProfileBottomBar(
     selectedTab: Int,
     onTabClick: (Int) -> Unit = {}
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
-        shadowElevation = 8.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp, horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ProfileBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0, onClick = { onTabClick(0) })
-            ProfileBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1, onClick = { onTabClick(1) })
-            ProfileBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2, onClick = { onTabClick(2) })
-            ProfileBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3, onClick = { onTabClick(3) })
-        }
-    }
-}
-
-@Composable
-fun ProfileBottomBarItem(
-    icon: String,
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit = {}
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
-            .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        Text(text = icon, fontSize = 18.sp)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) ProfileTealPrimary else ProfileTextGray
-        )
-    }
+    com.example.mindbridge.ui.common.GlassyBottomNavigationBar(
+        selectedTab = 3,
+        onHomeClick = { onTabClick(0) },
+        onMemoriesClick = { onTabClick(1) },
+        onActivitiesClick = { onTabClick(2) },
+        onProfileClick = { onTabClick(3) }
+    )
 }
 
 @Preview(showBackground = true, showSystemUi = true)

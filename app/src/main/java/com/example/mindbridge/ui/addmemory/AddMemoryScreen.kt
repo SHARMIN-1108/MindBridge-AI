@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.addmemory
+package com.example.mindbridge.ui.addmemory
 
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -84,7 +85,7 @@ fun AddMemoryScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = AddMemoryBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             AddMemoryBottomBar(selectedTab = state.selectedTab)
         }
@@ -102,14 +103,14 @@ fun AddMemoryScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = AddMemoryTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "Add a New Memory",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AddMemoryTextDark
+                    color = Color.White
                 )
             }
 
@@ -119,14 +120,14 @@ fun AddMemoryScreen(
             Text(
                 text = "A photo, a few words, or a familiar voice. Start with what you remember.",
                 fontSize = 13.sp,
-                color = AddMemoryTextGray,
+                color = Color(0xFFB8F0E5),
                 lineHeight = 18.sp
             )
 
             Spacer(modifier = Modifier.height(20.dp))
 
             // Memory title field
-            Text(text = "Memory title", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = AddMemoryTextDark)
+            Text(text = "Memory title", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
                 value = state.title,
@@ -135,22 +136,22 @@ fun AddMemoryScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = AddMemoryTealPrimary,
-                    unfocusedBorderColor = Color(0xFFD8E2DC),
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    cursorColor = Color.Black
+                    unfocusedBorderColor = ThemeManager.glassyTileBorder,
+                    focusedContainerColor = ThemeManager.glassyInputContainerFocused,
+                    unfocusedContainerColor = ThemeManager.glassyInputContainerUnfocused,
+                    focusedTextColor = ThemeManager.glassyTextDark,
+                    unfocusedTextColor = ThemeManager.glassyTextDark,
+                    cursorColor = AddMemoryTealPrimary
                 ),
                 singleLine = true
             )
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "Title added. You're all set.", fontSize = 11.sp, color = AddMemoryTextGray)
+            Text(text = "Title added. You're all set.", fontSize = 11.sp, color = Color(0xFFB8F0E5))
 
             Spacer(modifier = Modifier.height(14.dp))
 
             // Date field
-            Text(text = "Date", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = AddMemoryTextDark)
+            Text(text = "Date", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
                 value = state.date,
@@ -159,12 +160,12 @@ fun AddMemoryScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = AddMemoryTealPrimary,
-                    unfocusedBorderColor = Color(0xFFD8E2DC),
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    cursorColor = Color.Black
+                    unfocusedBorderColor = ThemeManager.glassyTileBorder,
+                    focusedContainerColor = ThemeManager.glassyInputContainerFocused,
+                    unfocusedContainerColor = ThemeManager.glassyInputContainerUnfocused,
+                    focusedTextColor = ThemeManager.glassyTextDark,
+                    unfocusedTextColor = ThemeManager.glassyTextDark,
+                    cursorColor = AddMemoryTealPrimary
                 ),
                 singleLine = true
             )
@@ -172,7 +173,7 @@ fun AddMemoryScreen(
             Spacer(modifier = Modifier.height(14.dp))
 
             // Short description field
-            Text(text = "Short description", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = AddMemoryTextDark)
+            Text(text = "Short description", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
                 value = state.description,
@@ -181,12 +182,12 @@ fun AddMemoryScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = AddMemoryTealPrimary,
-                    unfocusedBorderColor = Color(0xFFD8E2DC),
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    cursorColor = Color.Black
+                    unfocusedBorderColor = ThemeManager.glassyTileBorder,
+                    focusedContainerColor = ThemeManager.glassyInputContainerFocused,
+                    unfocusedContainerColor = ThemeManager.glassyInputContainerUnfocused,
+                    focusedTextColor = ThemeManager.glassyTextDark,
+                    unfocusedTextColor = ThemeManager.glassyTextDark,
+                    cursorColor = AddMemoryTealPrimary
                 ),
                 minLines = 3
             )
@@ -194,7 +195,7 @@ fun AddMemoryScreen(
             Spacer(modifier = Modifier.height(14.dp))
 
             // Associated people field
-            Text(text = "Associated people", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = AddMemoryTextDark)
+            Text(text = "Associated people", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
                 value = state.associatedPeople,
@@ -203,56 +204,63 @@ fun AddMemoryScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = AddMemoryTealPrimary,
-                    unfocusedBorderColor = Color(0xFFD8E2DC),
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    cursorColor = Color.Black
+                    unfocusedBorderColor = ThemeManager.glassyTileBorder,
+                    focusedContainerColor = ThemeManager.glassyInputContainerFocused,
+                    unfocusedContainerColor = ThemeManager.glassyInputContainerUnfocused,
+                    focusedTextColor = ThemeManager.glassyTextDark,
+                    unfocusedTextColor = ThemeManager.glassyTextDark,
+                    cursorColor = AddMemoryTealPrimary
                 ),
                 singleLine = true
             )
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "Use names familiar to you.", fontSize = 11.sp, color = AddMemoryTextGray)
+            Text(text = "Use names familiar to you.", fontSize = 11.sp, color = Color(0xFFB8F0E5))
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Photo Section
+            // Photo Section (Glassy Box)
             if (state.selectedPhotoUri == null) {
-                OutlinedButton(
-                    onClick = { galleryLauncher.launch("image/*") },
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                        .height(52.dp)
+                        .clickable { galleryLauncher.launch("image/*") },
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    shadowElevation = 3.dp
                 ) {
                     Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(ThemeManager.glassyCardBackground)
+                            .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.Center
                     ) {
-                        Text(text = "🖼️", fontSize = 16.sp)
+                        Text(text = "🖼️", fontSize = 18.sp)
+                        Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "Select Photo from Gallery",
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AddMemoryTealPrimary
+                            fontWeight = FontWeight.Bold,
+                            color = ThemeManager.glassyTextDark
                         )
                     }
                 }
             } else {
-                Card(
+                Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    shadowElevation = 3.dp
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp)
+                            .background(ThemeManager.glassyCardBackground)
+                            .padding(14.dp)
                     ) {
                         if (selectedBitmap != null) {
                             Image(
@@ -269,14 +277,15 @@ fun AddMemoryScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(120.dp)
-                                    .background(AddMemoryCardBlueBg, RoundedCornerShape(12.dp)),
+                                    .background(ThemeManager.glassyTileBackground, RoundedCornerShape(12.dp))
+                                    .border(1.dp, ThemeManager.glassyTileBorder, RoundedCornerShape(12.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = "📸 Photo Selected",
                                     fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = AddMemoryTextDark
+                                    fontWeight = FontWeight.Bold,
+                                    color = ThemeManager.glassyTextDark
                                 )
                             }
                         }
@@ -285,19 +294,22 @@ fun AddMemoryScreen(
                             Spacer(modifier = Modifier.height(8.dp))
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = AddMemoryMintBg
+                                color = Color.Transparent,
+                                border = BorderStroke(1.dp, ThemeManager.glassyTileBorder)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    modifier = Modifier
+                                        .background(ThemeManager.glassyTileBackground)
+                                        .padding(horizontal = 10.dp, vertical = 6.dp)
                                 ) {
                                     Text(text = "✓", fontSize = 13.sp, color = AddMemoryTealPrimary, fontWeight = FontWeight.Bold)
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = "Photo saved to Album",
                                         fontSize = 12.sp,
-                                        color = AddMemoryTealPrimary,
-                                        fontWeight = FontWeight.SemiBold
+                                        color = ThemeManager.glassyTextDark,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -313,7 +325,7 @@ fun AddMemoryScreen(
                                 .height(46.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (state.isPhotoSaved) AddMemoryMintBg else AddMemoryTealPrimary
+                                containerColor = if (state.isPhotoSaved) ThemeManager.glassyCardSurfaceColor else AddMemoryTealPrimary
                             ),
                             enabled = !state.isPhotoSaved
                         ) {
@@ -326,7 +338,7 @@ fun AddMemoryScreen(
                                     text = if (state.isPhotoSaved) "Photo Saved to Album" else "Save Photo",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (state.isPhotoSaved) AddMemoryTealPrimary else Color.White
+                                    color = if (state.isPhotoSaved) ThemeManager.glassyTextDark else Color.White
                                 )
                             }
                         }
@@ -338,49 +350,53 @@ fun AddMemoryScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            OutlinedButton(
-                                onClick = { galleryLauncher.launch("image/*") },
+                            Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(44.dp),
+                                    .height(44.dp)
+                                    .clickable { galleryLauncher.launch("image/*") },
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, AddMemoryTealPrimary),
-                                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                                color = Color.Transparent,
+                                border = BorderStroke(1.dp, ThemeManager.glassyTileBorder)
                             ) {
                                 Row(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(ThemeManager.glassyTileBackground),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.Center
                                 ) {
                                     Text(text = "🔄", fontSize = 14.sp)
+                                    Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = "Change Photo",
                                         fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = AddMemoryTealPrimary
+                                        fontWeight = FontWeight.Bold,
+                                        color = ThemeManager.glassyTextDark
                                     )
                                 }
                             }
 
-                            OutlinedButton(
-                                onClick = { viewModel.removePhoto() },
+                            Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(44.dp),
+                                    .height(44.dp)
+                                    .clickable { viewModel.removePhoto() },
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, Color(0xFFE57373)),
-                                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFFFEBEE)),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                                color = Color(0xFFFFEBEE),
+                                border = BorderStroke(1.dp, Color(0xFFE57373))
                             ) {
                                 Row(
+                                    modifier = Modifier.fillMaxSize(),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.Center
                                 ) {
                                     Text(text = "🗑️", fontSize = 14.sp)
+                                    Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = "Delete Photo",
                                         fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontWeight = FontWeight.Bold,
                                         color = Color(0xFFC62828)
                                     )
                                 }
@@ -390,9 +406,9 @@ fun AddMemoryScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
-            // Voice Note Section
+            // Voice Note Section (Glassy Box)
             if (state.isRecording) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -431,29 +447,32 @@ fun AddMemoryScreen(
                     }
                 }
             } else if (state.recordedAudioPath != null) {
-                Card(
+                Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    shadowElevation = 3.dp
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp)
+                            .background(ThemeManager.glassyCardBackground)
+                            .padding(14.dp)
                     ) {
                         // Playback Header Card
-                        Card(
+                        Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { viewModel.togglePlayVoice() },
                             shape = RoundedCornerShape(10.dp),
-                            colors = CardDefaults.cardColors(containerColor = AddMemoryMintBg)
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, ThemeManager.glassyTileBorder)
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .background(ThemeManager.glassyTileBackground)
                                     .padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -466,8 +485,8 @@ fun AddMemoryScreen(
                                 Text(
                                     text = if (state.isPlayingVoice) "Playing recorded voice... (tap to pause)" else "Voice Note Recorded · ${state.recordedVoiceDuration ?: "0:15"} (tap to listen)",
                                     fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = AddMemoryTextDark
+                                    fontWeight = FontWeight.Bold,
+                                    color = ThemeManager.glassyTextDark
                                 )
                             }
                         }
@@ -476,19 +495,22 @@ fun AddMemoryScreen(
                             Spacer(modifier = Modifier.height(8.dp))
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = AddMemoryMintBg
+                                color = Color.Transparent,
+                                border = BorderStroke(1.dp, ThemeManager.glassyTileBorder)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    modifier = Modifier
+                                        .background(ThemeManager.glassyTileBackground)
+                                        .padding(horizontal = 10.dp, vertical = 6.dp)
                                 ) {
                                     Text(text = "✓", fontSize = 13.sp, color = AddMemoryTealPrimary, fontWeight = FontWeight.Bold)
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = "Voice note saved to Voice Memos",
                                         fontSize = 12.sp,
-                                        color = AddMemoryTealPrimary,
-                                        fontWeight = FontWeight.SemiBold
+                                        color = ThemeManager.glassyTextDark,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -504,7 +526,7 @@ fun AddMemoryScreen(
                                 .height(46.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (state.isVoiceSaved) AddMemoryMintBg else AddMemoryTealPrimary
+                                containerColor = if (state.isVoiceSaved) ThemeManager.glassyCardSurfaceColor else AddMemoryTealPrimary
                             ),
                             enabled = !state.isVoiceSaved
                         ) {
@@ -517,7 +539,7 @@ fun AddMemoryScreen(
                                     text = if (state.isVoiceSaved) "Voice Saved to Voice Memos" else "Save Voice Recording",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (state.isVoiceSaved) AddMemoryTealPrimary else Color.White
+                                    color = if (state.isVoiceSaved) ThemeManager.glassyTextDark else Color.White
                                 )
                             }
                         }
@@ -529,52 +551,56 @@ fun AddMemoryScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            OutlinedButton(
-                                onClick = {
-                                    audioPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
-                                    viewModel.retakeVoiceRecording()
-                                },
+                            Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(44.dp),
+                                    .height(44.dp)
+                                    .clickable {
+                                        audioPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                                        viewModel.retakeVoiceRecording()
+                                    },
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, AddMemoryTealPrimary),
-                                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                                color = Color.Transparent,
+                                border = BorderStroke(1.dp, ThemeManager.glassyTileBorder)
                             ) {
                                 Row(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(ThemeManager.glassyTileBackground),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.Center
                                 ) {
                                     Text(text = "🔄", fontSize = 14.sp)
+                                    Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = "Retake Voice",
                                         fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = AddMemoryTealPrimary
+                                        fontWeight = FontWeight.Bold,
+                                        color = ThemeManager.glassyTextDark
                                     )
                                 }
                             }
 
-                            OutlinedButton(
-                                onClick = { viewModel.deleteVoiceRecording() },
+                            Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(44.dp),
+                                    .height(44.dp)
+                                    .clickable { viewModel.deleteVoiceRecording() },
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, Color(0xFFE57373)),
-                                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFFFEBEE)),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                                color = Color(0xFFFFEBEE),
+                                border = BorderStroke(1.dp, Color(0xFFE57373))
                             ) {
                                 Row(
+                                    modifier = Modifier.fillMaxSize(),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.Center
                                 ) {
                                     Text(text = "🗑️", fontSize = 14.sp)
+                                    Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = "Delete Voice",
                                         fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontWeight = FontWeight.Bold,
                                         color = Color(0xFFC62828)
                                     )
                                 }
@@ -583,34 +609,40 @@ fun AddMemoryScreen(
                     }
                 }
             } else {
-                OutlinedButton(
-                    onClick = {
-                        audioPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
-                    },
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                        .height(52.dp)
+                        .clickable {
+                            audioPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                        },
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    shadowElevation = 3.dp
                 ) {
                     Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(ThemeManager.glassyCardBackground)
+                            .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.Center
                     ) {
-                        Text(text = "🎙️", fontSize = 16.sp)
+                        Text(text = "🎙️", fontSize = 18.sp)
+                        Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "Record Voice Note",
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = AddMemoryTealPrimary
+                            fontWeight = FontWeight.Bold,
+                            color = ThemeManager.glassyTextDark
                         )
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(6.dp))
-            Text(text = state.mediaStatusText, fontSize = 11.sp, color = AddMemoryTextGray)
+            Text(text = state.mediaStatusText, fontSize = 11.sp, color = Color(0xFFB8F0E5))
 
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -619,16 +651,24 @@ fun AddMemoryScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OutlinedButton(
-                    onClick = onBackClick,
+                Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .height(50.dp),
+                        .height(50.dp)
+                        .clickable { onBackClick() },
                     shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    shadowElevation = 2.dp
                 ) {
-                    Text(text = "Cancel", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = AddMemoryTextDark)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(ThemeManager.glassyCardBackground),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = "Cancel", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
+                    }
                 }
 
                 Button(
@@ -641,7 +681,7 @@ fun AddMemoryScreen(
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = AddMemoryTealPrimary)
                 ) {
-                    Text(text = "Save Memory", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                    Text(text = "Save Memory", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
             }
 
@@ -654,7 +694,7 @@ fun AddMemoryScreen(
 fun AddMemoryBottomBar(selectedTab: Int) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ThemeManager.navBarBackground,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -691,7 +731,7 @@ fun AddMemoryBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) AddMemoryTealPrimary else AddMemoryTextGray
+            color = if (isSelected) ThemeManager.navItemSelectedColor else ThemeManager.navItemUnselectedColor
         )
     }
 }

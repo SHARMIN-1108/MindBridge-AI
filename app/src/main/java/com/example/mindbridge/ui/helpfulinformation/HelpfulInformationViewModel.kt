@@ -15,9 +15,18 @@ import kotlinx.coroutines.launch
  */
 class HelpfulInformationViewModel : ViewModel() {
 
+    private fun fallbackPatientCallName(): String {
+        return MindBridgePrefs.getPreferredCallName()
+            ?: if (MindBridgePrefs.isCaregiverRole()) {
+                MindBridgePrefs.getActivePatientName().orEmpty()
+            } else {
+                MindBridgePrefs.getSafeUserDisplayName()
+            }
+    }
+
     private val _uiState = MutableStateFlow(
         HelpfulInformationUiState(
-            pleaseCallMe = MindBridgePrefs.getUserName().ifBlank { "" }
+            pleaseCallMe = fallbackPatientCallName()
         )
     )
     val uiState: StateFlow<HelpfulInformationUiState> = _uiState.asStateFlow()
@@ -32,7 +41,7 @@ class HelpfulInformationViewModel : ViewModel() {
             if (info != null) {
                 _uiState.update { st ->
                     st.copy(
-                        pleaseCallMe = info.pleaseCallMe.ifBlank { MindBridgePrefs.getUserName().ifBlank { "" } },
+                        pleaseCallMe = MindBridgePrefs.sanitizeDisplayName(info.pleaseCallMe) ?: fallbackPatientCallName(),
                         caregiverContact = info.caregiverContact,
                         phoneNumber = info.phoneNumber,
                         communicationStyle = info.communicationStyle,
@@ -100,7 +109,7 @@ class HelpfulInformationViewModel : ViewModel() {
     fun resetState() {
         HelpfulInfoRepository.resetState()
         _uiState.value = HelpfulInformationUiState(
-            pleaseCallMe = MindBridgePrefs.getUserName().ifBlank { "" }
+            pleaseCallMe = fallbackPatientCallName()
         )
         loadInfo()
     }

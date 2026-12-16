@@ -1,6 +1,8 @@
-﻿package com.example.mindbridge.ui.memory
+package com.example.mindbridge.ui.memory
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -57,7 +59,7 @@ fun MemoryScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = MemoryBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             MemoryBottomBar(
                 selectedTab = state.selectedTab,
@@ -182,14 +184,14 @@ fun TimelineMemoryItem(
                     text = memory.date,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MemoryTextDark
+                    color = Color(0xFFB8F0E5)
                 )
             }
             Text(
                 text = "Delete",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
-                color = MemoryTealPrimary,
+                color = Color(0xFF72D8CB),
                 modifier = Modifier
                     .clickable(onClick = onDeleteClick)
                     .padding(bottom = 8.dp)
@@ -203,12 +205,14 @@ fun TimelineMemoryItem(
                 .padding(start = 4.dp)
                 .clickable(onClick = onMemoryClick),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .background(ThemeManager.glassyCardBackground)
                     .padding(14.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -218,7 +222,8 @@ fun TimelineMemoryItem(
                     modifier = Modifier
                         .size(80.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(MemoryCardBlueBg),
+                        .background(ThemeManager.glassyTileBackground)
+                        .border(1.dp, ThemeManager.glassyTileBorder, RoundedCornerShape(12.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     val thumbEmoji = when (memory.id) {
@@ -238,12 +243,12 @@ fun TimelineMemoryItem(
                         text = memory.title,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MemoryTextDark
+                        color = ThemeManager.glassyTextDark
                     )
                     Text(
                         text = memory.description,
                         fontSize = 12.sp,
-                        color = MemoryTextGray,
+                        color = ThemeManager.glassyTextMedium,
                         lineHeight = 16.sp
                     )
                     Spacer(modifier = Modifier.height(2.dp))
@@ -257,7 +262,7 @@ fun TimelineMemoryItem(
                             text = "0:24",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
-                            color = MemoryTextGray
+                            color = ThemeManager.glassyTextMuted
                         )
                     }
                 }
@@ -274,50 +279,13 @@ fun MemoryBottomBar(
     onActivitiesClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFF00383C),
-        shadowElevation = 8.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp, horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            MemoryBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0, onClick = onHomeClick)
-            MemoryBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1, onClick = onMemoriesClick)
-            MemoryBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2, onClick = onActivitiesClick)
-            MemoryBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3, onClick = onProfileClick)
-        }
-    }
-}
-
-@Composable
-fun MemoryBottomBarItem(
-    icon: String,
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit = {}
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) Color(0xFFD1ECE6) else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        Text(text = icon, fontSize = 18.sp)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) Color(0xFF004C4C) else Color(0xFFB8F0E5).copy(alpha = 0.75f)
-        )
-    }
+    com.example.mindbridge.ui.common.GlassyBottomNavigationBar(
+        selectedTab = 1,
+        onHomeClick = onHomeClick,
+        onMemoriesClick = onMemoriesClick,
+        onActivitiesClick = onActivitiesClick,
+        onProfileClick = onProfileClick
+    )
 }
 
 @Preview(showBackground = true, showSystemUi = true)

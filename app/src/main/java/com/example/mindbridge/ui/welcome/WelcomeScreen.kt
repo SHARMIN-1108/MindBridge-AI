@@ -1,8 +1,10 @@
-﻿package com.example.mindbridge.ui.welcome
+package com.example.mindbridge.ui.welcome
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -47,7 +49,7 @@ fun WelcomeScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(WelcomeBackground)
+            .background(Color.Transparent)
             .padding(24.dp)
     ) {
         Column(
@@ -64,21 +66,28 @@ fun WelcomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Small logo box
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .shadow(2.dp, RoundedCornerShape(10.dp))
-                        .background(Color.White, RoundedCornerShape(10.dp)),
-                    contentAlignment = Alignment.Center
+                Surface(
+                    modifier = Modifier.size(38.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, ThemeManager.glassyTileBorder),
+                    shadowElevation = 2.dp
                 ) {
-                    MindBridgeMiniLogo(modifier = Modifier.size(20.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(ThemeManager.glassyTileBackground),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        MindBridgeMiniLogo(modifier = Modifier.size(20.dp))
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(10.dp))
 
                 Text(
                     text = "MindBridge AI",
-                    color = WelcomeTextDark,
+                    color = Color.White,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -86,26 +95,31 @@ fun WelcomeScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Center Illustration Card displaying the welcome image from drawable
-            Box(
+            // Center Illustration Card (Glassy frosted container)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(260.dp)
-                    .shadow(
-                        elevation = 8.dp,
-                        shape = RoundedCornerShape(24.dp),
-                        spotColor = Color(0x15000000)
-                    )
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(Color.White),
-                contentAlignment = Alignment.Center
+                    .height(260.dp),
+                shape = RoundedCornerShape(24.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.5.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 4.dp
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.welcome),
-                    contentDescription = "Welcome Family Illustration",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(ThemeManager.glassyCardBackground),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.welcome),
+                        contentDescription = "Welcome Family Illustration",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(24.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -113,7 +127,7 @@ fun WelcomeScreen(
             // Heading & Subtitle
             Text(
                 text = "Your memories matter.",
-                color = WelcomeTextDark,
+                color = Color.White,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -124,9 +138,9 @@ fun WelcomeScreen(
 
             Text(
                 text = "A supportive companion for everyday routines, memories, and meaningful moments.",
-                color = WelcomeTextGray,
+                color = Color(0xFFB8F0E5),
                 fontSize = 15.sp,
-                fontWeight = FontWeight.Normal,
+                fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 12.dp),
                 lineHeight = 22.sp
@@ -158,22 +172,30 @@ fun WelcomeScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // I already have an account Button
-                OutlinedButton(
-                    onClick = onLoginClick,
+                // I already have an account Button (Glassy box)
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp),
+                        .height(52.dp)
+                        .clickable(onClick = onLoginClick),
                     shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, WelcomeBorderColor),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    shadowElevation = 2.dp
                 ) {
-                    Text(
-                        text = "I already have an account",
-                        color = WelcomeTextDark,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(ThemeManager.glassyCardBackground),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "I already have an account",
+                            color = ThemeManager.glassyTextDark,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -185,12 +207,12 @@ fun WelcomeScreen(
                 ) {
                     PrivacyShieldIcon(
                         modifier = Modifier.size(14.dp),
-                        color = WelcomeTextGray
+                        color = Color(0xFFB8F0E5)
                     )
                     Spacer(modifier = Modifier.size(6.dp))
                     Text(
                         text = "Your privacy and comfort matter.",
-                        color = WelcomeTextGray,
+                        color = Color(0xFFB8F0E5),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
                     )

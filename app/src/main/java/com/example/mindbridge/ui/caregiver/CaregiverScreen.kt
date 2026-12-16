@@ -1,9 +1,10 @@
-﻿package com.example.mindbridge.ui.caregiver
+package com.example.mindbridge.ui.caregiver
 
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -78,10 +79,6 @@ fun CaregiverScreen(
     }
     if (state.navigateToReminders) {
         onManageRemindersClick()
-        viewModel.resetNavigation()
-    }
-    if (state.navigateToGames) {
-        onGamesClick()
         viewModel.resetNavigation()
     }
     if (state.navigateToSchedule) {
@@ -803,7 +800,7 @@ fun CaregiverScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = CaregiverBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             CaregiverBottomBar(
                 selectedTab = state.selectedTab,
@@ -815,7 +812,7 @@ fun CaregiverScreen(
                     onHomeClick()
                 },
                 onMemoriesClick = onViewMemoriesClick,
-                onActivitiesClick = onGamesClick,
+                onActivitiesClick = onProgressClick,
                 onProfileClick = onProfileClick
             )
         }
@@ -839,14 +836,14 @@ fun CaregiverScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                        Text(text = "←", fontSize = 20.sp, color = CaregiverTextDark, fontWeight = FontWeight.Bold)
+                        Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "Caregiver Overview",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = CaregiverTextDark
+                        color = Color.White
                     )
                     Spacer(modifier = Modifier.weight(1f))
 
@@ -854,32 +851,46 @@ fun CaregiverScreen(
                     if (state.approvedPatients.size > 1) {
                         Surface(
                             shape = RoundedCornerShape(16.dp),
-                            color = CaregiverMintBg,
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, ThemeManager.glassyTileBorder),
                             modifier = Modifier.clickable { viewModel.openPatientSelectDialog() }
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier
+                                    .background(ThemeManager.glassyTileBackground)
+                                    .padding(horizontal = 10.dp, vertical = 5.dp)
                             ) {
-                                Text(text = "🔄 Switch", fontSize = 11.sp, color = CaregiverTealPrimary, fontWeight = FontWeight.Bold)
+                                Text(text = "🔄 Switch", fontSize = 11.sp, color = ThemeManager.glassyTextDark, fontWeight = FontWeight.Bold)
                             }
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                     }
 
                     // Notification Bell Icon
-                    IconButton(
-                        onClick = onNotificationsClick,
-                        modifier = Modifier.size(32.dp)
+                    Surface(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clickable(onClick = onNotificationsClick),
+                        shape = CircleShape,
+                        color = Color.Transparent,
+                        border = BorderStroke(1.dp, ThemeManager.glassyTileBorder)
                     ) {
-                        Text(text = "🔔", fontSize = 18.sp)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(ThemeManager.glassyTileBackground),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = "🔔", fontSize = 16.sp)
+                        }
                     }
                 }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Profile Banner Card (Opens Selected Patient Profile if active, else caregiver profile)
-            Card(
+            // Profile Banner Card (Glassy frosted container)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
@@ -890,20 +901,23 @@ fun CaregiverScreen(
                             onProfileClick()
                         }
                     },
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = CaregiverCardBlueBg),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                shape = RoundedCornerShape(18.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 3.dp
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(ThemeManager.glassyCardBackground)
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(42.dp)
-                            .background(Color.White, CircleShape),
+                            .size(44.dp)
+                            .background(ThemeManager.glassyTileBackground, CircleShape)
+                            .border(1.dp, ThemeManager.glassyTileBorder, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(text = "👤", fontSize = 20.sp)
@@ -924,27 +938,30 @@ fun CaregiverScreen(
                             text = displayName,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = CaregiverTextDark
+                            color = ThemeManager.glassyTextDark
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = displayRole,
                             fontSize = 12.sp,
                             color = CaregiverTealPrimary,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.Bold
                         )
                     }
                     if (state.hasApprovedPatient) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = CaregiverMintBg
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, ThemeManager.glassyTileBorder)
                         ) {
                             Text(
                                 text = "Active Care",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = CaregiverTealPrimary,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                color = ThemeManager.glassyTextDark,
+                                modifier = Modifier
+                                    .background(ThemeManager.glassyTileBackground)
+                                    .padding(horizontal = 10.dp, vertical = 5.dp)
                             )
                         }
                     }
@@ -955,14 +972,17 @@ fun CaregiverScreen(
 
             // Empty State when NO approved patient is connected
             if (!state.hasApprovedPatient) {
-                Card(
+                Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = CaregiverWarnBg)
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    shadowElevation = 3.dp
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .background(ThemeManager.glassyCardBackground)
                             .padding(20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -972,19 +992,20 @@ fun CaregiverScreen(
                             text = "No Approved Patient Linked",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = CaregiverTextDark
+                            color = ThemeManager.glassyTextDark
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "To monitor daily routines, reminders, medications and care progress, connect with a patient account and await connection approval.",
                             fontSize = 13.sp,
-                            color = Color(0xFF664D03),
+                            fontWeight = FontWeight.Medium,
+                            color = ThemeManager.glassyTextMedium,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(14.dp))
                         Button(
                             onClick = onLinkedPatientsClick,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = CaregiverTealPrimary)
                         ) {
                             Text(text = "View Link Requests & Connections", color = Color.White, fontWeight = FontWeight.SemiBold)
@@ -994,7 +1015,7 @@ fun CaregiverScreen(
 
                 Spacer(modifier = Modifier.height(20.dp))
             } else {
-                // Metric Quick Cards Grid (2x2)
+                // Metric Quick Cards Grid (2x2) (Glassy frosted containers)
                 val m = state.metrics
                 val rDone = m?.routinesCompleted ?: 0
                 val rTotal = m?.routinesTotal ?: 0
@@ -1010,39 +1031,51 @@ fun CaregiverScreen(
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     // Daily Routines Metric Card
-                    Card(
+                    Surface(
                         modifier = Modifier
                             .weight(1f)
                             .clickable { onScheduleClick() },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.Transparent,
+                        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                        shadowElevation = 2.dp
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(text = "🌅 Routines", fontSize = 12.sp, color = CaregiverTextGray)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(ThemeManager.glassyCardBackground)
+                                .padding(14.dp)
+                        ) {
+                            Text(text = "🌅 Routines", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextMedium)
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(text = "$rDone of $rTotal done", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = CaregiverTealPrimary)
+                            Text(text = "$rDone of $rTotal done", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                             if (m != null && m.routinesOverdue > 0) {
-                                Text(text = "⚠️ ${m.routinesOverdue} overdue", fontSize = 11.sp, color = Color(0xFFC53030), fontWeight = FontWeight.SemiBold)
+                                Text(text = "⚠️ ${m.routinesOverdue} overdue", fontSize = 11.sp, color = Color(0xFFC53030), fontWeight = FontWeight.Bold)
                             }
                         }
                     }
 
                     // Care Reminders Metric Card
-                    Card(
+                    Surface(
                         modifier = Modifier
                             .weight(1f)
                             .clickable { onManageRemindersClick() },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.Transparent,
+                        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                        shadowElevation = 2.dp
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(text = "⏰ Reminders", fontSize = 12.sp, color = CaregiverTextGray)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(ThemeManager.glassyCardBackground)
+                                .padding(14.dp)
+                        ) {
+                            Text(text = "⏰ Reminders", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextMedium)
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(text = "$remDone of $remTotal done", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = CaregiverTealPrimary)
+                            Text(text = "$remDone of $remTotal done", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                             if (m != null && m.remindersOverdue > 0) {
-                                Text(text = "⚠️ ${m.remindersOverdue} overdue", fontSize = 11.sp, color = Color(0xFFC53030), fontWeight = FontWeight.SemiBold)
+                                Text(text = "⚠️ ${m.remindersOverdue} overdue", fontSize = 11.sp, color = Color(0xFFC53030), fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -1052,40 +1085,52 @@ fun CaregiverScreen(
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     // Medication Metric Card
-                    Card(
+                    Surface(
                         modifier = Modifier
                             .weight(1f)
                             .clickable { viewModel.openMedicationDialog() },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.Transparent,
+                        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                        shadowElevation = 2.dp
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(text = "💊 Medications", fontSize = 12.sp, color = CaregiverTextGray)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(ThemeManager.glassyCardBackground)
+                                .padding(14.dp)
+                        ) {
+                            Text(text = "💊 Medications", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextMedium)
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(text = "$medTaken of $medCount taken", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = CaregiverTealPrimary)
+                            Text(text = "$medTaken of $medCount taken", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                             if (m != null && m.medicationsMissed > 0) {
-                                Text(text = "⚠️ ${m.medicationsMissed} missed", fontSize = 11.sp, color = Color(0xFFC53030), fontWeight = FontWeight.SemiBold)
+                                Text(text = "⚠️ ${m.medicationsMissed} missed", fontSize = 11.sp, color = Color(0xFFC53030), fontWeight = FontWeight.Bold)
                             }
                         }
                     }
 
                     // Appointments Metric Card
-                    Card(
+                    Surface(
                         modifier = Modifier
                             .weight(1f)
                             .clickable { viewModel.openAppointmentDialog() },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.Transparent,
+                        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                        shadowElevation = 2.dp
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(text = "🩺 Appointments", fontSize = 12.sp, color = CaregiverTextGray)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(ThemeManager.glassyCardBackground)
+                                .padding(14.dp)
+                        ) {
+                            Text(text = "🩺 Appointments", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextMedium)
                             Spacer(modifier = Modifier.height(4.dp))
                             val apptUpcoming = m?.appointmentsUpcoming ?: apptCount
-                            Text(text = "$apptUpcoming upcoming", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = CaregiverTealPrimary)
+                            Text(text = "$apptUpcoming upcoming", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                             if (m != null && m.appointmentsCompleted > 0) {
-                                Text(text = "✓ ${m.appointmentsCompleted} completed", fontSize = 11.sp, color = CaregiverTealPrimary, fontWeight = FontWeight.SemiBold)
+                                Text(text = "✓ ${m.appointmentsCompleted} completed", fontSize = 11.sp, color = CaregiverTealPrimary, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -1093,7 +1138,7 @@ fun CaregiverScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Daily Mood Check-In Status Card
+                // Daily Mood Check-In Status Card (Glassy frosted container)
                 val checkinStatus = m?.checkinStatus ?: "Pending"
                 val checkinTime = m?.checkinTime
                 val isCheckinDone = checkinStatus.equals("completed", ignoreCase = true)
@@ -1112,23 +1157,20 @@ fun CaregiverScreen(
                 val checkinBadgeColor = when {
                     isCheckinDone -> CaregiverTealPrimary
                     isCheckinMissed -> Color(0xFFC53030)
-                    else -> CaregiverTextGray
-                }
-                val checkinBgColor = when {
-                    isCheckinDone -> CaregiverMintBg
-                    isCheckinMissed -> CaregiverWarnBg
-                    else -> Color(0xFFF8FAFC)
+                    else -> ThemeManager.glassyTextMedium
                 }
 
-                Card(
+                Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = checkinBgColor),
-                    border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    shadowElevation = 3.dp
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .background(ThemeManager.glassyCardBackground)
                             .padding(14.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
@@ -1140,21 +1182,103 @@ fun CaregiverScreen(
                             Text(text = "🧘", fontSize = 20.sp)
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
-                                Text(text = "Daily Check-In", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = CaregiverTextDark)
+                                Text(text = "Daily Check-In", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                                 Spacer(modifier = Modifier.height(2.dp))
-                                Text(text = checkinText, fontSize = 12.sp, color = CaregiverTextDark)
+                                Text(text = checkinText, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = ThemeManager.glassyTextMedium)
                             }
                         }
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = Color.White
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, ThemeManager.glassyTileBorder)
                         ) {
                             Text(
                                 text = checkinBadge,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = checkinBadgeColor,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier
+                                    .background(ThemeManager.glassyTileBackground)
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Cognitive Activity Progress (read-only monitoring for Caregiver; no playable games)
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onProgressClick),
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    shadowElevation = 3.dp
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(ThemeManager.glassyCardBackground)
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(text = "🧩", fontSize = 18.sp)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Cognitive Activity Progress",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ThemeManager.glassyTextDark
+                                )
+                            }
+                            if (state.hasCognitiveActivity) {
+                                Text(
+                                    text = "View →",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = CaregiverTealPrimary
+                                )
+                            }
+                        }
+
+                        if (state.hasCognitiveActivity) {
+                            Text(
+                                text = "${state.cognitiveGamesPlayed} game(s) completed · ${state.cognitiveTotalScore} pts · Level ${state.cognitiveHighestLevel}",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = ThemeManager.glassyTextDark
+                            )
+                            if (!state.cognitiveLastActivityDate.isNullOrBlank()) {
+                                Text(
+                                    text = "Activity window: ${state.cognitiveLastActivityDate}",
+                                    fontSize = 12.sp,
+                                    color = ThemeManager.glassyTextMedium
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { state.cognitiveProgressFraction },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(7.dp)
+                                    .clip(RoundedCornerShape(4.dp)),
+                                color = CaregiverTealPrimary,
+                                trackColor = Color.White.copy(alpha = 0.6f)
+                            )
+                        } else {
+                            Text(
+                                text = "No cognitive activities recorded yet. Encourage your loved one to try a brain game.",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = ThemeManager.glassyTextMedium,
+                                lineHeight = 17.sp
                             )
                         }
                     }
@@ -1166,9 +1290,9 @@ fun CaregiverScreen(
             // Section Header: Patient Care Features
             Text(
                 text = "Patient Care & Features",
-                fontSize = 16.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
-                color = CaregiverTextDark
+                color = Color.White
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -1190,163 +1314,235 @@ fun CaregiverScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 2. Reminders Management
-            OutlinedButton(
-                onClick = onManageRemindersClick,
+            // 2. Reminders Management (Glassy action button)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(48.dp)
+                    .clickable(onClick = onManageRemindersClick),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 2.dp
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(text = "⏰", fontSize = 16.sp)
-                    Text(text = "Care Reminders (View, Add, Edit)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CaregiverTealPrimary)
+                    Text(text = "Care Reminders (View, Add, Edit)", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 3. Medication Schedule
-            OutlinedButton(
-                onClick = { viewModel.openMedicationDialog() },
+            // 3. Medication Schedule (Glassy action button)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(48.dp)
+                    .clickable { viewModel.openMedicationDialog() },
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 2.dp
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(text = "💊", fontSize = 16.sp)
-                    Text(text = "Medication Schedule & Status", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CaregiverTealPrimary)
+                    Text(text = "Medication Schedule & Status", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 4. Activity & Progress
-            OutlinedButton(
-                onClick = onProgressClick,
+            // 4. Activity & Progress (Glassy action button)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(48.dp)
+                    .clickable(onClick = onProgressClick),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 2.dp
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(text = "📊", fontSize = 16.sp)
-                    Text(text = "Patient Activity & Progress", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CaregiverTealPrimary)
+                    Text(text = "Patient Activity & Progress", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 5. Family Album
-            OutlinedButton(
-                onClick = onAlbumClick,
+            // 5. Family Album (Glassy action button)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(48.dp)
+                    .clickable(onClick = onAlbumClick),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 2.dp
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(text = "📸", fontSize = 16.sp)
-                    Text(text = "Family Album & Permitted Photos", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CaregiverTealPrimary)
+                    Text(text = "Family Album & Permitted Photos", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 6. Memory Journey
-            OutlinedButton(
-                onClick = onViewMemoriesClick,
+            // 6. Memory Journey (Glassy action button)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(48.dp)
+                    .clickable(onClick = onViewMemoriesClick),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 2.dp
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(text = "🖼️", fontSize = 16.sp)
-                    Text(text = "Memory Journey & Stories", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CaregiverTealPrimary)
+                    Text(text = "Memory Journey & Stories", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 7. Upcoming Appointments
-            OutlinedButton(
-                onClick = { viewModel.openAppointmentDialog() },
+            // 7. Upcoming Appointments (Glassy action button)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(48.dp)
+                    .clickable { viewModel.openAppointmentDialog() },
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 2.dp
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(text = "🩺", fontSize = 16.sp)
-                    Text(text = "Care Appointments", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CaregiverTealPrimary)
+                    Text(text = "Care Appointments", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 8. Emergency Support
-            OutlinedButton(
-                onClick = onSupportClick,
+            // 8. Emergency Support (Glassy action button)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(48.dp)
+                    .clickable(onClick = onSupportClick),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 2.dp
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(text = "🆘", fontSize = 16.sp)
-                    Text(text = "Emergency Support & Contacts", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CaregiverTealPrimary)
+                    Text(text = "Emergency Support & Contacts", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 9. Family Contacts & Dialer
-            OutlinedButton(
-                onClick = { viewModel.openContactDialog() },
+            // 9. Family Contacts & Dialer (Glassy action button)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(48.dp)
+                    .clickable { viewModel.openContactDialog() },
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 2.dp
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(text = "📞", fontSize = 16.sp)
-                    Text(text = "Contact Family Members", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CaregiverTealPrimary)
+                    Text(text = "Contact Family Members", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 10. Authorized Linked Patients
-            OutlinedButton(
-                onClick = onLinkedPatientsClick,
+            // 10. Authorized Linked Patients (Glassy action button)
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(48.dp)
+                    .clickable(onClick = onLinkedPatientsClick),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                color = Color.Transparent,
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                shadowElevation = 2.dp
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(ThemeManager.glassyCardBackground)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(text = "🤝", fontSize = 16.sp)
-                    Text(text = "Authorized Linked Patients", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = CaregiverTealPrimary)
+                    Text(text = "Authorized Linked Patients", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                 }
             }
 
@@ -1355,40 +1551,49 @@ fun CaregiverScreen(
             // Section Header: Recent app moments
             Text(
                 text = "Recent app moments",
-                fontSize = 16.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
-                color = CaregiverTextDark
+                color = Color.White
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             if (state.recentMoments.isEmpty()) {
-                Card(
+                Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    shadowElevation = 2.dp
                 ) {
                     Text(
                         text = "No recent activity today. Take things one moment at a time.",
                         fontSize = 13.sp,
-                        color = CaregiverTextGray,
-                        modifier = Modifier.padding(16.dp),
+                        fontWeight = FontWeight.Medium,
+                        color = ThemeManager.glassyTextMedium,
+                        modifier = Modifier
+                            .background(ThemeManager.glassyCardBackground)
+                            .padding(16.dp),
                         textAlign = TextAlign.Center
                     )
                 }
             } else {
                 state.recentMoments.forEach { moment ->
-                    Card(
+                    Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White)
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.Transparent,
+                        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                        shadowElevation = 2.dp
                     ) {
                         Text(
                             text = moment,
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = CaregiverTextDark,
-                            modifier = Modifier.padding(16.dp)
+                            fontWeight = FontWeight.Bold,
+                            color = ThemeManager.glassyTextDark,
+                            modifier = Modifier
+                                .background(ThemeManager.glassyCardBackground)
+                                .padding(16.dp)
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
@@ -1401,7 +1606,7 @@ fun CaregiverScreen(
             Text(
                 text = state.footerText,
                 fontSize = 11.sp,
-                color = CaregiverTextGray,
+                color = Color(0xFFB8F0E5),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -1420,70 +1625,13 @@ fun CaregiverBottomBar(
     onActivitiesClick: () -> Unit,
     onProfileClick: () -> Unit
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
-        shadowElevation = 8.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp, horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            CaregiverBottomBarItem(
-                icon = "🏠",
-                label = "Home",
-                isSelected = selectedTab == 0,
-                onClick = onHomeClick
-            )
-            CaregiverBottomBarItem(
-                icon = "🖼️",
-                label = "Memories",
-                isSelected = selectedTab == 1,
-                onClick = onMemoriesClick
-            )
-            CaregiverBottomBarItem(
-                icon = "🧩",
-                label = "Activities",
-                isSelected = selectedTab == 2,
-                onClick = onActivitiesClick
-            )
-            CaregiverBottomBarItem(
-                icon = "👤",
-                label = "Profile",
-                isSelected = selectedTab == 3,
-                onClick = onProfileClick
-            )
-        }
-    }
-}
-
-@Composable
-fun CaregiverBottomBarItem(
-    icon: String,
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) ThemeManager.navPillSelectedBg else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        Text(text = icon, fontSize = 18.sp)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) CaregiverTealPrimary else CaregiverTextGray
-        )
-    }
+    com.example.mindbridge.ui.common.GlassyBottomNavigationBar(
+        selectedTab = 0,
+        onHomeClick = onHomeClick,
+        onMemoriesClick = onMemoriesClick,
+        onActivitiesClick = onActivitiesClick,
+        onProfileClick = onProfileClick
+    )
 }
 
 @Preview(showBackground = true, showSystemUi = true)

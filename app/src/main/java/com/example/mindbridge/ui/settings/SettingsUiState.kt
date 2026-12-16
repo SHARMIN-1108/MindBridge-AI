@@ -30,5 +30,15 @@ data class SettingsUiState(
     val navigateToNotifications: Boolean = false,
     val navigateToPrivacy: Boolean = false,
     val navigateToAbout: Boolean = false,
-    val isSwitchSuccess: Boolean = false
+    val isSwitchSuccess: Boolean = false,
+    val pendingSwitchAccount: RegisteredAccount? = null,
+    val showSwitchAuthDialog: Boolean = false,
+    val switchAuthPassword: String = "",
+    val switchAuthRememberDevice: Boolean = false,
+    val switchAuthError: String? = null,
+    val isAuthenticatingSwitch: Boolean = false,
+    val canUseBiometricForSwitch: Boolean = false,
+    val pendingRemoveAccount: RegisteredAccount? = null,
+    val showRemoveAccountDialog: Boolean = false,
+    val activeAccountClearedToWelcome: Boolean = false
 )

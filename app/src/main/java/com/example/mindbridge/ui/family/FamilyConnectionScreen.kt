@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.family
+package com.example.mindbridge.ui.family
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -139,7 +139,7 @@ fun FamilyConnectionScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = FamilyBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             FamilyBottomBar(
                 selectedTab = state.selectedTab,
@@ -163,14 +163,14 @@ fun FamilyConnectionScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = FamilyTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = if (state.isCaregiverRole) "Patient Connections & Requests" else "Manage Family Connection",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = FamilyTextDark
+                    color = Color.White
                 )
             }
 
@@ -218,7 +218,7 @@ fun FamilyConnectionScreen(
                     "Connected family members and caregivers help support your daily routines and memories."
                 },
                 fontSize = 13.sp,
-                color = FamilyTextGray,
+                color = Color(0xFFB8F0E5),
                 lineHeight = 18.sp
             )
 
@@ -323,7 +323,7 @@ fun CaregiverConnectionsContent(
                     text = "Approved Patients (${approvedList.size})",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = FamilyTextDark
+                    color = Color.White
                 )
                 approvedList.forEach { conn ->
                     val isCurrentActive = (conn.patientId != null && conn.patientId == activePatientId)
@@ -336,10 +336,16 @@ fun CaregiverConnectionsContent(
                                 }
                             },
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(ThemeManager.glassyCardBackground)
+                                .padding(16.dp)
+                        ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
@@ -412,7 +418,7 @@ fun CaregiverConnectionsContent(
                     text = "Pending Requests (${pendingList.size})",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = FamilyTextDark
+                    color = Color.White
                 )
                 pendingList.forEach { conn ->
                     Card(
@@ -489,7 +495,7 @@ fun CaregiverConnectionsContent(
                     text = "Other Requests (${otherList.size})",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = FamilyTextDark
+                    color = Color.White
                 )
                 otherList.forEach { conn ->
                     Card(
@@ -549,7 +555,7 @@ fun PatientConnectionsContent(
                 text = "Incoming Connection Requests (${pendingList.size})",
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
-                color = FamilyTextDark
+                color = Color.White
             )
             pendingList.forEach { conn ->
                 Card(
@@ -672,16 +678,22 @@ fun PatientConnectionsContent(
                 text = "Connected Family Caregivers (${approvedList.size})",
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
-                color = FamilyTextDark
+                color = Color.White
             )
             approvedList.forEach { conn ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(ThemeManager.glassyCardBackground)
+                            .padding(16.dp)
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically

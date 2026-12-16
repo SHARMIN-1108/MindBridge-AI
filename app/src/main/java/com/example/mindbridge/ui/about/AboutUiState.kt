@@ -13,7 +13,7 @@ data class AboutLink(
 data class AboutUiState(
     val appName: String = "MindBridge AI",
     val tagline: String = "Helping memories stay connected.",
-    val versionText: String = "Version X.X - Placeholder",
+    val versionText: String = "Version 1.0",
     val descriptionText: String = "A warm companion for everyday routines, familiar people, and the stories that matter to you.",
     val disclaimerText: String = "MindBridge AI supports everyday routines and meaningful memories. It does not replace professional medical advice.",
     val links: List<AboutLink> = listOf(

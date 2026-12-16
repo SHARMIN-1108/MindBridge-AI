@@ -51,9 +51,15 @@ class TaskActionReceiver : BroadcastReceiver() {
             } catch (_: Throwable) {}
         }
 
-        // 3. Cancel scheduled alarm if any
-        if (taskId.isNotBlank()) {
+        // 3. Only cancel future/repeat alarms when the user explicitly marks the task completed.
+        // Dismissing a reminder alert ("ACTION_DISMISS_ALARM") only silences/dismisses the current alert
+        // so 15-minute repeat alerts continue until Completed.
+        if (action == ACTION_COMPLETE_TASK && taskId.isNotBlank()) {
             AlarmScheduler.cancelTaskAlarm(context, taskId, taskType)
+            if (taskType.equals("reminder", ignoreCase = true) || taskType.equals("appointment", ignoreCase = true)) {
+                AlarmScheduler.cancelTaskAlarm(context, taskId, "reminder")
+                AlarmScheduler.cancelTaskAlarm(context, taskId, "appointment")
+            }
         }
 
         // 4. If Mark Complete action, update backend and local storage
@@ -72,11 +78,15 @@ class TaskActionReceiver : BroadcastReceiver() {
                             Log.i(TAG, "Routine $taskId marked completed via notification action")
                         }
                         "reminder", "appointment" -> {
-                            ReminderRepository().toggleReminder(taskId)
                             val reminders = UserAccountDataStore.getReminders().map {
-                                if (it.id == taskId) it.copy(isCompleted = true) else it
+                                if (it.id == taskId) it.copy(
+                                    isCompleted = true,
+                                    status = "Completed",
+                                    detailedStatus = "Completed"
+                                ) else it
                             }
                             UserAccountDataStore.saveReminders(reminders)
+                            ReminderRepository().toggleReminder(taskId, desiredCompleted = true)
                             Log.i(TAG, "Reminder $taskId marked completed via notification action")
                         }
                         "medication" -> {

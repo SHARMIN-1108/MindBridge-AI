@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -94,7 +95,7 @@ import com.example.mindbridge.ui.welcome.WelcomeViewModel
 
 enum class Screen {
     SPLASH, WELCOME, LOGIN, REGISTER, HOME, SCHEDULE, COMPANION, GAMES, MEMORY, ALBUM, VOICE, REMINDERS, PLACES, PROGRESS, CAREGIVER, SUPPORT, MY_PROFILE, SETTINGS, ADD_MEMORY, NOTIFICATIONS, PRIVACY, ABOUT, GAME_PLAY, FAMILY_CONNECTION,
-    MEMORY_DETAILS, AI_CONVERSATIONS, PREFERENCES, IMPORTANT_PEOPLE, HELPFUL_INFO, DAILY_CHECK_IN, FAMILY_UPDATES
+    MEMORY_DETAILS, AI_CONVERSATIONS, PREFERENCES, IMPORTANT_PEOPLE, HELPFUL_INFO, DAILY_CHECK_IN, FAMILY_UPDATES, SWITCH_ACCOUNT
 }
 
 class MainActivity : ComponentActivity() {
@@ -246,6 +247,17 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
+                    // For main dashboard tabs (Memories, Activities, Profile), pop back if already in stack
+                    if (targetScreen == Screen.MEMORY || targetScreen == Screen.GAMES || targetScreen == Screen.MY_PROFILE) {
+                        val existingIndex = screenStack.indexOf(targetScreen)
+                        if (existingIndex != -1) {
+                            while (screenStack.size > existingIndex + 1) {
+                                screenStack.removeAt(screenStack.size - 1)
+                            }
+                            return
+                        }
+                    }
+
                     if (screenStack.lastOrNull() != targetScreen) {
                         screenStack.add(targetScreen)
                     }
@@ -274,6 +286,7 @@ class MainActivity : ComponentActivity() {
                     com.example.mindbridge.data.repository.CaregiverRepository.resetState()
                     com.example.mindbridge.data.repository.SupportRepository.resetState()
                     com.example.mindbridge.data.repository.ProgressRepository.resetState()
+                    com.example.mindbridge.data.repository.PreferencesRepository.resetState()
 
                     welcomeViewModel.resetState()
                     loginViewModel.resetState()
@@ -396,9 +409,34 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                val sessionExpiredMsg by com.example.mindbridge.data.network.ApiClient.sessionExpiredEvent.collectAsStateWithLifecycle()
+                if (sessionExpiredMsg != null && MindBridgePrefs.isLoggedIn()) {
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = {},
+                        title = { androidx.compose.material3.Text("Session Expired") },
+                        text = { androidx.compose.material3.Text(sessionExpiredMsg ?: "Please log in again.") },
+                        confirmButton = {
+                            androidx.compose.material3.Button(onClick = {
+                                com.example.mindbridge.data.network.ApiClient.clearSessionExpiredEvent()
+                                MindBridgePrefs.clear()
+                                resetAllViewModels(isNewRegistration = false)
+                                loginViewModel.resetState()
+                                screenStack.clear()
+                                screenStack.add(Screen.LOGIN)
+                            }) {
+                                androidx.compose.material3.Text("Log In Again")
+                            }
+                        }
+                    )
+                }
+
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = ThemeManager.appBackground
+                    color = when {
+                        ThemeManager.isMidnightBlue -> com.example.mindbridge.ui.theme.MidnightBluePalette.Background
+                        ThemeManager.isRichDarkTeal -> Color(0xFF003D42)
+                        else -> ThemeManager.appBackground
+                    }
                 ) {
                     com.example.mindbridge.ui.common.MindBridgeBackground {
                         when (currentScreen) {
@@ -503,7 +541,25 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onConversationsClick = {
                                     navigateTo(Screen.AI_CONVERSATIONS)
-                                }
+                                },
+                                onNavigateToSchedule = { navigateTo(Screen.SCHEDULE) },
+                                onNavigateToReminders = {
+                                    remindersViewModel.setMedicationFilter(false)
+                                    navigateTo(Screen.REMINDERS)
+                                },
+                                onNavigateToMedications = {
+                                    if (MindBridgePrefs.isCaregiverRole()) {
+                                        caregiverViewModel.openMedicationDialog()
+                                        navigateTo(Screen.CAREGIVER)
+                                    } else {
+                                        remindersViewModel.setMedicationFilter(true)
+                                        navigateTo(Screen.REMINDERS)
+                                    }
+                                },
+                                onNavigateToMemory = { navigateTo(Screen.MEMORY) },
+                                onNavigateToAlbum = { navigateTo(Screen.ALBUM) },
+                                onNavigateToSupport = { navigateTo(Screen.SUPPORT) },
+                                onNavigateToGames = { navigateTo(Screen.GAMES) }
                             )
                         }
                         Screen.GAMES -> {
@@ -746,6 +802,32 @@ class MainActivity : ComponentActivity() {
                                     currentProfilePatientId = null
                                     profileViewModel.loadProfile(null)
                                     navigateTo(Screen.MY_PROFILE)
+                                },
+                                onSwitchAccountClick = {
+                                    settingsViewModel.refreshState()
+                                    navigateTo(Screen.SWITCH_ACCOUNT)
+                                }
+                            )
+                        }
+                        Screen.SWITCH_ACCOUNT -> {
+                            com.example.mindbridge.ui.settings.SwitchAccountScreen(
+                                viewModel = settingsViewModel,
+                                onBackClick = {
+                                    settingsViewModel.refreshState()
+                                    goBack()
+                                },
+                                onSwitchSuccess = {
+                                    resetAllViewModels(isNewRegistration = false)
+                                    screenStack.clear()
+                                    screenStack.add(if (isUserCaregiver()) Screen.CAREGIVER else Screen.HOME)
+                                },
+                                onAddAccountClick = {
+                                    navigateTo(Screen.LOGIN)
+                                },
+                                onActiveAccountRemoved = {
+                                    resetAllViewModels(isNewRegistration = false)
+                                    screenStack.clear()
+                                    screenStack.add(Screen.WELCOME)
                                 }
                             )
                         }
@@ -936,6 +1018,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        homeViewModel.refreshDateAndGreeting()
         AlarmNotificationSyncManager.startForegroundSync(applicationContext, lifecycleScope)
         com.example.mindbridge.utils.AlarmScheduler.syncAllTaskAlarms(applicationContext)
     }

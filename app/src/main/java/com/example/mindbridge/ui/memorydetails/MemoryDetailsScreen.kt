@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.memorydetails
+package com.example.mindbridge.ui.memorydetails
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -45,7 +45,7 @@ fun MemoryDetailsScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = MemoryDetailsBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             MemoryDetailsBottomBar(selectedTab = state.selectedTab)
         }
@@ -63,14 +63,14 @@ fun MemoryDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = MemoryDetailsTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "Memory Details",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MemoryDetailsTextDark
+                    color = Color.White
                 )
             }
 
@@ -100,7 +100,7 @@ fun MemoryDetailsScreen(
                 text = state.title,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = MemoryDetailsTextDark
+                color = Color.White
             )
 
             Spacer(modifier = Modifier.height(2.dp))
@@ -109,8 +109,7 @@ fun MemoryDetailsScreen(
             Text(
                 text = state.date,
                 fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                color = MemoryDetailsTealPrimary
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -120,13 +119,13 @@ fun MemoryDetailsScreen(
                 text = state.subtitle,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
-                color = MemoryDetailsTextDark
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = state.description,
                 fontSize = 14.sp,
-                color = MemoryDetailsTextGray,
+                color = Color.White.copy(alpha = 0.9f),
                 lineHeight = 20.sp
             )
 
@@ -137,7 +136,7 @@ fun MemoryDetailsScreen(
                 text = state.associatedPeople,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = MemoryDetailsTextDark
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -146,12 +145,14 @@ fun MemoryDetailsScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MemoryDetailsMintBg),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(ThemeManager.glassyCardBackground)
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -163,7 +164,7 @@ fun MemoryDetailsScreen(
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
-                                .background(Color.White, CircleShape),
+                                .background(ThemeManager.glassyTileBackground, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(text = "🎤", fontSize = 16.sp, color = MemoryDetailsTealPrimary)
@@ -174,13 +175,13 @@ fun MemoryDetailsScreen(
                                 text = state.voiceNoteTitle,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = MemoryDetailsTextDark
+                                color = ThemeManager.glassyTextDark
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = state.voiceNoteSubtitle,
                                 fontSize = 12.sp,
-                                color = MemoryDetailsTextGray
+                                color = ThemeManager.glassyTextMedium
                             )
                         }
                     }
@@ -229,14 +230,14 @@ fun MemoryDetailsScreen(
                     .fillMaxWidth()
                     .height(50.dp),
                 shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                border = BorderStroke(1.2.dp, Color(0xFF72D8CB)),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = ThemeManager.glassyInputContainerFocused)
             ) {
                 Text(
                     text = "Back to Memory Journey",
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MemoryDetailsTealPrimary
+                    fontWeight = FontWeight.Bold,
+                    color = ThemeManager.glassyTextDark
                 )
             }
 
@@ -249,7 +250,7 @@ fun MemoryDetailsScreen(
 fun MemoryDetailsBottomBar(selectedTab: Int) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ThemeManager.navBarBackground,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -286,7 +287,7 @@ fun MemoryDetailsBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) MemoryDetailsTealPrimary else MemoryDetailsTextGray
+            color = if (isSelected) ThemeManager.navItemSelectedColor else ThemeManager.navItemUnselectedColor
         )
     }
 }

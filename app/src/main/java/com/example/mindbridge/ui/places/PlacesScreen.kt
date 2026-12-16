@@ -1,5 +1,6 @@
-﻿package com.example.mindbridge.ui.places
+package com.example.mindbridge.ui.places
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -44,7 +45,7 @@ fun PlacesScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = PlacesBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             PlacesBottomBar(selectedTab = state.selectedTab)
         }
@@ -62,14 +63,14 @@ fun PlacesScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = PlacesTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "My Familiar Places",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = PlacesTextDark
+                    color = Color.White
                 )
             }
 
@@ -79,7 +80,7 @@ fun PlacesScreen(
             Text(
                 text = state.subtitle,
                 fontSize = 13.sp,
-                color = PlacesTextGray
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -140,7 +141,7 @@ fun PlacesScreen(
             Text(
                 text = "Conceptual map only. No live location or tracking.",
                 fontSize = 11.sp,
-                color = PlacesTextGray,
+                color = Color(0xFFB8F0E5),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -188,7 +189,7 @@ fun PlacesScreen(
             Text(
                 text = "Directions and calling are example controls, not live services.",
                 fontSize = 11.sp,
-                color = PlacesTextGray,
+                color = Color(0xFFB8F0E5),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -236,12 +237,14 @@ fun PlaceCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
                 .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -253,7 +256,7 @@ fun PlaceCard(
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .background(PlacesCardBlueBg, RoundedCornerShape(10.dp)),
+                        .background(ThemeManager.glassyTileBackground, RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(text = place.iconEmoji, fontSize = 16.sp)
@@ -266,13 +269,13 @@ fun PlaceCard(
                         text = place.title,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = PlacesTextDark
+                        color = ThemeManager.glassyTextDark
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = place.description,
                         fontSize = 12.sp,
-                        color = PlacesTextGray
+                        color = ThemeManager.glassyTextMedium
                     )
                 }
             }
@@ -294,7 +297,7 @@ fun PlaceCard(
 fun PlacesBottomBar(selectedTab: Int) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ThemeManager.navBarBackground,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -331,7 +334,7 @@ fun PlacesBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) PlacesTealPrimary else PlacesTextGray
+            color = if (isSelected) ThemeManager.navItemSelectedColor else ThemeManager.navItemUnselectedColor
         )
     }
 }

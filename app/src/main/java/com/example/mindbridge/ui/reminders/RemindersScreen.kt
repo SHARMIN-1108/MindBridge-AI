@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.reminders
+package com.example.mindbridge.ui.reminders
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mindbridge.ui.theme.MidnightBluePalette
 import com.example.mindbridge.ui.theme.MindbridgeTheme
 import com.example.mindbridge.ui.theme.ThemeManager
 
@@ -35,6 +36,22 @@ val RemindersMintBg get() = ThemeManager.cardMintBg
 val RemindersCardBg = Color.White
 val RemindersMissedBg = Color(0xFFFFEBEE)
 val RemindersMissedText = Color(0xFFC62828)
+private val DialogContainerColor
+    get() = if (ThemeManager.isMidnightBlue) MidnightBluePalette.CardSurface else Color.White
+private val DialogFieldContainerColor
+    get() = if (ThemeManager.isMidnightBlue) MidnightBluePalette.ElevatedSurface else Color.White
+private val DialogFieldBorderColor
+    get() = if (ThemeManager.isMidnightBlue) MidnightBluePalette.ElectricBlue.copy(alpha = 0.45f) else Color(0xFFD8E2DC)
+private val DialogChipUnselectedColor
+    get() = if (ThemeManager.isMidnightBlue) MidnightBluePalette.ElevatedSurface else Color(0xFFECEFF1)
+private val DialogTextDark
+    get() = if (ThemeManager.isMidnightBlue) MidnightBluePalette.PrimaryText else Color(0xFF1A252C)
+private val DialogPlaceholderColor
+    get() = if (ThemeManager.isMidnightBlue) MidnightBluePalette.SecondaryText else Color(0xFF6B7C85)
+private val EditButtonContainerColor
+    get() = if (ThemeManager.isMidnightBlue) MidnightBluePalette.ElevatedSurface else Color.White.copy(alpha = 0.92f)
+private val EditButtonBorderColor
+    get() = if (ThemeManager.isMidnightBlue) MidnightBluePalette.ElectricBlue.copy(alpha = 0.55f) else Color(0xFF72D8CB).copy(alpha = 0.6f)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,7 +106,7 @@ fun RemindersScreen(
     if (state.showAddDialog) {
         AlertDialog(
             onDismissRequest = { viewModel.closeAddDialog() },
-            title = { Text(text = "Add New Reminder", fontWeight = FontWeight.Bold, color = RemindersTextDark) },
+            title = { Text(text = "Add New Reminder", fontWeight = FontWeight.Bold, color = DialogTextDark) },
             text = {
                 Column(
                     modifier = Modifier
@@ -97,7 +114,7 @@ fun RemindersScreen(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(text = "Reminder Title", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = RemindersTextDark)
+                    Text(text = "Reminder Title", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DialogTextDark)
                     OutlinedTextField(
                         value = state.newTitle,
                         onValueChange = { viewModel.onNewTitleChanged(it) },
@@ -105,14 +122,14 @@ fun RemindersScreen(
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = RemindersTealPrimary,
-                            unfocusedBorderColor = Color(0xFFD8E2DC),
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            focusedTextColor = Color.Black,
-                            unfocusedTextColor = Color.Black,
-                            cursorColor = Color.Black
+                            unfocusedBorderColor = DialogFieldBorderColor,
+                            focusedContainerColor = DialogFieldContainerColor,
+                            unfocusedContainerColor = DialogFieldContainerColor,
+                            focusedTextColor = DialogTextDark,
+                            unfocusedTextColor = DialogTextDark,
+                            cursorColor = DialogTextDark
                         ),
-                        placeholder = { Text("e.g. Morning walk, Doctor visit") },
+                        placeholder = { Text("e.g. Morning walk, Doctor visit", color = DialogPlaceholderColor) },
                         singleLine = true
                     )
 
@@ -121,7 +138,7 @@ fun RemindersScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = "Time", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = RemindersTextDark)
+                        Text(text = "Time", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DialogTextDark)
                         Text(
                             text = "🕒 Pick with Clock",
                             fontSize = 12.sp,
@@ -140,19 +157,19 @@ fun RemindersScreen(
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = RemindersTealPrimary,
-                            unfocusedBorderColor = Color(0xFFD8E2DC),
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            focusedTextColor = Color.Black,
-                            unfocusedTextColor = Color.Black,
-                            cursorColor = Color.Black
+                            unfocusedBorderColor = DialogFieldBorderColor,
+                            focusedContainerColor = DialogFieldContainerColor,
+                            unfocusedContainerColor = DialogFieldContainerColor,
+                            focusedTextColor = DialogTextDark,
+                            unfocusedTextColor = DialogTextDark,
+                            cursorColor = DialogTextDark
                         ),
                         trailingIcon = {
                             IconButton(onClick = { showTimePicker(state.newTime) { viewModel.onNewTimeChanged(it) } }) {
                                 Text("🕒", fontSize = 16.sp)
                             }
                         },
-                        placeholder = { Text("e.g. 10:00 AM or 1:30 PM") },
+                        placeholder = { Text("e.g. 10:00 AM or 1:30 PM", color = DialogPlaceholderColor) },
                         singleLine = true
                     )
 
@@ -168,14 +185,14 @@ fun RemindersScreen(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
                                     .clickable { viewModel.setNewTimeAmPm("AM") },
-                                color = if (isAm) RemindersTealPrimary else Color(0xFFECEFF1),
+                                color = if (isAm) RemindersTealPrimary else DialogChipUnselectedColor,
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(
                                     text = "AM",
                                     fontSize = 12.sp,
                                     fontWeight = if (isAm) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isAm) Color.White else Color.Black,
+                                    color = if (isAm) Color.White else DialogTextDark,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                                 )
                             }
@@ -183,14 +200,14 @@ fun RemindersScreen(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
                                     .clickable { viewModel.setNewTimeAmPm("PM") },
-                                color = if (isPm) RemindersTealPrimary else Color(0xFFECEFF1),
+                                color = if (isPm) RemindersTealPrimary else DialogChipUnselectedColor,
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(
                                     text = "PM",
                                     fontSize = 12.sp,
                                     fontWeight = if (isPm) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isPm) Color.White else Color.Black,
+                                    color = if (isPm) Color.White else DialogTextDark,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                                 )
                             }
@@ -204,7 +221,7 @@ fun RemindersScreen(
                         )
                     }
 
-                    Text(text = "Reminder Type / Repeat", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = RemindersTextDark)
+                    Text(text = "Reminder Type / Repeat", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DialogTextDark)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -217,14 +234,14 @@ fun RemindersScreen(
                                     .weight(1f)
                                     .clip(RoundedCornerShape(10.dp))
                                     .clickable { viewModel.onNewRepeatTypeChanged(typeKey) },
-                                color = if (isSelected) RemindersTealPrimary else Color(0xFFECEFF1),
+                                color = if (isSelected) RemindersTealPrimary else DialogChipUnselectedColor,
                                 shape = RoundedCornerShape(10.dp)
                             ) {
                                 Text(
                                     text = label,
                                     fontSize = 12.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) Color.White else Color.Black,
+                                    color = if (isSelected) Color.White else DialogTextDark,
                                     modifier = Modifier.padding(vertical = 8.dp),
                                     textAlign = TextAlign.Center
                                 )
@@ -238,16 +255,20 @@ fun RemindersScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = "Schedule for Today?", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = RemindersTextDark)
+                            Text(text = "Schedule for Today?", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = DialogTextDark)
                             Switch(
                                 checked = state.newIsToday,
                                 onCheckedChange = { viewModel.onNewIsTodayChanged(it) },
-                                colors = SwitchDefaults.colors(checkedThumbColor = RemindersTealPrimary)
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = RemindersTealPrimary,
+                                    uncheckedThumbColor = Color(0xFF546E7A),
+                                    uncheckedTrackColor = Color(0xFFCFD8DC)
+                                )
                             )
                         }
 
                         if (!state.newIsToday) {
-                            Text(text = "Date (e.g. Tomorrow, 28 Nov 2026)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = RemindersTextDark)
+                            Text(text = "Date (e.g. Tomorrow, 28 Nov 2026)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DialogTextDark)
                             OutlinedTextField(
                                 value = state.newDateNote,
                                 onValueChange = { viewModel.onNewDateNoteChanged(it) },
@@ -255,12 +276,12 @@ fun RemindersScreen(
                                 shape = RoundedCornerShape(12.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = RemindersTealPrimary,
-                                    unfocusedBorderColor = Color(0xFFD8E2DC),
-                                    focusedContainerColor = Color.White,
-                                    unfocusedContainerColor = Color.White,
-                                    focusedTextColor = Color.Black,
-                                    unfocusedTextColor = Color.Black,
-                                    cursorColor = Color.Black
+                                    unfocusedBorderColor = DialogFieldBorderColor,
+                                    focusedContainerColor = DialogFieldContainerColor,
+                                    unfocusedContainerColor = DialogFieldContainerColor,
+                                    focusedTextColor = DialogTextDark,
+                                    unfocusedTextColor = DialogTextDark,
+                                    cursorColor = DialogTextDark
                                 ),
                                 singleLine = true
                             )
@@ -300,10 +321,10 @@ fun RemindersScreen(
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.closeAddDialog() }) {
-                    Text(text = "Cancel", color = RemindersTextDark)
+                    Text(text = "Cancel", color = DialogTextDark, fontWeight = FontWeight.Medium)
                 }
             },
-            containerColor = Color.White,
+            containerColor = DialogContainerColor,
             shape = RoundedCornerShape(20.dp)
         )
     }
@@ -312,7 +333,7 @@ fun RemindersScreen(
     if (state.editingReminderId != null) {
         AlertDialog(
             onDismissRequest = { viewModel.cancelEditing() },
-            title = { Text(text = "Edit Reminder Details", fontWeight = FontWeight.Bold, color = RemindersTextDark) },
+            title = { Text(text = "Edit Reminder Details", fontWeight = FontWeight.Bold, color = DialogTextDark) },
             text = {
                 Column(
                     modifier = Modifier
@@ -320,7 +341,7 @@ fun RemindersScreen(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(text = "Reminder Title", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = RemindersTextDark)
+                    Text(text = "Reminder Title", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DialogTextDark)
                     OutlinedTextField(
                         value = state.editingReminderTitle,
                         onValueChange = { viewModel.onEditingTitleChanged(it) },
@@ -328,12 +349,12 @@ fun RemindersScreen(
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = RemindersTealPrimary,
-                            unfocusedBorderColor = Color(0xFFD8E2DC),
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            focusedTextColor = Color.Black,
-                            unfocusedTextColor = Color.Black,
-                            cursorColor = Color.Black
+                            unfocusedBorderColor = DialogFieldBorderColor,
+                            focusedContainerColor = DialogFieldContainerColor,
+                            unfocusedContainerColor = DialogFieldContainerColor,
+                            focusedTextColor = DialogTextDark,
+                            unfocusedTextColor = DialogTextDark,
+                            cursorColor = DialogTextDark
                         ),
                         singleLine = true
                     )
@@ -343,7 +364,7 @@ fun RemindersScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = "Time", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = RemindersTextDark)
+                        Text(text = "Time", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DialogTextDark)
                         Text(
                             text = "🕒 Pick with Clock",
                             fontSize = 12.sp,
@@ -362,19 +383,19 @@ fun RemindersScreen(
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = RemindersTealPrimary,
-                            unfocusedBorderColor = Color(0xFFD8E2DC),
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            focusedTextColor = Color.Black,
-                            unfocusedTextColor = Color.Black,
-                            cursorColor = Color.Black
+                            unfocusedBorderColor = DialogFieldBorderColor,
+                            focusedContainerColor = DialogFieldContainerColor,
+                            unfocusedContainerColor = DialogFieldContainerColor,
+                            focusedTextColor = DialogTextDark,
+                            unfocusedTextColor = DialogTextDark,
+                            cursorColor = DialogTextDark
                         ),
                         trailingIcon = {
                             IconButton(onClick = { showTimePicker(state.editingReminderTime) { viewModel.onEditingTimeChanged(it) } }) {
                                 Text("🕒", fontSize = 16.sp)
                             }
                         },
-                        placeholder = { Text("e.g. 10:00 AM or 1:30 PM") },
+                        placeholder = { Text("e.g. 10:00 AM or 1:30 PM", color = DialogPlaceholderColor) },
                         singleLine = true
                     )
 
@@ -390,14 +411,14 @@ fun RemindersScreen(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
                                     .clickable { viewModel.setEditingTimeAmPm("AM") },
-                                color = if (isAm) RemindersTealPrimary else Color(0xFFECEFF1),
+                                color = if (isAm) RemindersTealPrimary else DialogChipUnselectedColor,
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(
                                     text = "AM",
                                     fontSize = 12.sp,
                                     fontWeight = if (isAm) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isAm) Color.White else Color.Black,
+                                    color = if (isAm) Color.White else DialogTextDark,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                                 )
                             }
@@ -405,14 +426,14 @@ fun RemindersScreen(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
                                     .clickable { viewModel.setEditingTimeAmPm("PM") },
-                                color = if (isPm) RemindersTealPrimary else Color(0xFFECEFF1),
+                                color = if (isPm) RemindersTealPrimary else DialogChipUnselectedColor,
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(
                                     text = "PM",
                                     fontSize = 12.sp,
                                     fontWeight = if (isPm) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isPm) Color.White else Color.Black,
+                                    color = if (isPm) Color.White else DialogTextDark,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                                 )
                             }
@@ -426,7 +447,7 @@ fun RemindersScreen(
                         )
                     }
 
-                    Text(text = "Repeat Type", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = RemindersTextDark)
+                    Text(text = "Repeat Type", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DialogTextDark)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -439,14 +460,14 @@ fun RemindersScreen(
                                     .weight(1f)
                                     .clip(RoundedCornerShape(10.dp))
                                     .clickable { viewModel.onEditingRepeatTypeChanged(typeKey) },
-                                color = if (isSelected) RemindersTealPrimary else Color(0xFFECEFF1),
+                                color = if (isSelected) RemindersTealPrimary else DialogChipUnselectedColor,
                                 shape = RoundedCornerShape(10.dp)
                             ) {
                                 Text(
                                     text = label,
                                     fontSize = 12.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) Color.White else Color.Black,
+                                    color = if (isSelected) Color.White else DialogTextDark,
                                     modifier = Modifier.padding(vertical = 8.dp),
                                     textAlign = TextAlign.Center
                                 )
@@ -459,11 +480,15 @@ fun RemindersScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = "Mark as Completed?", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = RemindersTextDark)
+                        Text(text = "Mark as Completed?", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = DialogTextDark)
                         Switch(
                             checked = state.editingReminderIsCompleted,
                             onCheckedChange = { viewModel.onEditingCompletedChanged(it) },
-                            colors = SwitchDefaults.colors(checkedThumbColor = RemindersTealPrimary)
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = RemindersTealPrimary,
+                                uncheckedThumbColor = Color(0xFF546E7A),
+                                uncheckedTrackColor = Color(0xFFCFD8DC)
+                            )
                         )
                     }
 
@@ -492,18 +517,18 @@ fun RemindersScreen(
                         Text(text = "Delete", color = Color.Red, fontWeight = FontWeight.SemiBold)
                     }
                     TextButton(onClick = { viewModel.cancelEditing() }) {
-                        Text(text = "Cancel", color = RemindersTextDark)
+                        Text(text = "Cancel", color = DialogTextDark, fontWeight = FontWeight.Medium)
                     }
                 }
             },
-            containerColor = Color.White,
+            containerColor = DialogContainerColor,
             shape = RoundedCornerShape(20.dp)
         )
     }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = RemindersBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             RemindersBottomBar(
                 selectedTab = 0,
@@ -579,16 +604,57 @@ fun RemindersScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            // Optional Medication Filter Banner (when opened from AI Companion Medication button)
+            if (state.medicationOnlyFilter) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = RemindersMintBg,
+                    border = BorderStroke(1.dp, RemindersTealPrimary.copy(alpha = 0.4f))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "💊 Showing Medication Reminders",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = RemindersTealPrimary
+                        )
+                        TextButton(onClick = { viewModel.setMedicationFilter(false) }) {
+                            Text("Show All", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = RemindersTealPrimary)
+                        }
+                    }
+                }
+            }
+
             // Filter Tabs: Today, Upcoming, History
-            val todayReminders = state.reminders.filter { it.isToday && it.category != "history" }
-            val upcomingReminders = state.reminders.filter { it.category == "upcoming" || (!it.isToday && it.category != "history") }
-            val historyReminders = state.reminders.filter { it.category == "history" }
+            val baseList = if (state.medicationOnlyFilter) {
+                state.reminders.filter { r ->
+                    val t = r.title.lowercase()
+                    t.contains("med") || t.contains("pill") || t.contains("tablet") ||
+                        t.contains("dose") || t.contains("capsule") || t.contains("💊") ||
+                        t.contains("prescription") || r.detailedStatus.contains("medication", ignoreCase = true)
+                }
+            } else {
+                state.reminders
+            }
+            val todayReminders = baseList.filter { it.isToday && it.category != "history" }
+            val upcomingReminders = baseList.filter { it.category == "upcoming" || (!it.isToday && it.category != "history") }
+            val historyReminders = baseList.filter { it.category == "history" }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFFE8ECE9))
+                    .background(ThemeManager.glassyTileBackground)
+                    .border(1.dp, ThemeManager.glassyTileBorder, RoundedCornerShape(12.dp))
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -604,14 +670,14 @@ fun RemindersScreen(
                             .weight(1f)
                             .clip(RoundedCornerShape(10.dp))
                             .clickable { viewModel.selectTab(index) },
-                        color = if (isTabActive) Color.White else Color.Transparent,
+                        color = if (isTabActive) RemindersTealPrimary else Color.Transparent,
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Text(
                             text = title,
                             fontSize = 12.sp,
                             fontWeight = if (isTabActive) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isTabActive) RemindersTealPrimary else RemindersTextGray,
+                            color = if (isTabActive) Color.White else ThemeManager.glassyTextDark,
                             modifier = Modifier.padding(vertical = 8.dp),
                             textAlign = TextAlign.Center
                         )
@@ -629,15 +695,23 @@ fun RemindersScreen(
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.White)
+                            border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                            colors = CardDefaults.cardColors(containerColor = Color.Transparent)
                         ) {
-                            Text(
-                                text = "No reminders scheduled for today.\nTap '+ Add Reminder' below to schedule one.",
-                                fontSize = 13.sp,
-                                color = RemindersTextGray,
-                                modifier = Modifier.padding(24.dp),
-                                textAlign = TextAlign.Center
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(ThemeManager.glassyCardBackground)
+                                    .padding(24.dp)
+                            ) {
+                                Text(
+                                    text = "No reminders scheduled for today.\nTap '+ Add Reminder' below to schedule one.",
+                                    fontSize = 13.sp,
+                                    color = ThemeManager.glassyTextMedium,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     } else {
                         Column(
@@ -748,19 +822,19 @@ fun ReminderCard(
     onToggleClick: () -> Unit = {},
     onEditClick: () -> Unit = {}
 ) {
-    val cardBg = if (reminder.isCompleted) RemindersMintBg else Color.White
-
+    val isOverdue = com.example.mindbridge.utils.ReminderTimeUtils.isReminderOverdue(reminder)
     Card(
         modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onToggleClick() },
+            .fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = cardBg),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
                 .padding(14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -774,10 +848,10 @@ fun ReminderCard(
                     modifier = Modifier
                         .size(26.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (reminder.isCompleted) RemindersTealPrimary else Color.White)
+                        .background(if (reminder.isCompleted) RemindersTealPrimary else Color.White.copy(alpha = 0.8f))
                         .border(
                             width = 1.5.dp,
-                            color = if (reminder.isCompleted) RemindersTealPrimary else Color(0xFFB0BEC5),
+                            color = if (reminder.isCompleted) RemindersTealPrimary else Color(0xFF72D8CB),
                             shape = RoundedCornerShape(8.dp)
                         )
                         .clickable(onClick = onToggleClick),
@@ -796,7 +870,7 @@ fun ReminderCard(
                             text = reminder.title,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = RemindersTextDark
+                            color = ThemeManager.glassyTextDark
                         )
                         if (reminder.repeatType.equals("Daily", ignoreCase = true)) {
                             Spacer(modifier = Modifier.width(6.dp))
@@ -827,12 +901,42 @@ fun ReminderCard(
                                 )
                             }
                         }
+                        if (!reminder.isCompleted && !reminder.acknowledgedAt.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Surface(
+                                color = Color(0xFFE0F2F1),
+                                shape = RoundedCornerShape(4.dp)
+                            ) {
+                                Text(
+                                    text = "Seen",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color(0xFF00695C),
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                        if (isOverdue) {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Surface(
+                                color = RemindersMissedBg,
+                                shape = RoundedCornerShape(4.dp)
+                            ) {
+                                Text(
+                                    text = "Overdue",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = RemindersMissedText,
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
                     }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = reminder.timeOrDate,
                         fontSize = 12.sp,
-                        color = RemindersTextGray
+                        color = ThemeManager.glassyTextMedium
                     )
                 }
             }
@@ -843,10 +947,11 @@ fun ReminderCard(
                 onClick = onEditClick,
                 modifier = Modifier.height(34.dp),
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = if (reminder.isCompleted) Color.White.copy(alpha = 0.8f) else Color(0xFFE4EFF5)),
+                border = BorderStroke(1.dp, EditButtonBorderColor),
+                colors = ButtonDefaults.buttonColors(containerColor = EditButtonContainerColor),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
             ) {
-                Text(text = "Edit", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = RemindersTextDark)
+                Text(text = "Edit", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DialogTextDark)
             }
         }
     }

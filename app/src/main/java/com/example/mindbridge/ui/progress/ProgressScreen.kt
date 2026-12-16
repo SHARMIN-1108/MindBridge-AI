@@ -1,5 +1,6 @@
-﻿package com.example.mindbridge.ui.progress
+package com.example.mindbridge.ui.progress
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -43,7 +44,7 @@ fun ProgressScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = ProgressBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             ProgressBottomBar(
                 selectedTab = state.selectedTab,
@@ -67,14 +68,14 @@ fun ProgressScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = ProgressTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "My Activity Progress",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = ProgressTextDark
+                    color = Color.White
                 )
             }
 
@@ -85,13 +86,13 @@ fun ProgressScreen(
                 text = "Your week in moments",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = ProgressTextDark
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = state.dateRange,
                 fontSize = 13.sp,
-                color = ProgressTextGray
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -100,12 +101,14 @@ fun ProgressScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = ProgressMintBg),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(ThemeManager.glassyCardBackground)
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -115,7 +118,7 @@ fun ProgressScreen(
                         text = state.bannerMessage,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = ProgressTextDark,
+                        color = ThemeManager.glassyTextDark,
                         lineHeight = 18.sp
                     )
                 }
@@ -139,7 +142,7 @@ fun ProgressScreen(
             Text(
                 text = state.footerText,
                 fontSize = 12.sp,
-                color = ProgressTextGray,
+                color = Color(0xFFB8F0E5),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -154,12 +157,14 @@ fun MetricCard(metric: MetricItem) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
                 .padding(16.dp)
         ) {
             Row(
@@ -174,7 +179,7 @@ fun MetricCard(metric: MetricItem) {
                         text = metric.title,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = ProgressTextDark
+                        color = ThemeManager.glassyTextDark
                     )
                 }
                 Text(
@@ -190,7 +195,7 @@ fun MetricCard(metric: MetricItem) {
             Text(
                 text = metric.subtitle,
                 fontSize = 12.sp,
-                color = ProgressTextGray
+                color = ThemeManager.glassyTextMedium
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -201,7 +206,7 @@ fun MetricCard(metric: MetricItem) {
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp))
-                    .background(Color(0xFFE4EFF5))
+                    .background(Color(0xFF72D8CB).copy(alpha = 0.35f))
             ) {
                 Box(
                     modifier = Modifier
@@ -225,7 +230,7 @@ fun ProgressBottomBar(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ThemeManager.navBarBackground,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -264,7 +269,7 @@ fun ProgressBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) ProgressTealPrimary else ProgressTextGray
+            color = if (isSelected) ThemeManager.navItemSelectedColor else ThemeManager.navItemUnselectedColor
         )
     }
 }

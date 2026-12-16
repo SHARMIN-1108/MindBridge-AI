@@ -1,6 +1,7 @@
 package com.example.mindbridge.data.repository
 
 import android.content.Context
+import com.example.mindbridge.data.local.SecureAccountVault
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.io.File
@@ -12,7 +13,9 @@ class RegisteredAccount(
     val userId: Int = -1,
     val role: String = "patient",
     val token: String = "",
-    val tokenExpires: String = ""
+    val tokenExpires: String = "",
+    val isTrustedDevice: Boolean = false,
+    val lastAuthenticatedAt: Long = 0L
 )
 
 object AuthAccountRepository {
@@ -21,7 +24,19 @@ object AuthAccountRepository {
     fun init(context: Context) {
         if (appContext == null) {
             appContext = context.applicationContext
+            SecureAccountVault.init(context.applicationContext)
         }
+    }
+
+    fun maskEmail(email: String): String {
+        val clean = email.trim()
+        val atIdx = clean.indexOf('@')
+        if (atIdx <= 0) return clean
+        val local = clean.substring(0, atIdx)
+        val domain = clean.substring(atIdx)
+        val visible = local.take(2)
+        val maskedLocal = if (local.length <= 2) "${visible}***" else "$visible***"
+        return "$maskedLocal$domain"
     }
 
     private val fallbackAccounts = mutableListOf<RegisteredAccount>()
@@ -43,23 +58,38 @@ object AuthAccountRepository {
                     val type = object : TypeToken<List<RegisteredAccountDto>>() {}.type
                     val dtos = Gson().fromJson<List<RegisteredAccountDto>>(json, type)
                     if (dtos != null && dtos.isNotEmpty()) {
-                        return dtos.filterNotNull().map {
+                        var needsScrub = false
+                        val migrated = dtos.filterNotNull().map {
+                            val cleanEmail = it.email ?: ""
+                            // Scrub any legacy plaintext password or token from JSON into encrypted vault
+                            if (!it.password.isNullOrEmpty() || !it.token.isNullOrEmpty()) {
+                                needsScrub = true
+                                if (cleanEmail.isNotBlank() && !it.token.isNullOrBlank()) {
+                                    SecureAccountVault.saveAccountToken(cleanEmail, it.token, it.tokenExpires)
+                                }
+                            }
                             RegisteredAccount(
                                 name = if (!it.name.isNullOrBlank()) it.name else "Valued User",
-                                email = it.email ?: "",
-                                password = it.password ?: "",
+                                email = cleanEmail,
+                                password = "",
                                 userId = it.userId,
                                 role = if (!it.role.isNullOrBlank()) it.role else "patient",
-                                token = it.token ?: "",
-                                tokenExpires = it.tokenExpires ?: ""
+                                token = "",
+                                tokenExpires = "",
+                                isTrustedDevice = it.isTrustedDevice,
+                                lastAuthenticatedAt = it.lastAuthenticatedAt
                             )
                         }.filter { it.email.isNotBlank() }.toMutableList()
+                        if (needsScrub) {
+                            saveAccounts(migrated)
+                        }
+                        return migrated
                     }
                 }
             }
         } catch (_: Throwable) {}
 
-        return fallbackAccounts
+        return fallbackAccounts.toMutableList()
     }
 
     private fun saveAccounts(list: List<RegisteredAccount>) {
@@ -70,11 +100,13 @@ object AuthAccountRepository {
                     RegisteredAccountDto(
                         name = it.name,
                         email = it.email,
-                        password = it.password,
+                        password = null,
                         userId = it.userId,
                         role = it.role,
-                        token = it.token,
-                        tokenExpires = it.tokenExpires
+                        token = null,
+                        tokenExpires = null,
+                        isTrustedDevice = it.isTrustedDevice,
+                        lastAuthenticatedAt = it.lastAuthenticatedAt
                     )
                 }
                 val json = Gson().toJson(dtos)
@@ -86,21 +118,24 @@ object AuthAccountRepository {
     private data class RegisteredAccountDto(
         val name: String,
         val email: String,
-        val password: String? = "",
+        val password: String? = null,
         val userId: Int = -1,
         val role: String? = "patient",
-        val token: String? = "",
-        val tokenExpires: String? = ""
+        val token: String? = null,
+        val tokenExpires: String? = null,
+        val isTrustedDevice: Boolean = false,
+        val lastAuthenticatedAt: Long = 0L
     )
 
     fun registerAccount(
         name: String,
         email: String,
-        password: String = "",
+        @Suppress("UNUSED_PARAMETER") password: String = "",
         userId: Int = -1,
         role: String = "patient",
         token: String = "",
-        tokenExpires: String = ""
+        tokenExpires: String = "",
+        isTrustedDevice: Boolean? = null
     ) {
         val accounts = loadAccounts()
         val cleanEmail = email.trim()
@@ -108,24 +143,72 @@ object AuthAccountRepository {
         accounts.removeAll { it.email.equals(cleanEmail, ignoreCase = true) }
 
         val effectiveName = name.ifBlank { existing?.name ?: "Valued User" }
-        val effectivePassword = password.ifBlank { existing?.password ?: "" }
         val effectiveUserId = if (userId > 0) userId else (existing?.userId ?: -1)
         val effectiveRole = if (role.isNotBlank()) role else (existing?.role ?: "patient")
-        val effectiveToken = token.ifBlank { existing?.token ?: "" }
-        val effectiveTokenExpires = tokenExpires.ifBlank { existing?.tokenExpires ?: "" }
+        val effectiveTrusted = isTrustedDevice ?: existing?.isTrustedDevice ?: false
 
-        accounts.add(
-            RegisteredAccount(
-                name = effectiveName,
-                email = cleanEmail,
-                password = effectivePassword,
-                userId = effectiveUserId,
-                role = effectiveRole,
-                token = effectiveToken,
-                tokenExpires = effectiveTokenExpires
-            )
+        if (token.isNotBlank()) {
+            SecureAccountVault.saveAccountToken(cleanEmail, token, tokenExpires)
+        }
+
+        val updated = RegisteredAccount(
+            name = effectiveName,
+            email = cleanEmail,
+            password = "",
+            userId = effectiveUserId,
+            role = effectiveRole,
+            token = "",
+            tokenExpires = "",
+            isTrustedDevice = effectiveTrusted,
+            lastAuthenticatedAt = System.currentTimeMillis()
         )
+        accounts.add(updated)
+        if (getFile() == null) {
+            fallbackAccounts.clear()
+            fallbackAccounts.addAll(accounts)
+        }
         saveAccounts(accounts)
+    }
+
+    fun setTrustedDevice(email: String, trusted: Boolean) {
+        val cleanEmail = email.trim()
+        val accounts = loadAccounts()
+        val updated = accounts.map {
+            if (it.email.equals(cleanEmail, ignoreCase = true)) {
+                RegisteredAccount(
+                    name = it.name,
+                    email = it.email,
+                    userId = it.userId,
+                    role = it.role,
+                    isTrustedDevice = trusted,
+                    lastAuthenticatedAt = it.lastAuthenticatedAt
+                )
+            } else it
+        }
+        if (getFile() == null) {
+            fallbackAccounts.clear()
+            fallbackAccounts.addAll(updated)
+        }
+        saveAccounts(updated)
+    }
+
+    fun removeAccount(email: String) {
+        val cleanEmail = email.trim()
+        val accounts = loadAccounts()
+        accounts.removeAll { it.email.equals(cleanEmail, ignoreCase = true) }
+        if (getFile() == null) {
+            fallbackAccounts.clear()
+            fallbackAccounts.addAll(accounts)
+        }
+        saveAccounts(accounts)
+        SecureAccountVault.removeAccountToken(cleanEmail)
+    }
+
+    fun clearAllForTesting() {
+        fallbackAccounts.clear()
+        try {
+            getFile()?.delete()
+        } catch (_: Throwable) {}
     }
 
     fun getRegisteredAccounts(): List<RegisteredAccount> {

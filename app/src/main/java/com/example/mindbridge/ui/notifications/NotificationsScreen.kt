@@ -1,5 +1,6 @@
-﻿package com.example.mindbridge.ui.notifications
+package com.example.mindbridge.ui.notifications
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -47,7 +48,7 @@ fun NotificationsScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = NotifBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             NotifBottomBar(selectedTab = state.selectedTab)
         }
@@ -66,14 +67,14 @@ fun NotificationsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = NotifTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "My Notifications",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = NotifTextDark
+                    color = Color.White
                 )
 
                 if (state.unreadCount > 0) {
@@ -108,12 +109,14 @@ fun NotificationsScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .background(ThemeManager.glassyCardBackground)
                                 .padding(16.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
@@ -123,13 +126,13 @@ fun NotificationsScreen(
                                     text = pref.title,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = NotifTextDark
+                                    color = ThemeManager.glassyTextDark
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = pref.description,
                                     fontSize = 12.sp,
-                                    color = NotifTextGray,
+                                    color = ThemeManager.glassyTextMedium,
                                     lineHeight = 16.sp
                                 )
                             }
@@ -161,7 +164,7 @@ fun NotificationsScreen(
                     text = "Notification History",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = NotifTextDark
+                    color = Color.White
                 )
 
                 if (state.unreadCount > 0) {
@@ -169,7 +172,7 @@ fun NotificationsScreen(
                         text = "Mark all read",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = NotifTealPrimary,
+                        color = Color(0xFF72D8CB),
                         modifier = Modifier.clickable { viewModel.markAllRead() }
                     )
                 }
@@ -252,19 +255,19 @@ fun NotificationHistoryCard(
         else -> "🔔"
     }
 
-    val cardBg = if (item.isRead) Color.White else NotifCardBlueBg.copy(alpha = 0.5f)
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = cardBg),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
                 .padding(14.dp),
             verticalAlignment = Alignment.Top
         ) {
@@ -272,7 +275,7 @@ fun NotificationHistoryCard(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(ThemeManager.navPillSelectedBg),
+                    .background(ThemeManager.glassyTileBackground),
                 contentAlignment = Alignment.Center
             ) {
                 Text(text = icon, fontSize = 18.sp)
@@ -290,7 +293,7 @@ fun NotificationHistoryCard(
                         text = item.title,
                         fontSize = 14.sp,
                         fontWeight = if (item.isRead) FontWeight.SemiBold else FontWeight.Bold,
-                        color = NotifTextDark,
+                        color = ThemeManager.glassyTextDark,
                         modifier = Modifier.weight(1f)
                     )
 
@@ -308,7 +311,7 @@ fun NotificationHistoryCard(
                 Text(
                     text = item.message,
                     fontSize = 12.sp,
-                    color = NotifTextDark,
+                    color = ThemeManager.glassyTextDark,
                     lineHeight = 16.sp
                 )
 
@@ -316,7 +319,7 @@ fun NotificationHistoryCard(
                 Text(
                     text = item.createdAt,
                     fontSize = 10.sp,
-                    color = NotifTextGray
+                    color = ThemeManager.glassyTextMuted
                 )
             }
         }
@@ -327,7 +330,7 @@ fun NotificationHistoryCard(
 fun NotifBottomBar(selectedTab: Int) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ThemeManager.navBarBackground,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -364,7 +367,7 @@ fun NotifBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) NotifTealPrimary else NotifTextGray
+            color = if (isSelected) ThemeManager.navItemSelectedColor else ThemeManager.navItemUnselectedColor
         )
     }
 }

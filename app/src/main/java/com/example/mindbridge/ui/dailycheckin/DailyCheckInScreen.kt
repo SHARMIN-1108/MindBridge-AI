@@ -1,5 +1,6 @@
-﻿package com.example.mindbridge.ui.dailycheckin
+package com.example.mindbridge.ui.dailycheckin
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,12 +42,12 @@ fun DailyCheckInScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = CheckInBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             // Sticky Bottom Action Bar
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
+                color = Color(0xFF00383C),
                 shadowElevation = 8.dp
             ) {
                 Column(
@@ -78,7 +80,7 @@ fun DailyCheckInScreen(
                         text = "Skip for now",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
-                        color = CheckInTealPrimary,
+                        color = Color(0xFFB8F0E5),
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -102,14 +104,14 @@ fun DailyCheckInScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = CheckInTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "How Are You Feeling Today?",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = CheckInTextDark
+                    color = Color.White
                 )
             }
 
@@ -140,13 +142,13 @@ fun DailyCheckInScreen(
                 text = "Take a gentle moment.",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = CheckInTextDark
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "There's no right or wrong answer. Choose what feels closest to you.",
                 fontSize = 13.sp,
-                color = CheckInTextGray,
+                color = Color(0xFFB8F0E5),
                 lineHeight = 18.sp
             )
 
@@ -164,14 +166,17 @@ fun DailyCheckInScreen(
                             .fillMaxWidth()
                             .clickable { viewModel.selectMood(mood.id) },
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isSelected) CheckInMintBg.copy(alpha = 0.5f) else Color.White
+                        border = BorderStroke(
+                            width = if (isSelected) 2.dp else 1.2.dp,
+                            brush = if (isSelected) Brush.linearGradient(listOf(Color(0xFF72D8CB), Color.White)) else ThemeManager.glassyCardBorder
                         ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 2.dp else 0.5.dp)
+                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .background(ThemeManager.glassyCardBackground)
                                 .padding(16.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
@@ -183,7 +188,7 @@ fun DailyCheckInScreen(
                                     text = mood.title,
                                     fontSize = 15.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                    color = CheckInTextDark
+                                    color = ThemeManager.glassyTextDark
                                 )
                             }
 
@@ -209,25 +214,25 @@ fun DailyCheckInScreen(
                 text = "A short note · Optional",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = CheckInTextDark
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
                 value = state.noteText,
                 onValueChange = { viewModel.onNoteChanged(it) },
-                placeholder = { Text("How are you feeling right now?") },
+                placeholder = { Text("How are you feeling right now?", color = ThemeManager.glassyTextMedium.copy(alpha = 0.7f)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(90.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = CheckInTealPrimary,
-                    unfocusedBorderColor = Color(0xFFD8E2DC),
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    cursorColor = Color.Black
+                    focusedBorderColor = Color(0xFF72D8CB),
+                    unfocusedBorderColor = Color(0xFF72D8CB).copy(alpha = 0.6f),
+                    focusedContainerColor = ThemeManager.glassyInputContainerFocused,
+                    unfocusedContainerColor = ThemeManager.glassyInputContainerUnfocused,
+                    focusedTextColor = ThemeManager.glassyTextDark,
+                    unfocusedTextColor = ThemeManager.glassyTextDark,
+                    cursorColor = CheckInTealPrimary
                 )
             )
 

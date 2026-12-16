@@ -98,5 +98,6 @@ echo.
 
 start "MindBridge USB Reverse Watcher" /min powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0adb_watch_reverse.ps1"
 
+
 echo Done. You may now open MindBridge AI on your phone or emulator.
 ping 127.0.0.1 -n 4 >nul

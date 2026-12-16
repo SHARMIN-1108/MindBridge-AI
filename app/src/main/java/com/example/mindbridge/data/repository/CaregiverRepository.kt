@@ -105,7 +105,8 @@ object CaregiverRepository {
             val res = ApiClient.apiService.getCaregiverMedications(targetId)
             if (res.isSuccessful && res.body()?.success == true) {
                 val remoteList = res.body()?.medications ?: emptyList()
-                val merged = (remoteList + localList).distinctBy { if (it.id.isNotBlank()) it.id else it.name.trim().lowercase() }
+                val unsyncedLocal = localList.filter { it.id.startsWith("med_") }
+                val merged = (remoteList + unsyncedLocal).distinctBy { if (it.id.isNotBlank()) it.id else it.name.trim().lowercase() }
                 persistLocalMedications(merged)
                 _medications.value = merged
                 return@withContext merged
@@ -141,26 +142,8 @@ object CaregiverRepository {
         persistLocalMedications(currentList)
         _medications.value = currentList
 
-        // Also add to UserAccountDataStore (Reminders & Schedule screens) so it appears in its particular screens!
+        // Add to Schedule routines locally if needed (do not inject caregiver-only synthetic reminders into UserAccountDataStore)
         try {
-            val reminders = UserAccountDataStore.getReminders().toMutableList()
-            reminders.removeAll { it.id == "med_$localId" || it.id == localId }
-            reminders.add(
-                0,
-                ReminderItem(
-                    id = "med_$localId",
-                    title = "💊 Take ${name.trim()} (${dosage.trim()})",
-                    timeOrDate = time.trim(),
-                    status = "To do",
-                    isCompleted = false,
-                    isToday = true,
-                    repeatType = frequency.trim(),
-                    category = "today",
-                    detailedStatus = instructions?.trim() ?: "Prescribed medication"
-                )
-            )
-            UserAccountDataStore.saveReminders(reminders)
-
             val period = if (time.contains("PM", ignoreCase = true) && !time.startsWith("12")) {
                 if (time.startsWith("5") || time.startsWith("6") || time.startsWith("7") || time.startsWith("8") || time.startsWith("9")) RoutinePeriod.EVENING else RoutinePeriod.AFTERNOON
             } else RoutinePeriod.MORNING
@@ -192,7 +175,7 @@ object CaregiverRepository {
             )
         } catch (_: Throwable) {}
 
-        // 2. Sync to server in background
+        // 2. Sync to server and require confirmation before reporting success
         try {
             val targetId = patientId ?: MindBridgePrefs.getActivePatientId()
             val req = AddMedicationRequest(
@@ -213,10 +196,19 @@ object CaregiverRepository {
                 _medications.value = updatedList
                 try { getCaregiverOverview(targetId) } catch (_: Throwable) {}
                 return@withContext Pair(true, res.body()?.message ?: "Medication prescription added successfully")
+            } else {
+                val errMsg = res.body()?.message ?: "Server rejected medication save (HTTP ${res.code()})"
+                val rolledBack = currentList.filter { it.id != localId }
+                persistLocalMedications(rolledBack)
+                _medications.value = rolledBack
+                return@withContext Pair(false, errMsg)
             }
-        } catch (_: Throwable) {}
-
-        Pair(true, "Medication prescription added successfully")
+        } catch (e: Throwable) {
+            val rolledBack = currentList.filter { it.id != localId }
+            persistLocalMedications(rolledBack)
+            _medications.value = rolledBack
+            return@withContext Pair(false, "Unable to sync medication to server: ${e.message ?: "Network error"}")
+        }
     }
 
     suspend fun deleteMedication(medicationId: String, patientId: Int? = null): Pair<Boolean, String> = withContext(Dispatchers.IO) {

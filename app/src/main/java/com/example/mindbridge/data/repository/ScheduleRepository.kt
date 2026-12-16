@@ -1,6 +1,7 @@
 package com.example.mindbridge.data.repository
 
 import android.util.Log
+import com.example.mindbridge.data.local.MindBridgePrefs
 import com.example.mindbridge.data.local.UserAccountDataStore
 import com.example.mindbridge.data.network.ApiClient
 import com.example.mindbridge.data.network.model.AddScheduleRequest
@@ -30,10 +31,18 @@ object ScheduleRepository {
         _routines.value = UserAccountDataStore.getRoutines()
     }
 
+    private fun resolvePatientId(explicitId: Int?): Int? {
+        if (explicitId != null) return explicitId
+        return if (MindBridgePrefs.isCaregiverRole()) {
+            MindBridgePrefs.getActivePatientId()
+        } else null
+    }
+
     suspend fun getSchedule(patientId: Int? = null, date: String? = null): List<RoutineItem> = withContext(Dispatchers.IO) {
-        Log.d(TAG, "getSchedule() called: patientId=$patientId, date=$date")
+        val targetPatientId = resolvePatientId(patientId)
+        Log.d(TAG, "getSchedule() called: patientId=$targetPatientId, date=$date")
         try {
-            val response = ApiClient.apiService.getSchedule(patientId, date)
+            val response = ApiClient.apiService.getSchedule(targetPatientId, date)
             val code = response.code()
             Log.d(TAG, "getSchedule() HTTP response: code=$code, isSuccessful=${response.isSuccessful}")
             if (response.isSuccessful && response.body()?.success == true) {

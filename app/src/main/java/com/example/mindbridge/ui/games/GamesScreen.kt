@@ -1,6 +1,8 @@
-﻿package com.example.mindbridge.ui.games
+package com.example.mindbridge.ui.games
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -56,7 +58,7 @@ fun GamesScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = GamesBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             GamesBottomBar(
                 selectedTab = state.selectedTab,
@@ -82,14 +84,14 @@ fun GamesScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                        Text(text = "←", fontSize = 20.sp, color = GamesTextDark, fontWeight = FontWeight.Bold)
+                        Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                     }
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
                         text = "Brain Games",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = GamesTextDark
+                        color = Color.White
                     )
                 }
 
@@ -112,13 +114,13 @@ fun GamesScreen(
                 text = "Let's Exercise Our Minds",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = GamesTextDark
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Enjoy a little activity at your own pace.",
                 fontSize = 14.sp,
-                color = GamesTextGray
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -132,14 +134,15 @@ fun GamesScreen(
                     text = "Difficulty",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = GamesTextGray
+                    color = Color(0xFFB8F0E5)
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Row(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(GamesCardBlueBg)
+                        .background(ThemeManager.glassyTileBackground)
+                        .border(1.dp, ThemeManager.glassyTileBorder, RoundedCornerShape(14.dp))
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
@@ -157,7 +160,7 @@ fun GamesScreen(
                             text = if (isEasy) "✓ Easy" else "Easy",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (isEasy) Color.White else GamesTextDark
+                            color = if (isEasy) Color.White else ThemeManager.glassyTextDark
                         )
                     }
 
@@ -175,7 +178,7 @@ fun GamesScreen(
                             text = if (isMedium) "✓ Medium" else "Medium",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (isMedium) Color.White else GamesTextDark
+                            color = if (isMedium) Color.White else ThemeManager.glassyTextDark
                         )
                     }
                 }
@@ -199,7 +202,7 @@ fun GamesScreen(
             Text(
                 text = "No timer. No rush. Just a moment for you.",
                 fontSize = 12.sp,
-                color = GamesTextGray,
+                color = Color(0xFFB8F0E5),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -217,12 +220,14 @@ fun GameCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
                 .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -236,7 +241,8 @@ fun GameCard(
                     modifier = Modifier
                         .size(64.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(GamesCardBlueBg),
+                        .background(ThemeManager.glassyTileBackground)
+                        .border(1.dp, ThemeManager.glassyTileBorder, RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(text = game.thumbnailEmoji, fontSize = 28.sp)
@@ -249,13 +255,13 @@ fun GameCard(
                         text = game.title,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = GamesTextDark
+                        color = ThemeManager.glassyTextDark
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = game.description,
                         fontSize = 12.sp,
-                        color = GamesTextGray,
+                        color = ThemeManager.glassyTextMedium,
                         lineHeight = 16.sp
                     )
                 }
@@ -285,50 +291,13 @@ fun GamesBottomBar(
     onActivitiesClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
-        shadowElevation = 8.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp, horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            GamesBottomBarItem(icon = "🏠", label = "Home", isSelected = selectedTab == 0, onClick = onHomeClick)
-            GamesBottomBarItem(icon = "🖼️", label = "Memories", isSelected = selectedTab == 1, onClick = onMemoriesClick)
-            GamesBottomBarItem(icon = "🧩", label = "Activities", isSelected = selectedTab == 2, onClick = onActivitiesClick)
-            GamesBottomBarItem(icon = "👤", label = "Profile", isSelected = selectedTab == 3, onClick = onProfileClick)
-        }
-    }
-}
-
-@Composable
-fun GamesBottomBarItem(
-    icon: String,
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit = {}
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) Color(0xFFCBE5DC).copy(alpha = 0.6f) else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        Text(text = icon, fontSize = 18.sp)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) GamesTealPrimary else GamesTextGray
-        )
-    }
+    com.example.mindbridge.ui.common.GlassyBottomNavigationBar(
+        selectedTab = 2,
+        onHomeClick = onHomeClick,
+        onMemoriesClick = onMemoriesClick,
+        onActivitiesClick = onActivitiesClick,
+        onProfileClick = onProfileClick
+    )
 }
 
 @Preview(showBackground = true, showSystemUi = true)

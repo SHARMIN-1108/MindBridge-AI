@@ -12,28 +12,104 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import com.example.mindbridge.ui.theme.MidnightBluePalette
 import com.example.mindbridge.ui.theme.RichMintTealPalette
 import com.example.mindbridge.ui.theme.ThemeManager
 
-/**
- * Reusable Deep Teal & Aqua Waves Atmospheric Background
- *
- * Implements the MindBridge AI visual atmosphere:
- * - Deep teal atmospheric gradient (Dark Teal #003D42 to Deep Teal #004C4C)
- * - Flowing organic wave shapes along the bottom and edges
- * - Soft aqua glow highlights (#72D8CB)
- * - Subtle botanical leaf silhouette accents
- */
 @Composable
 fun MindBridgeBackground(
     modifier: Modifier = Modifier,
     showWaves: Boolean = true,
     showGlow: Boolean = true,
     showBotanicals: Boolean = true,
+    forceMintTeal: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
-    if (!ThemeManager.isRichDarkTeal) {
-        // Fallback to original plain background when original theme is selected
+    if (!forceMintTeal && ThemeManager.isMidnightBlue) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            MidnightBluePalette.Background,
+                            MidnightBluePalette.SecondaryBg,
+                            MidnightBluePalette.DeepBlue.copy(alpha = 0.72f),
+                            MidnightBluePalette.Background
+                        )
+                    )
+                )
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+
+                if (showGlow) {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                MidnightBluePalette.ElectricBlue.copy(alpha = 0.20f),
+                                MidnightBluePalette.Cyan.copy(alpha = 0.08f),
+                                Color.Transparent
+                            ),
+                            center = Offset(w * 0.88f, h * 0.12f),
+                            radius = w * 0.72f
+                        ),
+                        radius = w * 0.72f,
+                        center = Offset(w * 0.88f, h * 0.12f)
+                    )
+
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                MidnightBluePalette.Cyan.copy(alpha = 0.14f),
+                                MidnightBluePalette.BlueGlow.copy(alpha = 0.06f),
+                                Color.Transparent
+                            ),
+                            center = Offset(w * 0.12f, h * 0.86f),
+                            radius = w * 0.65f
+                        ),
+                        radius = w * 0.65f,
+                        center = Offset(w * 0.12f, h * 0.86f)
+                    )
+                }
+
+                if (showWaves) {
+                    val wave1 = Path().apply {
+                        moveTo(0f, h * 0.77f)
+                        cubicTo(w * 0.25f, h * 0.71f, w * 0.65f, h * 0.83f, w, h * 0.75f)
+                        lineTo(w, h)
+                        lineTo(0f, h)
+                        close()
+                    }
+                    drawPath(path = wave1, color = MidnightBluePalette.DeepBlue.copy(alpha = 0.32f))
+
+                    val wave2 = Path().apply {
+                        moveTo(0f, h * 0.84f)
+                        cubicTo(w * 0.35f, h * 0.90f, w * 0.70f, h * 0.79f, w, h * 0.85f)
+                        lineTo(w, h)
+                        lineTo(0f, h)
+                        close()
+                    }
+                    drawPath(path = wave2, color = MidnightBluePalette.ElectricBlue.copy(alpha = 0.14f))
+
+                    val wave3 = Path().apply {
+                        moveTo(0f, h * 0.90f)
+                        cubicTo(w * 0.30f, h * 0.86f, w * 0.62f, h * 0.94f, w, h * 0.89f)
+                        lineTo(w, h)
+                        lineTo(0f, h)
+                        close()
+                    }
+                    drawPath(path = wave3, color = MidnightBluePalette.Cyan.copy(alpha = 0.08f))
+                }
+            }
+            content()
+        }
+        return
+    }
+
+    if (!forceMintTeal && !ThemeManager.isRichDarkTeal) {
+        // Fallback to original plain background when original warm theme is selected
         Box(
             modifier = modifier
                 .fillMaxSize()

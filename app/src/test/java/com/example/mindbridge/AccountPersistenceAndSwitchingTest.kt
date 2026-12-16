@@ -117,8 +117,8 @@ class AccountPersistenceAndSwitchingTest {
         val switchedCaregiver = AuthAccountRepository.switchToAccount(caregiverEmail)
         assertNotNull(switchedCaregiver)
 
-        // Backend login for switched user
-        val loginRes = apiService.login(LoginRequest(email = switchedCaregiver!!.email, password = switchedCaregiver.password))
+        // Backend login for switched user (explicit password required, never stored in plaintext)
+        val loginRes = apiService.login(LoginRequest(email = switchedCaregiver!!.email, password = password))
         assertTrue("Login as switched caregiver succeeds", loginRes.isSuccessful && loginRes.body()?.success == true)
         val loginUser = loginRes.body()!!.user!!
         val loginRole = loginUser.role ?: "caregiver"
@@ -139,7 +139,7 @@ class AccountPersistenceAndSwitchingTest {
         val switchedPatient = AuthAccountRepository.switchToAccount(patientEmail)
         assertNotNull(switchedPatient)
 
-        val patientLoginRes = apiService.login(LoginRequest(email = switchedPatient!!.email, password = switchedPatient.password))
+        val patientLoginRes = apiService.login(LoginRequest(email = switchedPatient!!.email, password = password))
         assertTrue("Login as switched patient succeeds", patientLoginRes.isSuccessful && patientLoginRes.body()?.success == true)
         val patientLoginUser = patientLoginRes.body()!!.user!!
         val patientLoginRole = patientLoginUser.role ?: "patient"

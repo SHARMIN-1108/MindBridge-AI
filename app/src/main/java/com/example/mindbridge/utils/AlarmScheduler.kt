@@ -41,112 +41,179 @@ object AlarmScheduler {
         title: String,
         message: String,
         timeString: String,
-        dateString: String? = null
+        dateString: String? = null,
+        repeatType: String = "None"
     ) {
         if (taskId.isBlank()) return
+        if (MindBridgePrefs.isCaregiverRole()) {
+            Log.d(TAG, "Skipping task alarm scheduling in caregiver role for $taskType:$taskId")
+            return
+        }
 
         try {
-            val targetCal = parseDateTime(timeString, dateString) ?: run {
-                Log.w(TAG, "Could not parse date/time: time='$timeString', date='$dateString'")
-                return
-            }
-
             val now = Calendar.getInstance()
-            var delayMillis = targetCal.timeInMillis - now.timeInMillis
+            val triggerTime = AlarmSchedulePlanner.computeNextTriggerMillis(
+                timeString = timeString,
+                dateString = dateString,
+                repeatType = repeatType,
+                isCompleted = false,
+                now = now
+            )
 
-            // If it's a daily recurring task (no specific date or 'today') and the time has already passed today,
-            // schedule it for tomorrow at this time instead of skipping it.
-            if (delayMillis <= 0 && (dateString.isNullOrBlank() || dateString.equals("today", ignoreCase = true))) {
-                targetCal.add(Calendar.DAY_OF_YEAR, 1)
-                delayMillis = targetCal.timeInMillis - now.timeInMillis
-            }
+            val requestCode = AlarmSchedulePlanner.alarmRequestCode(taskType, taskId)
 
-            // If the time is still in the past (e.g. past specific date), do not schedule
-            if (delayMillis <= 0) {
-                Log.d(TAG, "Task '$title' ($taskId) scheduled time is in the past ($delayMillis ms), skipping")
+            // Cancel any stale/previous PendingIntent for this task before rescheduling
+            cancelPendingIntentByCode(context, requestCode)
+
+            if (triggerTime == null) {
+                Log.d(TAG, "Task '$title' ($taskType:$taskId, repeat=$repeatType) has no future trigger, skipping")
                 return
             }
 
-            val requestCode = "$taskType:$taskId".hashCode()
-            val intent = Intent(context, RoutineAlarmReceiver::class.java).apply {
-                putExtra("TASK_ID", taskId)
-                putExtra("TASK_TYPE", taskType)
-                putExtra("TITLE", title)
-                putExtra("MESSAGE", message)
-                putExtra("REQUEST_CODE", requestCode)
-            }
-
-            val pendingIntent = PendingIntent.getBroadcast(
-                context,
-                requestCode,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            scheduleExactAlarm(
+                context = context,
+                requestCode = requestCode,
+                triggerTime = triggerTime,
+                taskId = taskId,
+                taskType = taskType,
+                title = title,
+                message = message,
+                isRepeat = false
             )
-
-            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            val triggerTime = targetCal.timeInMillis
-
-            // Create showIntent for setAlarmClock (wakes up to the exact relevant screen)
-            val showIntent = Intent(context, com.example.mindbridge.MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("extra_target_screen", if (taskType == "routine") "SCHEDULE" else "REMINDERS")
-            }
-            val showPendingIntent = PendingIntent.getActivity(
-                context,
-                requestCode + 100000,
-                showIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
-            var scheduledSuccessfully = false
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                try {
-                    // setAlarmClock is the most reliable, exact wake-up method in Android.
-                    // It bypasses Doze mode and App Standby, firing to the exact second.
-                    alarmManager.setAlarmClock(
-                        AlarmManager.AlarmClockInfo(triggerTime, showPendingIntent),
-                        pendingIntent
-                    )
-                    scheduledSuccessfully = true
-                    Log.i(TAG, "Exact alarm clock set for '$title' ($taskType:$taskId) at ${targetCal.time}")
-                } catch (e: Exception) {
-                    Log.w(TAG, "setAlarmClock exception: ${e.message}, falling back to setExactAndAllowWhileIdle")
-                }
-            }
-
-            if (!scheduledSuccessfully) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    try {
-                        alarmManager.setExactAndAllowWhileIdle(
-                            AlarmManager.RTC_WAKEUP,
-                            triggerTime,
-                            pendingIntent
-                        )
-                        scheduledSuccessfully = true
-                    } catch (se: SecurityException) {
-                        alarmManager.set(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
-                    }
-                } else {
-                    alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
-                }
-            }
-
-            Log.i(TAG, "Exact alarm scheduled for '$title' ($taskType:$taskId) at ${targetCal.time} (in ${delayMillis / 1000}s)")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to schedule alarm for '$title': ${e.message}", e)
         }
     }
 
     /**
-     * Cancels an active or pending alarm for a task and silences any active ringing.
+     * Schedules the next 15-minute repeat alarm for an uncompleted occurrence on today's date.
+     * Anchored to the original scheduled time so refreshes and acknowledgements never reset the cadence.
      */
-    fun cancelTaskAlarm(context: Context, taskId: String, taskType: String) {
-        if (taskId.isBlank()) return
+    fun scheduleNext15MinRepeatAlarm(
+        context: Context,
+        taskId: String,
+        taskType: String,
+        title: String,
+        message: String,
+        timeString: String,
+        dateString: String? = null,
+        isCompleted: Boolean = false
+    ) {
+        if (taskId.isBlank() || isCompleted) return
+        if (MindBridgePrefs.isCaregiverRole()) return
 
         try {
-            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            val requestCode = "$taskType:$taskId".hashCode()
+            val now = Calendar.getInstance()
+            val nextRepeatMillis = AlarmSchedulePlanner.computeNextRepeatMillis(
+                timeString = timeString,
+                dateString = dateString,
+                isCompleted = isCompleted,
+                now = now
+            )
 
+            val repeatCode = AlarmSchedulePlanner.repeatRequestCode(taskType, taskId)
+            cancelPendingIntentByCode(context, repeatCode)
+
+            if (nextRepeatMillis == null) {
+                return
+            }
+
+            scheduleExactAlarm(
+                context = context,
+                requestCode = repeatCode,
+                triggerTime = nextRepeatMillis,
+                taskId = taskId,
+                taskType = taskType,
+                title = title,
+                message = message,
+                isRepeat = true
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to schedule 15-min repeat alarm for '$title': ${e.message}", e)
+        }
+    }
+
+    private fun scheduleExactAlarm(
+        context: Context,
+        requestCode: Int,
+        triggerTime: Long,
+        taskId: String,
+        taskType: String,
+        title: String,
+        message: String,
+        isRepeat: Boolean
+    ) {
+        val delayMillis = triggerTime - System.currentTimeMillis()
+        val intent = Intent(context, RoutineAlarmReceiver::class.java).apply {
+            putExtra("TASK_ID", taskId)
+            putExtra("TASK_TYPE", taskType)
+            putExtra("TITLE", title)
+            putExtra("MESSAGE", message)
+            putExtra("REQUEST_CODE", requestCode)
+            putExtra("IS_REPEAT_ALERT", isRepeat)
+            if (isRepeat) {
+                putExtra("REPEAT_SLOT_MILLIS", triggerTime)
+            }
+        }
+
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+        // Create showIntent for setAlarmClock (wakes up to the exact relevant screen)
+        val showIntent = Intent(context, com.example.mindbridge.MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("extra_target_screen", if (taskType == "routine") "SCHEDULE" else "REMINDERS")
+        }
+        val showPendingIntent = PendingIntent.getActivity(
+            context,
+            requestCode + 100000,
+            showIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        var scheduledSuccessfully = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            try {
+                alarmManager.setAlarmClock(
+                    AlarmManager.AlarmClockInfo(triggerTime, showPendingIntent),
+                    pendingIntent
+                )
+                scheduledSuccessfully = true
+                Log.i(TAG, "Exact alarm clock set (repeat=$isRepeat) for '$title' ($taskType:$taskId) at ${java.util.Date(triggerTime)}")
+            } catch (e: Exception) {
+                Log.w(TAG, "setAlarmClock exception: ${e.message}, falling back to setExactAndAllowWhileIdle")
+            }
+        }
+
+        if (!scheduledSuccessfully) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                try {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerTime,
+                        pendingIntent
+                    )
+                    scheduledSuccessfully = true
+                } catch (se: SecurityException) {
+                    alarmManager.set(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
+                }
+            } else {
+                alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
+            }
+        }
+
+        Log.i(TAG, "Exact alarm scheduled (repeat=$isRepeat) for '$title' ($taskType:$taskId) at ${java.util.Date(triggerTime)} (in ${delayMillis / 1000}s)")
+    }
+
+    private fun cancelPendingIntentByCode(context: Context, requestCode: Int) {
+        try {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val intent = Intent(context, RoutineAlarmReceiver::class.java)
             val pendingIntent = PendingIntent.getBroadcast(
                 context,
@@ -154,25 +221,29 @@ object AlarmScheduler {
                 intent,
                 PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
             )
-
             if (pendingIntent != null) {
                 alarmManager.cancel(pendingIntent)
                 pendingIntent.cancel()
-                Log.i(TAG, "PendingIntent cancelled for $taskType:$taskId (code=$requestCode)")
             }
+        } catch (_: Throwable) {}
+    }
 
-            // Also cancel direct hashCode variant
-            val directCode = taskId.hashCode()
-            val directPending = PendingIntent.getBroadcast(
-                context,
-                directCode,
-                intent,
-                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-            )
-            if (directPending != null) {
-                alarmManager.cancel(directPending)
-                directPending.cancel()
-            }
+    /**
+     * Cancels an active or pending alarm for a task and silences any active ringing.
+     */
+    fun cancelTaskAlarm(context: Context, taskId: String, taskType: String) {
+        if (taskId.isBlank()) return
+        if (MindBridgePrefs.isCaregiverRole()) {
+            Log.d(TAG, "Skipping task alarm scheduling in caregiver role for $taskType:$taskId")
+            return
+        }
+
+        try {
+            val requestCode = AlarmSchedulePlanner.alarmRequestCode(taskType, taskId)
+            val repeatCode = AlarmSchedulePlanner.repeatRequestCode(taskType, taskId)
+            cancelPendingIntentByCode(context, requestCode)
+            cancelPendingIntentByCode(context, repeatCode)
+            cancelPendingIntentByCode(context, taskId.hashCode())
         } catch (e: Exception) {
             Log.w(TAG, "Error cancelling alarm for $taskType:$taskId: ${e.message}")
         }
@@ -196,6 +267,10 @@ object AlarmScheduler {
      * Synchronizes and reschedules exact alarms for all uncompleted daily tasks.
      */
     fun syncAllTaskAlarms(context: Context) {
+        if (MindBridgePrefs.isCaregiverRole()) {
+            Log.d(TAG, "Skipping syncAllTaskAlarms in caregiver role (patient-only alarms)")
+            return
+        }
         try {
             val routines = UserAccountDataStore.getRoutines()
             for (r in routines) {
@@ -210,7 +285,9 @@ object AlarmScheduler {
                         taskType = "routine",
                         title = "Daily Routine: ${r.title}",
                         message = "Time for your scheduled routine: ${r.title}",
-                        timeString = r.time
+                        timeString = r.time,
+                        dateString = "Today",
+                        repeatType = "Daily"
                     )
                 } else {
                     cancelTaskAlarm(context, r.id, "routine")
@@ -224,7 +301,7 @@ object AlarmScheduler {
                     cancelTaskAlarm(context, rem.id, "appointment")
                     continue
                 }
-                if (!rem.isCompleted && rem.isToday) {
+                if (!rem.isCompleted) {
                     val isAppt = rem.title.contains("appointment", ignoreCase = true) ||
                             rem.title.contains("doctor", ignoreCase = true) ||
                             rem.title.contains("clinic", ignoreCase = true) ||
@@ -233,7 +310,12 @@ object AlarmScheduler {
                             rem.title.contains("hospital", ignoreCase = true)
 
                     val type = if (isAppt) "appointment" else "reminder"
+                    val otherType = if (isAppt) "reminder" else "appointment"
                     val titlePrefix = if (isAppt) "🩺 Appointment" else "⏰ Reminder"
+
+                    // Ensure no duplicate alarm under the opposite type if title was edited
+                    cancelPendingIntentByCode(context, AlarmSchedulePlanner.alarmRequestCode(otherType, rem.id))
+                    cancelPendingIntentByCode(context, AlarmSchedulePlanner.repeatRequestCode(otherType, rem.id))
 
                     scheduleTaskAlarm(
                         context = context,
@@ -241,9 +323,26 @@ object AlarmScheduler {
                         taskType = type,
                         title = "$titlePrefix: ${rem.title}",
                         message = "Time for your scheduled $type: ${rem.title}",
-                        timeString = rem.timeOrDate
+                        timeString = rem.timeOrDate,
+                        dateString = if (rem.isToday) "Today" else null,
+                        repeatType = rem.repeatType
                     )
-                } else if (rem.isCompleted) {
+
+                    if (rem.isToday) {
+                        scheduleNext15MinRepeatAlarm(
+                            context = context,
+                            taskId = rem.id,
+                            taskType = type,
+                            title = "$titlePrefix: ${rem.title}",
+                            message = "Reminder still pending: ${rem.title}",
+                            timeString = rem.timeOrDate,
+                            dateString = "Today",
+                            isCompleted = false
+                        )
+                    } else {
+                        cancelPendingIntentByCode(context, AlarmSchedulePlanner.repeatRequestCode(type, rem.id))
+                    }
+                } else {
                     cancelTaskAlarm(context, rem.id, "reminder")
                     cancelTaskAlarm(context, rem.id, "appointment")
                 }
@@ -283,76 +382,7 @@ object AlarmScheduler {
      * Parses combined time and optional date into a Calendar object.
      */
     fun parseDateTime(timeStr: String, dateStr: String?): Calendar? {
-        val timeCal = parseTimeString(timeStr) ?: return null
-        val target = Calendar.getInstance()
-
-        if (!dateStr.isNullOrBlank() &&
-            !dateStr.equals("today", ignoreCase = true) &&
-            !dateStr.equals("upcoming", ignoreCase = true)) {
-            val parsedDate = parseDateString(dateStr)
-            if (parsedDate != null) {
-                target.set(Calendar.YEAR, parsedDate.get(Calendar.YEAR))
-                target.set(Calendar.MONTH, parsedDate.get(Calendar.MONTH))
-                target.set(Calendar.DAY_OF_MONTH, parsedDate.get(Calendar.DAY_OF_MONTH))
-            }
-        }
-
-        target.set(Calendar.HOUR_OF_DAY, timeCal.get(Calendar.HOUR_OF_DAY))
-        target.set(Calendar.MINUTE, timeCal.get(Calendar.MINUTE))
-        target.set(Calendar.SECOND, 0)
-        target.set(Calendar.MILLISECOND, 0)
-
-        return target
-    }
-
-    private fun parseTimeString(timeStr: String): Calendar? {
-        val patternRegex = Regex("""(\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|am|pm)?)""")
-        val match = patternRegex.find(timeStr)
-        val clean = match?.value?.trim() ?: run {
-            var s = timeStr.trim()
-            val dashIdx = s.indexOfAny(charArrayOf('-', '·'))
-            if (dashIdx != -1) s.substring(0, dashIdx).trim() else s
-        }
-
-        val formats = listOf(
-            "h:mm a", "hh:mm a", "h:mma", "hh:mma",
-            "H:mm", "HH:mm", "HH:mm:ss"
-        )
-        for (pattern in formats) {
-            try {
-                val sdf = SimpleDateFormat(pattern, Locale.US)
-                val date = sdf.parse(clean)
-                if (date != null) {
-                    val cal = Calendar.getInstance()
-                    cal.time = date
-                    return cal
-                }
-            } catch (_: Throwable) {}
-        }
-        return null
-    }
-
-    private fun parseDateString(dateStr: String): Calendar? {
-        val formats = listOf(
-            "yyyy-MM-dd",
-            "EEE, d MMM yyyy",
-            "d MMM yyyy",
-            "MM/dd/yyyy",
-            "dd/MM/yyyy"
-        )
-        val clean = dateStr.trim()
-        for (pattern in formats) {
-            try {
-                val sdf = SimpleDateFormat(pattern, Locale.US)
-                val date = sdf.parse(clean)
-                if (date != null) {
-                    val cal = Calendar.getInstance()
-                    cal.time = date
-                    return cal
-                }
-            } catch (_: Throwable) {}
-        }
-        return null
+        return ReminderTimeUtils.parseDateTime(timeStr, dateStr)
     }
 
     // Backward-compatibility wrappers

@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.familyupdates
+package com.example.mindbridge.ui.familyupdates
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -45,7 +45,7 @@ fun FamilyUpdatesScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = FamilyUpdatesBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             FamilyUpdatesBottomBar(selectedTab = state.selectedTab)
         }
@@ -63,14 +63,14 @@ fun FamilyUpdatesScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = FamilyUpdatesTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "Family Updates",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = FamilyUpdatesTextDark
+                    color = Color.White
                 )
             }
 
@@ -80,13 +80,13 @@ fun FamilyUpdatesScreen(
             Text(
                 text = state.subtitle,
                 fontSize = 13.sp,
-                color = FamilyUpdatesTextGray
+                color = Color(0xFFB8F0E5)
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = state.feedHeader,
                 fontSize = 11.sp,
-                color = FamilyUpdatesTealPrimary,
+                color = Color(0xFF72D8CB),
                 fontWeight = FontWeight.Medium
             )
 
@@ -161,12 +161,14 @@ fun PhotoUpdateCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
                 .padding(16.dp)
         ) {
             // Image Preview box using family update asset
@@ -191,19 +193,19 @@ fun PhotoUpdateCard(
                 text = update.title,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = FamilyUpdatesTextDark
+                color = ThemeManager.glassyTextDark
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = update.senderAndDate,
                 fontSize = 12.sp,
-                color = FamilyUpdatesTextGray
+                color = ThemeManager.glassyTextMedium
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = update.message,
                 fontSize = 14.sp,
-                color = FamilyUpdatesTextDark,
+                color = ThemeManager.glassyTextDark,
                 lineHeight = 18.sp
             )
 
@@ -230,12 +232,14 @@ fun SimpleUpdateCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
                 .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -251,13 +255,13 @@ fun SimpleUpdateCard(
                         text = title,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = FamilyUpdatesTextDark
+                        color = ThemeManager.glassyTextDark
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = details,
                         fontSize = 12.sp,
-                        color = FamilyUpdatesTextGray
+                        color = ThemeManager.glassyTextMedium
                     )
                 }
             }

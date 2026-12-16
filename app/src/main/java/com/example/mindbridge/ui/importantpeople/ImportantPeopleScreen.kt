@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.importantpeople
+package com.example.mindbridge.ui.importantpeople
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -133,7 +133,7 @@ fun ImportantPeopleScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = ImpPeopleBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             ImpPeopleBottomBar(
                 selectedTab = state.selectedTab,
@@ -157,14 +157,14 @@ fun ImportantPeopleScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = ImpPeopleTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "People in My Life",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = ImpPeopleTextDark
+                    color = Color.White
                 )
             }
 
@@ -174,7 +174,7 @@ fun ImportantPeopleScreen(
             Text(
                 text = "The people who make everyday life special.",
                 fontSize = 13.sp,
-                color = ImpPeopleTextGray
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -303,7 +303,7 @@ fun ImportantPeopleScreen(
             Text(
                 text = "Keep your loved ones and emergency contacts up to date",
                 fontSize = 11.sp,
-                color = ImpPeopleTextGray,
+                color = Color(0xFFB8F0E5),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -322,12 +322,14 @@ fun PersonCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(ThemeManager.glassyCardBackground)
                 .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -339,7 +341,7 @@ fun PersonCard(
                 Box(
                     modifier = Modifier
                         .size(42.dp)
-                        .background(ImpPeopleCardBlueBg, CircleShape),
+                        .background(ThemeManager.glassyTileBackground, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(text = "👤", fontSize = 20.sp)
@@ -352,20 +354,20 @@ fun PersonCard(
                         text = person.name,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.Black
+                        color = ThemeManager.glassyTextDark
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = person.relationship,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.Black
+                        color = ThemeManager.glassyTextMedium
                     )
                     Spacer(modifier = Modifier.height(1.dp))
                     Text(
                         text = person.notes,
                         fontSize = 12.sp,
-                        color = Color(0xFF2C3E50)
+                        color = ThemeManager.glassyTextMuted
                     )
                 }
             }
@@ -387,7 +389,7 @@ fun PersonCard(
                     text = "Remove",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    color = ImpPeopleTextGray,
+                    color = ThemeManager.glassyTextMuted,
                     modifier = Modifier.clickable(onClick = onRemoveClick)
                 )
             }
@@ -405,7 +407,7 @@ fun ImpPeopleBottomBar(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ThemeManager.navBarBackground,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -444,7 +446,7 @@ fun ImpPeopleBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) ImpPeopleTealPrimary else ImpPeopleTextGray
+            color = if (isSelected) ThemeManager.navItemSelectedColor else ThemeManager.navItemUnselectedColor
         )
     }
 }

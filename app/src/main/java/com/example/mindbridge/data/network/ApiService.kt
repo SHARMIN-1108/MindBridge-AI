@@ -1,6 +1,8 @@
 package com.example.mindbridge.data.network
 
 import com.example.mindbridge.data.network.model.*
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -18,6 +20,11 @@ interface ApiService {
     suspend fun login(
         @Body request: LoginRequest
     ): Response<LoginResponse>
+
+    @POST("auth/logout.php")
+    suspend fun logout(
+        @Header("Authorization") authHeader: String? = null
+    ): Response<ApiResponse>
 
     @POST("auth/forgot_password.php")
     suspend fun forgotPassword(
@@ -44,6 +51,14 @@ interface ApiService {
         @Header("Authorization") authHeader: String? = null
     ): Response<ProfileResponse>
 
+    @Multipart
+    @POST("profile/profile_edit.php")
+    suspend fun updateProfileWithPhoto(
+        @Part("name") name: RequestBody? = null,
+        @Part profileImage: MultipartBody.Part,
+        @Header("Authorization") authHeader: String? = null
+    ): Response<ProfileResponse>
+
     // Reminders
     @GET("reminders/get_reminders.php")
     suspend fun getReminders(
@@ -59,6 +74,11 @@ interface ApiService {
     suspend fun toggleReminder(
         @Body request: ToggleReminderRequest
     ): Response<ToggleReminderResponse>
+
+    @POST("reminders/acknowledge_reminder.php")
+    suspend fun acknowledgeReminder(
+        @Body request: AcknowledgeReminderRequest
+    ): Response<AcknowledgeReminderResponse>
 
     @POST("reminders/delete_reminder.php")
     suspend fun deleteReminder(
@@ -325,4 +345,14 @@ interface ApiService {
     suspend fun sendCompanionMessage(
         @Body request: com.example.mindbridge.data.network.model.CompanionChatRequest
     ): Response<com.example.mindbridge.data.network.model.CompanionChatResponse>
+
+    @GET("ai/get_recommendations.php")
+    suspend fun getAiRecommendations(
+        @Query("patient_id") patientId: Int? = null
+    ): Response<com.example.mindbridge.data.network.model.GetAiRecommendationsResponse>
+
+    @POST("ai/retrieve_knowledge.php")
+    suspend fun retrieveKnowledge(
+        @Body request: com.example.mindbridge.data.network.model.RetrieveKnowledgeRequest
+    ): Response<com.example.mindbridge.data.network.model.RetrieveKnowledgeResponse>
 }

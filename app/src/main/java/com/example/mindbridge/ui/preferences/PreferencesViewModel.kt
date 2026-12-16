@@ -50,9 +50,18 @@ class PreferencesViewModel : ViewModel() {
         }
     }
 
-    private fun persistPreferences(list: List<PreferenceItem>) {
+    private fun persistPreferences(list: List<PreferenceItem>, successText: String) {
         viewModelScope.launch {
-            PreferencesRepository.savePreferences(list)
+            val synced = PreferencesRepository.savePreferences(list)
+            _uiState.update {
+                it.copy(
+                    successMessage = if (synced) {
+                        successText
+                    } else {
+                        "Saved locally only — could not sync with server. Please check connection or log in again."
+                    }
+                )
+            }
         }
     }
 
@@ -104,24 +113,22 @@ class PreferencesViewModel : ViewModel() {
                 item
             }
         }
-        persistPreferences(updatedList)
         _uiState.update {
             it.copy(
                 preferences = updatedList,
                 editingItem = null,
                 showEditDialog = false,
-                successMessage = "${currentEditing.title} updated & saved to database!"
+                successMessage = "Saving ${currentEditing.title} to database..."
             )
         }
+        persistPreferences(updatedList, "${currentEditing.title} updated & saved to database!")
     }
 
     fun savePreferences() {
-        persistPreferences(_uiState.value.preferences)
         _uiState.update {
-            it.copy(
-                successMessage = "✓ All preferences saved to database!"
-            )
+            it.copy(successMessage = "Syncing preferences to database...")
         }
+        persistPreferences(_uiState.value.preferences, "✓ All preferences saved to database!")
     }
 
     fun clearSuccessMessage() {

@@ -2,11 +2,13 @@ package com.example.mindbridge.data.repository
 
 import android.util.Log
 import com.example.mindbridge.data.local.MindBridgePrefs
+import com.example.mindbridge.data.local.OfflineReminderCompletionQueue
 import com.example.mindbridge.data.local.UserAccountDataStore
 import com.example.mindbridge.data.network.ApiClient
 import com.example.mindbridge.data.network.ApiService
 import com.example.mindbridge.data.network.model.*
 import com.example.mindbridge.ui.reminders.ReminderItem
+import com.example.mindbridge.utils.ReminderTimeUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -20,7 +22,7 @@ class ReminderRepository(
 
     private fun resolvePatientId(explicitId: Int?): Int? {
         if (explicitId != null) return explicitId
-        return if (MindBridgePrefs.getUserRole().equals("CAREGIVER", ignoreCase = true)) {
+        return if (MindBridgePrefs.isCaregiverRole()) {
             MindBridgePrefs.getActivePatientId()
         } else null
     }
@@ -33,21 +35,52 @@ class ReminderRepository(
                 val body = response.body()!!
                 if (body.success) {
                     val serverList = body.reminders.map { api ->
+                        val effectiveCompleted = ReminderTimeUtils.resolveEffectiveCompletion(
+                            rawIsCompleted = api.isCompleted,
+                            status = api.status,
+                            detailedStatus = api.detailedStatus,
+                            repeatType = api.repeatType,
+                            completedAt = api.completedAt
+                        )
+                        val normalizedStatus = if (effectiveCompleted) {
+                            api.status?.takeIf { it.isNotBlank() } ?: "Completed"
+                        } else {
+                            if (api.status.equals("Completed", ignoreCase = true)) "To do"
+                            else (api.status ?: "To do")
+                        }
                         ReminderItem(
                             id = api.id,
                             title = api.title,
                             timeOrDate = api.timeOrDate ?: "10:00 AM - To do",
-                            status = api.status ?: "To do",
-                            isCompleted = api.isCompleted,
+                            status = normalizedStatus,
+                            isCompleted = effectiveCompleted,
                             isToday = api.isToday,
                             repeatType = api.repeatType ?: "None",
                             category = api.category ?: (if (api.isToday) "today" else "upcoming"),
-                            detailedStatus = api.detailedStatus ?: (if (api.isCompleted) "Completed" else "To do")
+                            detailedStatus = if (effectiveCompleted) "Completed" else (api.detailedStatus?.takeIf { !it.equals("Completed", ignoreCase = true) } ?: "To do"),
+                            acknowledgedAt = api.acknowledgedAt
                         )
                     }
-                    // Server is authoritative: save confirmed server list to local cache
-                    UserAccountDataStore.saveReminders(serverList)
-                    return@withContext Result.success(serverList)
+                    // Reconcile any queued offline completions before saving/returning
+                    val reconciledList = OfflineReminderCompletionQueue.reconcileWithServer(
+                        serverList = serverList,
+                        targetPatientId = targetPatientId
+                    ) { pending ->
+                        val toggleResp = apiService.toggleReminder(
+                            ToggleReminderRequest(
+                                id = pending.reminderId,
+                                patientId = pending.patientId ?: targetPatientId
+                            )
+                        )
+                        if (toggleResp.isSuccessful && toggleResp.body()?.success == true) {
+                            toggleResp.body()!!.isCompleted
+                        } else {
+                            null
+                        }
+                    }
+                    // Server + reconciled pending completions are authoritative
+                    UserAccountDataStore.saveReminders(reconciledList)
+                    return@withContext Result.success(reconciledList)
                 } else {
                     val errorMsg = body.message?.takeIf { it.isNotBlank() } ?: "Server returned unsuccessful response"
                     return@withContext Result.failure(Exception(errorMsg))
@@ -74,6 +107,8 @@ class ReminderRepository(
         val isTodayItem = isToday || repeatType.equals("Daily", ignoreCase = true)
         val timeNote = if (isTodayItem) "$time - To do" else "Upcoming · $time"
         val targetPatientId = resolvePatientId(patientId)
+        val traceId = "rem_${System.currentTimeMillis()}"
+        Log.i("ReminderTrace", "[$traceId] addReminder() start endpoint=reminders/add_reminder.php targetPatientId=$targetPatientId isToday=$isToday repeat=$repeatType")
 
         try {
             val request = AddReminderRequest(
@@ -85,9 +120,14 @@ class ReminderRepository(
                 patientId = targetPatientId
             )
             val response = apiService.addReminder(request)
-            if (response.isSuccessful && response.body()?.success == true) {
-                val apiItem = response.body()!!.reminder
-                val newId = apiItem?.id ?: response.body()!!.id ?: System.currentTimeMillis().toString()
+            val httpCode = response.code()
+            val body = response.body()
+            val errRaw = if (!response.isSuccessful) response.errorBody()?.string() else null
+            Log.i("ReminderTrace", "[$traceId] addReminder() HTTP=$httpCode success=${body?.success} id=${body?.id ?: body?.reminder?.id} err=$errRaw")
+
+            if (response.isSuccessful && body?.success == true) {
+                val apiItem = body.reminder
+                val newId = apiItem?.id ?: body.id ?: System.currentTimeMillis().toString()
                 val created = ReminderItem(
                     id = newId,
                     title = cleanTitle,
@@ -100,7 +140,7 @@ class ReminderRepository(
                     detailedStatus = "To do"
                 )
                 val current = UserAccountDataStore.getReminders()
-                UserAccountDataStore.saveReminders(listOf(created) + current)
+                UserAccountDataStore.saveReminders(listOf(created) + current.filter { it.id != newId })
 
                 try {
                     val isAppt = cleanTitle.contains("appointment", ignoreCase = true) ||
@@ -119,7 +159,8 @@ class ReminderRepository(
                         title = "$titlePrefix: $cleanTitle",
                         message = "Time for your scheduled $taskType: $cleanTitle",
                         timeString = time,
-                        dateString = date
+                        dateString = date,
+                        repeatType = repeatType
                     )
                 } catch (alarmEx: Throwable) {
                     Log.w("ReminderRepository", "AlarmScheduler warning: ${alarmEx.message}")
@@ -127,11 +168,14 @@ class ReminderRepository(
 
                 return@withContext Result.success(created)
             } else {
-                val errorMsg = response.body()?.message ?: "Failed to save reminder on server"
+                val errorMsg = body?.message
+                    ?: errRaw?.takeIf { it.isNotBlank() }
+                    ?: "Server error HTTP $httpCode: Failed to save reminder"
+                Log.w("ReminderTrace", "[$traceId] addReminder() rejected: $errorMsg")
                 return@withContext Result.failure(Exception(errorMsg))
             }
         } catch (e: Exception) {
-            Log.w("ReminderRepository", "Backend addReminder failed: ${e.message}")
+            Log.e("ReminderTrace", "[$traceId] addReminder() exception: ${e.javaClass.simpleName}: ${e.message}", e)
             return@withContext Result.failure(e)
         }
     }
@@ -170,12 +214,17 @@ class ReminderRepository(
         }
     }
 
-    suspend fun toggleReminder(id: String, patientId: Int? = null): Result<Boolean> = withContext(Dispatchers.IO) {
+    suspend fun toggleReminder(
+        id: String,
+        patientId: Int? = null,
+        desiredCompleted: Boolean? = null
+    ): Result<Boolean> = withContext(Dispatchers.IO) {
         val targetPatientId = resolvePatientId(patientId)
         try {
             val response = apiService.toggleReminder(ToggleReminderRequest(id = id, patientId = targetPatientId))
             if (response.isSuccessful && response.body()?.success == true) {
                 val isCompleted = response.body()!!.isCompleted
+                OfflineReminderCompletionQueue.remove(id, targetPatientId)
                 val current = UserAccountDataStore.getReminders()
                 val updated = current.map { 
                     if (it.id == id) it.copy(
@@ -199,10 +248,41 @@ class ReminderRepository(
                 }
                 return@withContext Result.success(isCompleted)
             }
+            if (desiredCompleted != null) {
+                OfflineReminderCompletionQueue.enqueue(id, desiredCompleted, targetPatientId)
+            }
             val msg = response.body()?.message ?: "Failed to toggle reminder on server"
             return@withContext Result.failure(Exception(msg))
         } catch (e: Exception) {
-            Log.w("ReminderRepository", "Backend toggleReminder failed: ${e.message}")
+            if (desiredCompleted != null) {
+                OfflineReminderCompletionQueue.enqueue(id, desiredCompleted, targetPatientId)
+            }
+            Log.w("ReminderRepository", "Backend toggleReminder failed (queued=$desiredCompleted): ${e.message}")
+            return@withContext Result.failure(e)
+        }
+    }
+
+    /**
+     * Records that the patient has seen/acknowledged the reminder WITHOUT marking it completed
+     * and WITHOUT cancelling future recurring occurrences.
+     */
+    suspend fun acknowledgeReminder(id: String, patientId: Int? = null): Result<AcknowledgeReminderResponse> = withContext(Dispatchers.IO) {
+        val targetPatientId = resolvePatientId(patientId)
+        try {
+            val response = apiService.acknowledgeReminder(AcknowledgeReminderRequest(id = id, patientId = targetPatientId))
+            if (response.isSuccessful && response.body()?.success == true) {
+                val body = response.body()!!
+                val current = UserAccountDataStore.getReminders()
+                val updated = current.map {
+                    if (it.id == id) it.copy(acknowledgedAt = body.acknowledgedAt) else it
+                }
+                UserAccountDataStore.saveReminders(updated)
+                return@withContext Result.success(body)
+            }
+            val msg = response.body()?.message ?: "Failed to acknowledge reminder on server (HTTP ${response.code()})"
+            return@withContext Result.failure(Exception(msg))
+        } catch (e: Exception) {
+            Log.w("ReminderRepository", "Backend acknowledgeReminder failed: ${e.message}")
             return@withContext Result.failure(e)
         }
     }

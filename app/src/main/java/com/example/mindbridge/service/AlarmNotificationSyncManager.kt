@@ -22,6 +22,7 @@ object AlarmNotificationSyncManager {
     private const val TAG = "AlarmSyncManager"
     private const val PREFS_ALARM_SYNC = "mindbridge_alarm_sync_prefs"
     private const val KEY_SHOWN_IDS = "key_shown_notification_ids"
+    private const val KEY_SHOWN_OCCURRENCES = "key_shown_occurrence_keys"
     private const val SYNC_INTERVAL_MS = 20_000L // 20s foreground poll
 
     private var foregroundSyncJob: Job? = null
@@ -32,6 +33,25 @@ object AlarmNotificationSyncManager {
     private fun getShownNotificationIds(context: Context): MutableSet<String> {
         val sp = context.getSharedPreferences(PREFS_ALARM_SYNC, Context.MODE_PRIVATE)
         return sp.getStringSet(KEY_SHOWN_IDS, emptySet())?.toMutableSet() ?: mutableSetOf()
+    }
+
+    fun hasOccurrenceTriggeredToday(context: Context, taskType: String, taskId: String): Boolean {
+        val key = com.example.mindbridge.utils.AlarmSchedulePlanner.occurrenceDedupKey(taskType, taskId)
+        val sp = context.getSharedPreferences(PREFS_ALARM_SYNC, Context.MODE_PRIVATE)
+        val set = sp.getStringSet(KEY_SHOWN_OCCURRENCES, emptySet()) ?: emptySet()
+        return set.contains(key)
+    }
+
+    fun markOccurrenceTriggeredToday(context: Context, taskType: String, taskId: String) {
+        val key = com.example.mindbridge.utils.AlarmSchedulePlanner.occurrenceDedupKey(taskType, taskId)
+        val sp = context.getSharedPreferences(PREFS_ALARM_SYNC, Context.MODE_PRIVATE)
+        val existing = sp.getStringSet(KEY_SHOWN_OCCURRENCES, emptySet())?.toMutableSet() ?: mutableSetOf()
+        existing.add(key)
+        if (existing.size > 200) {
+            sp.edit().putStringSet(KEY_SHOWN_OCCURRENCES, existing.toList().takeLast(150).toSet()).apply()
+        } else {
+            sp.edit().putStringSet(KEY_SHOWN_OCCURRENCES, existing).apply()
+        }
     }
 
     /**
@@ -55,7 +75,7 @@ object AlarmNotificationSyncManager {
      * for any newly due or repeating task alarms.
      */
     suspend fun syncAndShowDueAlarms(context: Context): Int = withContext(Dispatchers.IO) {
-        if (!MindBridgePrefs.isLoggedIn()) {
+        if (!MindBridgePrefs.isLoggedIn() || MindBridgePrefs.isCaregiverRole()) {
             return@withContext 0
         }
 
@@ -74,7 +94,10 @@ object AlarmNotificationSyncManager {
                     val isTaskAlarm = refType in listOf("routine", "reminder", "appointment", "medication") && refId != null && refId > 0
                     val isTest = n.title.contains("test", ignoreCase = true) || n.message.contains("test", ignoreCase = true)
 
-                    if (!n.isRead && !shownIds.contains(idStr) && isTaskAlarm && !isTest) {
+                    val alreadyTriggeredToday = isTaskAlarm && refId != null &&
+                        hasOccurrenceTriggeredToday(context, refType ?: "reminder", refId.toString())
+
+                    if (!n.isRead && !shownIds.contains(idStr) && isTaskAlarm && !isTest && !alreadyTriggeredToday) {
                         Log.i(TAG, "Displaying alarm notification ID ${n.id}: ${n.title}")
                         NotificationHelper.showNotification(
                             context = context,
@@ -86,8 +109,11 @@ object AlarmNotificationSyncManager {
                             referenceType = n.referenceType
                         )
                         markNotificationShown(context, n.id)
+                        if (refId != null) {
+                            markOccurrenceTriggeredToday(context, refType ?: "reminder", refId.toString())
+                        }
                         newCount++
-                    } else if (!isTaskAlarm || isTest) {
+                    } else if (!isTaskAlarm || isTest || alreadyTriggeredToday) {
                         markNotificationShown(context, n.id)
                     }
                 }

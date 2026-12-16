@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.register
+package com.example.mindbridge.ui.register
 
 import com.example.mindbridge.ui.theme.ThemeManager
 
@@ -62,7 +62,7 @@ fun RegisterScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(RegisterBackground)
+            .background(Color.Transparent)
             .padding(horizontal = 24.dp)
     ) {
         Column(
@@ -81,14 +81,14 @@ fun RegisterScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = RegisterTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "Join MindBridge AI",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = RegisterTextDark
+                    color = Color.White
                 )
             }
 
@@ -99,19 +99,19 @@ fun RegisterScreen(
                 text = "Create your account",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
-                color = RegisterTextDark
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "A little everyday support starts here.",
                 fontSize = 14.sp,
-                color = RegisterTextGray
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(20.dp))
 
             // Full Name Field
-            Text(text = "Full Name", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = RegisterTextDark)
+            Text(text = "Full Name", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
                 value = state.fullName,
@@ -120,12 +120,12 @@ fun RegisterScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = RegisterTealPrimary,
-                    unfocusedBorderColor = RegisterBorderColor,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    cursorColor = Color.Black
+                    unfocusedBorderColor = ThemeManager.glassyTileBorder,
+                    focusedContainerColor = ThemeManager.glassyInputContainerFocused,
+                    unfocusedContainerColor = ThemeManager.glassyInputContainerUnfocused,
+                    focusedTextColor = ThemeManager.glassyTextDark,
+                    unfocusedTextColor = ThemeManager.glassyTextDark,
+                    cursorColor = RegisterTealPrimary
                 ),
                 singleLine = true,
                 trailingIcon = {
@@ -136,7 +136,7 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(14.dp))
 
             // Email Field
-            Text(text = "Email", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = RegisterTextDark)
+            Text(text = "Email", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
                 value = state.email,
@@ -145,12 +145,12 @@ fun RegisterScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = RegisterTealPrimary,
-                    unfocusedBorderColor = RegisterBorderColor,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    cursorColor = Color.Black
+                    unfocusedBorderColor = ThemeManager.glassyTileBorder,
+                    focusedContainerColor = ThemeManager.glassyInputContainerFocused,
+                    unfocusedContainerColor = ThemeManager.glassyInputContainerUnfocused,
+                    focusedTextColor = ThemeManager.glassyTextDark,
+                    unfocusedTextColor = ThemeManager.glassyTextDark,
+                    cursorColor = RegisterTealPrimary
                 ),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -162,7 +162,7 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(14.dp))
 
             // Password Field
-            Text(text = "Password", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = RegisterTextDark)
+            Text(text = "Password", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
                 value = state.password,
@@ -171,12 +171,12 @@ fun RegisterScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = RegisterTealPrimary,
-                    unfocusedBorderColor = RegisterBorderColor,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    cursorColor = Color.Black
+                    unfocusedBorderColor = ThemeManager.glassyTileBorder,
+                    focusedContainerColor = ThemeManager.glassyInputContainerFocused,
+                    unfocusedContainerColor = ThemeManager.glassyInputContainerUnfocused,
+                    focusedTextColor = ThemeManager.glassyTextDark,
+                    unfocusedTextColor = ThemeManager.glassyTextDark,
+                    cursorColor = RegisterTealPrimary
                 ),
                 singleLine = true,
                 visualTransformation = if (state.passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -191,13 +191,13 @@ fun RegisterScreen(
             Text(
                 text = "Use at least 8 characters. You're all set.",
                 fontSize = 12.sp,
-                color = RegisterTextGray
+                color = Color(0xFFB8F0E5)
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
             // Confirm Password Field
-            Text(text = "Confirm Password", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = RegisterTextDark)
+            Text(text = "Confirm Password", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
                 value = state.confirmPassword,
@@ -206,12 +206,12 @@ fun RegisterScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = RegisterTealPrimary,
-                    unfocusedBorderColor = RegisterBorderColor,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    cursorColor = Color.Black
+                    unfocusedBorderColor = ThemeManager.glassyTileBorder,
+                    focusedContainerColor = ThemeManager.glassyInputContainerFocused,
+                    unfocusedContainerColor = ThemeManager.glassyInputContainerUnfocused,
+                    focusedTextColor = ThemeManager.glassyTextDark,
+                    unfocusedTextColor = ThemeManager.glassyTextDark,
+                    cursorColor = RegisterTealPrimary
                 ),
                 singleLine = true,
                 visualTransformation = if (state.confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -229,32 +229,34 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Role selection: "I'm joining as a..."
-            Text(text = "I'm joining as a...", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = RegisterTextDark)
+            Text(text = "I'm joining as a...", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Option 1: Person using the app
+                // Option 1: Person using the app (Glassy container)
                 val isPerson = state.role == UserRole.PERSON_USING_APP
-                Box(
+                Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (isPerson) Color(0xFFE4EFF5) else Color.White)
-                        .border(
-                            BorderStroke(
-                                width = if (isPerson) 2.dp else 1.dp,
-                                color = if (isPerson) RegisterTealPrimary else RegisterBorderColor
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                        .clickable { viewModel.onRoleSelected(UserRole.PERSON_USING_APP) }
-                        .padding(12.dp)
+                        .clickable { viewModel.onRoleSelected(UserRole.PERSON_USING_APP) },
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(
+                        width = if (isPerson) 2.dp else 1.2.dp,
+                        brush = if (isPerson) androidx.compose.ui.graphics.Brush.linearGradient(listOf(RegisterTealPrimary, Color(0xFF72D8CB))) else ThemeManager.glassyCardBorder
+                    ),
+                    shadowElevation = if (isPerson) 4.dp else 2.dp
                 ) {
-                    Column {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(if (isPerson) ThemeManager.glassyTileBackground else ThemeManager.glassyCardBackground)
+                            .padding(14.dp)
+                    ) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = "👤", fontSize = 16.sp)
+                            Text(text = "👤", fontSize = 18.sp)
                             if (isPerson) {
                                 Text(text = "✓", color = RegisterTealPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             }
@@ -263,33 +265,35 @@ fun RegisterScreen(
                         Text(
                             text = "Person using the app",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = RegisterTextDark,
+                            fontWeight = FontWeight.Bold,
+                            color = ThemeManager.glassyTextDark,
                             lineHeight = 16.sp
                         )
                     }
                 }
 
-                // Option 2: Family caregiver
+                // Option 2: Family caregiver (Glassy container)
                 val isCaregiver = state.role == UserRole.FAMILY_CAREGIVER
-                Box(
+                Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (isCaregiver) Color(0xFFE4EFF5) else Color.White)
-                        .border(
-                            BorderStroke(
-                                width = if (isCaregiver) 2.dp else 1.dp,
-                                color = if (isCaregiver) RegisterTealPrimary else RegisterBorderColor
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                        .clickable { viewModel.onRoleSelected(UserRole.FAMILY_CAREGIVER) }
-                        .padding(12.dp)
+                        .clickable { viewModel.onRoleSelected(UserRole.FAMILY_CAREGIVER) },
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(
+                        width = if (isCaregiver) 2.dp else 1.2.dp,
+                        brush = if (isCaregiver) androidx.compose.ui.graphics.Brush.linearGradient(listOf(RegisterTealPrimary, Color(0xFF72D8CB))) else ThemeManager.glassyCardBorder
+                    ),
+                    shadowElevation = if (isCaregiver) 4.dp else 2.dp
                 ) {
-                    Column {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(if (isCaregiver) ThemeManager.glassyTileBackground else ThemeManager.glassyCardBackground)
+                            .padding(14.dp)
+                    ) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = "♡", fontSize = 16.sp, color = RegisterTealPrimary)
+                            Text(text = "♡", fontSize = 18.sp, color = RegisterTealPrimary)
                             if (isCaregiver) {
                                 Text(text = "✓", color = RegisterTealPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             }
@@ -298,8 +302,8 @@ fun RegisterScreen(
                         Text(
                             text = "Family caregiver",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = RegisterTextDark,
+                            fontWeight = FontWeight.Bold,
+                            color = ThemeManager.glassyTextDark,
                             lineHeight = 16.sp
                         )
                     }
@@ -316,13 +320,16 @@ fun RegisterScreen(
                 Checkbox(
                     checked = state.agreedToTerms,
                     onCheckedChange = { viewModel.onTermsToggled(it) },
-                    colors = CheckboxDefaults.colors(checkedColor = RegisterTealPrimary)
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = RegisterTealPrimary,
+                        uncheckedColor = Color(0xFFB8F0E5)
+                    )
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = "I agree to the privacy policy and how my information is used. I can change my choices later.",
                     fontSize = 11.sp,
-                    color = RegisterTextGray,
+                    color = Color(0xFFB8F0E5),
                     lineHeight = 15.sp
                 )
             }
@@ -366,12 +373,12 @@ fun RegisterScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Already have an account? ", fontSize = 13.sp, color = RegisterTextGray)
+                Text(text = "Already have an account? ", fontSize = 13.sp, color = Color(0xFFB8F0E5))
                 Text(
                     text = "Log in",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    color = RegisterTealPrimary,
+                    color = Color.White,
                     modifier = Modifier.clickable { viewModel.navigateToLogin() }
                 )
             }

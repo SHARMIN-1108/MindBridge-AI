@@ -1,0 +1,6 @@
+{
+  "timeout": 25000,
+  "color": true,
+  "bail": false,
+  "recursive": true
+}

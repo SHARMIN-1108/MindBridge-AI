@@ -1,4 +1,4 @@
-﻿package com.example.mindbridge.ui.support
+package com.example.mindbridge.ui.support
 
 import android.content.Intent
 import android.net.Uri
@@ -51,7 +51,7 @@ fun SupportScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = SupportBackground,
+        containerColor = Color.Transparent,
         bottomBar = {
             SupportBottomBar(
                 selectedTab = state.selectedTab,
@@ -75,14 +75,14 @@ fun SupportScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick, modifier = Modifier.size(24.dp)) {
-                    Text(text = "←", fontSize = 20.sp, color = SupportTextDark, fontWeight = FontWeight.Bold)
+                    Text(text = "←", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = "Help and Support",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = SupportTextDark
+                    color = Color.White
                 )
             }
 
@@ -98,14 +98,14 @@ fun SupportScreen(
                 text = state.headerTitle,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = SupportTextDark,
+                color = Color.White,
                 lineHeight = 30.sp
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = state.subtitle,
                 fontSize = 14.sp,
-                color = SupportTextGray,
+                color = Color(0xFFB8F0E5),
                 lineHeight = 20.sp
             )
 
@@ -153,15 +153,15 @@ fun SupportScreen(
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                border = BorderStroke(1.2.dp, Color(0xFF72D8CB)),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = ThemeManager.glassyInputContainerFocused)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(text = "📖", fontSize = 16.sp, color = SupportTealPrimary)
-                    Text(text = "View Important Contacts", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = SupportTealPrimary)
+                    Text(text = "View Important Contacts", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                 }
             }
 
@@ -173,15 +173,15 @@ fun SupportScreen(
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, Color(0xFFD8E2DC)),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White)
+                border = BorderStroke(1.2.dp, Color(0xFF72D8CB)),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = ThemeManager.glassyInputContainerFocused)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(text = "ℹ️", fontSize = 16.sp, color = SupportTealPrimary)
-                    Text(text = "Helpful Information & Guides", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = SupportTealPrimary)
+                    Text(text = "Helpful Information & Guides", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = ThemeManager.glassyTextDark)
                 }
             }
 
@@ -200,39 +200,41 @@ fun SupportScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                border = BorderStroke(1.2.dp, ThemeManager.glassyCardBorder),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(ThemeManager.glassyCardBackground)
                         .padding(16.dp)
                 ) {
                     Text(
                         text = "Designated Caregiver / Primary Contact",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = SupportTextGray
+                        color = ThemeManager.glassyTextMuted
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = state.emergencyContact.name,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = SupportTextDark
+                        color = ThemeManager.glassyTextDark
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = state.emergencyContact.phone,
                         fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         color = SupportTealPrimary
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = state.emergencyContact.note,
                         fontSize = 12.sp,
-                        color = SupportTextGray
+                        color = ThemeManager.glassyTextMedium
                     )
                 }
             }
@@ -282,7 +284,7 @@ fun SupportBottomBar(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = ThemeManager.navBarBackground,
         shadowElevation = 8.dp
     ) {
         Row(
@@ -321,7 +323,7 @@ fun SupportBottomBarItem(
             text = label,
             fontSize = 11.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) SupportTealPrimary else SupportTextGray
+            color = if (isSelected) ThemeManager.navItemSelectedColor else ThemeManager.navItemUnselectedColor
         )
     }
 }

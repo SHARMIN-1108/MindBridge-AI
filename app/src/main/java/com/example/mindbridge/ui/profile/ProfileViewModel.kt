@@ -32,13 +32,13 @@ class ProfileViewModel @JvmOverloads constructor(
         val savedAge = MindBridgePrefs.getUserAge()
         val isCaregiver = MindBridgePrefs.getUserRole().equals("caregiver", ignoreCase = true) ||
                 MindBridgePrefs.getUserRole().equals("family_caregiver", ignoreCase = true)
-        val activePatientName = MindBridgePrefs.getActivePatientName() ?: "Sharmin"
+        val activePatientName = MindBridgePrefs.getActivePatientName() ?: ""
         return ProfileUiState(
             fullName = savedName,
             profileName = savedName,
             preferredName = savedName,
             email = savedEmail,
-            phoneNumber = if (isCaregiver) "+8801712345678" else "",
+            phoneNumber = "",
             age = savedAge,
             soundPreference = savedSound,
             textSizePreference = savedTextSize,
@@ -64,7 +64,7 @@ class ProfileViewModel @JvmOverloads constructor(
                 MindBridgePrefs.getUserRole().equals("family_caregiver", ignoreCase = true)
 
         if (isCaregiver && targetPatientId != null && targetPatientId > 0 && targetPatientId != currentUserId) {
-            // 1. Loading SELECTED PATIENT PROFILE (Caregiver viewing Sharmin)
+            // 1. Loading SELECTED PATIENT PROFILE
             val cachedPatient = CaregiverRepository.approvedPatients.value.find { it.patientId == targetPatientId }
             val initialName = cachedPatient?.patientName ?: MindBridgePrefs.getActivePatientName() ?: "Patient Profile"
             val initialEmail = cachedPatient?.patientEmail ?: ""
@@ -122,7 +122,7 @@ class ProfileViewModel @JvmOverloads constructor(
             val savedAge = MindBridgePrefs.getUserAge()
             val activePatientName = MindBridgePrefs.getActivePatientName()
                 ?: CaregiverRepository.approvedPatients.value.firstOrNull()?.patientName
-                ?: "Sharmin"
+                ?: ""
             val activePatientRel = CaregiverRepository.approvedPatients.value.firstOrNull()?.relationship ?: "Care Recipient"
 
             _uiState.update {
@@ -138,7 +138,7 @@ class ProfileViewModel @JvmOverloads constructor(
                     profileName = savedName,
                     preferredName = savedName,
                     email = savedEmail,
-                    phoneNumber = if (isCaregiver) "+8801712345678" else "",
+                    phoneNumber = "",
                     age = savedAge,
                     soundPreference = savedSound,
                     textSizePreference = savedTextSize,
@@ -156,7 +156,7 @@ class ProfileViewModel @JvmOverloads constructor(
                         st.copy(
                             fullName = profile.name.ifBlank { st.fullName },
                             profileName = profile.name.ifBlank { st.profileName },
-                            preferredName = if (st.preferredName.isBlank() || st.preferredName.equals("Margaret", ignoreCase = true)) profile.name else st.preferredName,
+                            preferredName = st.preferredName.ifBlank { profile.name },
                             email = profile.email.ifBlank { st.email },
                             age = profile.age?.ifBlank { st.age } ?: st.age,
                             phoneNumber = profile.phoneNumber?.ifBlank { st.phoneNumber } ?: st.phoneNumber,
@@ -307,33 +307,69 @@ class ProfileViewModel @JvmOverloads constructor(
 
     fun onProfilePhotoSelected(uriString: String) {
         val st = _uiState.value
-        if (st.isEditingProfile) {
-            _uiState.value = st.copy(profilePicture = uriString, successMessage = "Profile photo updated successfully!")
+        val isOwnProfile = st.patientId == null || st.patientId == MindBridgePrefs.getUserId()
+        if (!isOwnProfile || !st.isEditingProfile) return
+        _uiState.update { it.copy(profilePicture = uriString, errorMessage = null, successMessage = "Uploading photo...") }
+        viewModelScope.launch {
+            val res = profileRepository.uploadProfilePhoto(
+                context = getApplication(),
+                imageUriString = uriString,
+                name = st.preferredName.trim().ifBlank { null }
+            )
+            res.onSuccess { profile ->
+                _uiState.update { cur ->
+                    cur.copy(
+                        profilePicture = profile.profilePicture ?: uriString,
+                        successMessage = "Profile photo updated successfully!",
+                        errorMessage = null
+                    )
+                }
+            }.onFailure { err ->
+                _uiState.update { cur ->
+                    cur.copy(
+                        errorMessage = err.message ?: "Could not upload profile photo",
+                        successMessage = null
+                    )
+                }
+            }
         }
     }
 
     fun editProfile() {
         val st = _uiState.value
-        if (st.isPatientProfile) return
+        val isOwnProfile = st.patientId == null || st.patientId == MindBridgePrefs.getUserId()
+        if (!isOwnProfile) return
         if (!st.isEditingProfile) {
-            _uiState.update { it.copy(isEditingProfile = true, successMessage = null) }
+            _uiState.update { it.copy(isEditingProfile = true, successMessage = null, errorMessage = null) }
         } else {
-            val newPref = st.preferredName
+            val newPref = st.preferredName.trim().ifBlank { st.fullName }
             val currentUserId = MindBridgePrefs.getUserId()
             MindBridgePrefs.saveUser(currentUserId, newPref, st.email)
             viewModelScope.launch {
-                try {
-                    profileRepository.updateProfileDetails(name = newPref)
-                } catch (_: Throwable) {}
-            }
-            _uiState.update {
-                it.copy(
-                    fullName = newPref,
-                    profileName = newPref,
-                    preferredName = newPref,
-                    isEditingProfile = false,
-                    successMessage = "Profile updated successfully!"
-                )
+                val result = profileRepository.updateProfileDetails(name = newPref)
+                result.onSuccess { profile ->
+                    _uiState.update { cur ->
+                        cur.copy(
+                            fullName = profile.name.ifBlank { newPref },
+                            profileName = profile.name.ifBlank { newPref },
+                            preferredName = profile.name.ifBlank { newPref },
+                            profilePicture = profile.profilePicture ?: cur.profilePicture,
+                            isEditingProfile = false,
+                            successMessage = "Profile updated successfully!",
+                            errorMessage = null
+                        )
+                    }
+                }.onFailure { err ->
+                    _uiState.update { cur ->
+                        cur.copy(
+                            fullName = newPref,
+                            profileName = newPref,
+                            preferredName = newPref,
+                            isEditingProfile = false,
+                            errorMessage = err.message ?: "Saved locally; could not sync profile to server"
+                        )
+                    }
+                }
             }
         }
     }
