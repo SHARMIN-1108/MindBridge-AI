@@ -41,7 +41,7 @@ jobs:
       - run: |
           cd web-app && npm ci
           VITE_API_BASE_URL=http://127.0.0.1:8085 npm run build
-          cd ../testing && npm ci
+          cd ../testing && npm ci --ignore-scripts
           mkdir -p reports/logs
           node scripts/ci-mock-backend.js > reports/logs/ci-backend.log 2>&1 &
           for i in $(seq 1 20); do curl -s http://127.0.0.1:8085/auth/login.php >/dev/null 2>&1 && break; sleep 1; done

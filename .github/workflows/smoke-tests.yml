@@ -16,4 +16,4 @@ jobs:
           node-version: '22'
           cache: 'npm'
           cache-dependency-path: testing/package-lock.json
-      - run: cd testing && npm ci && npm run verify:coverage
+      - run: cd testing && npm ci --ignore-scripts && npm run verify:coverage
