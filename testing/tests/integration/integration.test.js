@@ -95,7 +95,8 @@ describe('Cross-Platform Integration Suite (30 tests)', function () {
 
   it('INT-007 safe place created via API appears on Web SafePlacesPage', async () => {
     const name = `QA_INT_Place_${Date.now()}`;
-    const add = await apiRequest({ method: 'POST', url: '/places/add_place.php', token: patientToken, data: { name, address: '12 Oak Ave' } });
+    const add = await apiRequest({ method: 'POST', url: '/places/add_place.php', token: patientToken, data: { title: name, address: '12 Oak Ave' } });
+    expect(add.status).to.be.oneOf([200, 201]);
     const page = new CareWebPage(driver);
     await page.openRoute('/places');
     await page.waitForText(name, 10000);

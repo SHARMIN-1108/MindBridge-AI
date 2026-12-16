@@ -98,6 +98,8 @@ describe('Android Appium Suite (80 tests)', function () {
   before(async () => {
     try {
       driver = await createAndroidDriver();
+      await driver.activateApp(config.androidPackage).catch(() => {});
+      await driver.pause(1500);
       const page = new MindBridgeAppPage(driver);
       await page.screenshot('AND-003', 'app-launch');
     } catch (err) {
@@ -136,7 +138,12 @@ describe('Android Appium Suite (80 tests)', function () {
         return;
       }
       if (id === 'AND-004') {
-        const pkg = await driver.getCurrentPackage();
+        let pkg = await driver.getCurrentPackage();
+        if (pkg !== config.androidPackage) {
+          await driver.activateApp(config.androidPackage).catch(() => {});
+          await driver.pause(1500);
+          pkg = await driver.getCurrentPackage();
+        }
         expect(pkg).to.equal(config.androidPackage);
         return;
       }

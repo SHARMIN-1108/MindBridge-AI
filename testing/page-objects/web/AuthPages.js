@@ -1,5 +1,5 @@
 const BasePage = require('./BasePage');
-const { By } = require('../../utilities/seleniumDriver');
+const { By, until } = require('../../utilities/seleniumDriver');
 
 class LoginPage extends BasePage {
   async openLogin() {
@@ -22,12 +22,14 @@ class LoginPage extends BasePage {
 class RegisterPage extends BasePage {
   async openRegister() {
     await this.open('/register');
+    await this.driver.wait(until.elementLocated(By.css('input')), 10000);
   }
 }
 
 class ForgotPasswordPage extends BasePage {
   async openForgot() {
     await this.open('/forgot-password');
+    await this.driver.wait(until.elementLocated(By.css('input')), 10000);
   }
 }
 

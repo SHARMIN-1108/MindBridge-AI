@@ -24,8 +24,12 @@
     "test:ai": "npx mocha tests/ai",
     "test:regression": "node scripts/run-all.js --mode=regression",
     "test:all": "node scripts/run-all.js",
+    "test:e2e": "node scripts/run-all.js --suites=api,web,integration,android",
+    "test:e2e:ci": "node scripts/run-all.js --suites=database,api,web,accessibility,integration",
+    "test:e2e:android": "node scripts/run-all.js --suites=android",
     "test:failed": "node scripts/run-all.js --failed-only",
     "report": "node scripts/generate-reports.js",
+    "report:merge": "node scripts/merge-results.js",
     "report:excel": "node scripts/generate-excel-report.js",
     "report:html": "node scripts/generate-html-report.js"
   },

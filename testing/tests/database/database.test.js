@@ -202,7 +202,7 @@ describe('Database Suite (mindbridge_test)', function () {
     const pCols = (await query('DESCRIBE family_members')).map((c) => c.Field);
     const sCols = (await query('DESCRIBE safe_places')).map((c) => c.Field);
     expect(pCols).to.include.members(['id', 'user_id', 'name', 'relationship']);
-    expect(sCols).to.include.members(['id', 'user_id', 'name', 'address']);
+    expect(sCols).to.include.members(['id', 'user_id', 'title', 'address']);
   });
 
   it('DB-023 verifies ai_conversations schema keeps user_id isolation', async () => {

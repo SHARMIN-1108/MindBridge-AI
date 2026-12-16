@@ -26,6 +26,11 @@ const SUITES = [
 
 const failedOnly = process.argv.includes('--failed-only');
 const consolidateOnly = process.argv.includes('--consolidate-only');
+const suitesArg = process.argv.find((a) => a.startsWith('--suites='));
+const selectedKeys = suitesArg
+  ? new Set(suitesArg.replace('--suites=', '').split(',').map((s) => s.trim()).filter(Boolean))
+  : null;
+const activeSuites = selectedKeys ? SUITES.filter((s) => selectedKeys.has(s.key)) : SUITES;
 const masterPath = path.join(JSON_DIR, 'master-results.json');
 let previousFailedIds = [];
 if (failedOnly && fs.existsSync(masterPath)) {
@@ -37,7 +42,7 @@ const allCases = [];
 const suiteSummaries = [];
 let anyFailure = false;
 
-for (const s of SUITES) {
+for (const s of activeSuites) {
   if (failedOnly && previousFailedIds.length === 0) continue;
   const relOutJson = `reports/json/suite-${s.key}.json`;
   const outJson = path.join(ROOT, relOutJson);

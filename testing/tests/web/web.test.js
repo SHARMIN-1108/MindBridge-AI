@@ -279,7 +279,7 @@ describe('Web Selenium Suite (80 tests)', function () {
   it('WEB-057 HelpfulInfoPage displays form inputs', async () => {
     const p = new CareWebPage(driver);
     await p.openRoute('/helpful-info');
-    await p.waitForText('Helpful', 10000);
+    await p.waitForText('Please Call Me', 10000);
     expect(await p.countInputs()).to.be.greaterThan(0);
   });
 
@@ -335,6 +335,7 @@ describe('Web Selenium Suite (80 tests)', function () {
   it('WEB-065 Sidebar navigation links contain zero broken internal paths on /home', async () => {
     const p = new CareWebPage(driver);
     await p.openRoute('/home');
+    await p.waitForText('Reminders', 10000);
     const links = await driver.findElements(By.css('nav a, aside a'));
     expect(links.length).to.be.greaterThan(3);
   });
