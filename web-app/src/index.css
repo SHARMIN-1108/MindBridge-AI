@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* MindBridge Updated Midnight Blue Palette (from ThemeTokens.kt) */
+  --color-mb-bg: #050817;
+  --color-mb-secondary-bg: #0a1022;
+  --color-mb-surface: #0d1730;
+  --color-mb-elevated: #111f3d;
+  --color-mb-deep-blue: #102b61;
+  --color-mb-primary: #147bff;
+  --color-mb-glow: #258bff;
+  --color-mb-cyan: #38bfff;
+  --color-mb-aqua: #a5efff;
+  --color-mb-ink: #f1f5ff;
+  --color-mb-secondary: #b6c5e0;
+  --color-mb-muted: #8ea3c7;
+  --color-mb-border: #1e3a6e;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-mb-ink);
+    background-color: var(--color-mb-bg);
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    line-height: 1.5;
+    background: radial-gradient(circle at top right, rgba(20, 123, 255, 0.14), transparent 45%), #050817;
+  }
+}
+
+@keyframes mbFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mbSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mbSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.mb-animate-fade {
+  animation: mbFadeIn 180ms ease-out both;
+}
+
+.mb-animate-slide-up {
+  animation: mbSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mb-animate-toast {
+  animation: mbSlideInRight 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mb-animate-fade,
+  .mb-animate-slide-up,
+  .mb-animate-toast {
+    animation: none;
+  }
+}

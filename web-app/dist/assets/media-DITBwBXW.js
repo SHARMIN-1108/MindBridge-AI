@@ -1,0 +1,1 @@
+const r="http://localhost/MindBridge_backend".replace(/\/+$/,"")||"http://localhost/MindBridge_backend";function i(e){if(!e)return;const t=e.trim();if(t)return/^(https?:|data:|blob:)/i.test(t)?t:`${r}/${t.replace(/^\/+/,"")}`}export{i as r};
