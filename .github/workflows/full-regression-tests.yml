@@ -40,13 +40,13 @@ jobs:
       - run: mysql -h 127.0.0.1 -P 3306 -u root mindbridge_test < testing/scripts/ci-schema.sql
       - run: |
           cd web-app && npm ci
-          VITE_API_BASE_URL=http://127.0.0.1:8085 npm run build
+          VITE_API_BASE_URL=http://127.0.0.1:8085 VITE_BACKEND_ORIGIN=http://127.0.0.1:8085 npm run build
           cd ../testing && npm ci --ignore-scripts
           mkdir -p reports/logs
           node scripts/ci-mock-backend.js > reports/logs/ci-backend.log 2>&1 &
           for i in $(seq 1 20); do curl -s http://127.0.0.1:8085/auth/login.php >/dev/null 2>&1 && break; sleep 1; done
           npm run seed
-          cd ../web-app && npx vite preview --port 5173 --host 127.0.0.1 > ../testing/reports/logs/vite.log 2>&1 &
+          cd ../web-app && VITE_PROXY_TARGET=http://127.0.0.1:8085 npx vite preview --port 5173 --host 127.0.0.1 > ../testing/reports/logs/vite.log 2>&1 &
           for i in $(seq 1 20); do curl -s http://127.0.0.1:5173 >/dev/null 2>&1 && break; sleep 1; done
       - run: cd testing && npm run verify:coverage && npm run test:e2e:ci
       - uses: actions/upload-artifact@v4

@@ -76,8 +76,8 @@ jobs:
       - name: Build and start web-app preview server
         run: |
           cd web-app
-          VITE_API_BASE_URL=http://127.0.0.1:8085 npm run build
-          npx vite preview --port 5173 --host 127.0.0.1 > ../testing/reports/logs/vite.log 2>&1 &
+          VITE_API_BASE_URL=http://127.0.0.1:8085 VITE_BACKEND_ORIGIN=http://127.0.0.1:8085 npm run build
+          VITE_PROXY_TARGET=http://127.0.0.1:8085 npx vite preview --port 5173 --host 127.0.0.1 > ../testing/reports/logs/vite.log 2>&1 &
           for i in $(seq 1 20); do
             curl -s http://127.0.0.1:5173 >/dev/null 2>&1 && break
             sleep 1
