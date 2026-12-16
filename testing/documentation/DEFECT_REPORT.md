@@ -1,12 +1,12 @@
 # MindBridge Defect Report
 
-Generated: 2026-12-16T05:19:23.463Z
+Generated: 2026-12-16T08:40:18.792Z
 Total Failed Tests: 1
-Total Blocked Tests: 0
+Total Blocked Tests: 78
 
 ## Open Defects (From Failed Automated Tests)
-- **DEF-AND-004** (Android Testing | Android): AND-004 Verify active Android package equals com.example.mindbridge
-  - **Actual**: expected 'com.android.launcher' to equal 'com.example.mindbridge'
+- **DEF-AND-002** (Android Testing | Android): AND-002 Verify ADB connected device availability
+  - **Actual**: expected 'List of devices attached\r\n\r\n' to include '\tdevice'
 
 ## Blocked Tests
-_No blocked test cases._
+- **78 Android Appium tests blocked**: Blocked: Appium/UiAutomator2 session unavailable
