@@ -6,6 +6,20 @@ const { query, closePool } = require('../utilities/db');
 const PORT = Number(process.env.CI_BACKEND_PORT || 8085);
 const TOKENS = new Map();
 
+function toSqlTime(t) {
+  const s = String(t || '09:00:00').trim();
+  const m = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (m) {
+    let h = Number(m[1]);
+    const min = m[2];
+    const ap = m[3].toUpperCase();
+    if (ap === 'PM' && h < 12) h += 12;
+    if (ap === 'AM' && h === 12) h = 0;
+    return `${String(h).padStart(2, '0')}:${min}:00`;
+  }
+  return /^\d{2}:\d{2}(:\d{2})?$/.test(s) ? (s.length === 5 ? `${s}:00` : s) : '09:00:00';
+}
+
 function sendJson(res, status, data) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -123,7 +137,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/dashboard/summary.php') {
       if (req.method !== 'GET') return sendJson(res, 405, { success: false, message: 'GET method required' });
       const rems = await query('SELECT id, title, reminder_date, reminder_time, repeat_type, status, completed_at FROM reminders WHERE user_id = ? ORDER BY id DESC', [uid]);
-      return sendJson(res, 200, { success: true, totalReminders: rems.length, pendingCount: rems.filter((r) => r.status !== 'Done').length, completedCount: rems.filter((r) => r.status === 'Done').length, upcomingReminders: rems.slice(0, 5) });
+      return sendJson(res, 200, { success: true, totalReminders: rems.length, pendingCount: rems.filter((r) => r.status !== 'Completed').length, completedCount: rems.filter((r) => r.status === 'Completed').length, upcomingReminders: rems.slice(0, 5) });
     }
 
     if (p === '/reminders/get_reminders.php') {
@@ -132,7 +146,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/reminders/add_reminder.php') {
       if (!body.title) return sendJson(res, 400, { success: false, message: 'Title is required' });
-      const r = await query("INSERT INTO reminders (user_id, title, reminder_date, reminder_time, repeat_type, status) VALUES (?, ?, CURDATE(), ?, ?, 'To do')", [uid, body.title, body.time || '09:00 AM', body.repeatType || 'None']);
+      const r = await query("INSERT INTO reminders (user_id, title, reminder_date, reminder_time, repeat_type, status) VALUES (?, ?, CURDATE(), ?, ?, 'Pending')", [uid, body.title, toSqlTime(body.time), body.repeatType || 'None']);
       return sendJson(res, 201, { success: true, id: String(r.insertId) });
     }
     if (p === '/reminders/edit_reminder.php') {
@@ -140,7 +154,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { success: true });
     }
     if (p === '/reminders/toggle_reminder.php') {
-      await query("UPDATE reminders SET status = IF(status='Done','To do','Done') WHERE id = ? AND user_id = ?", [body.id, uid]);
+      await query("UPDATE reminders SET status = IF(status='Completed','Pending','Completed') WHERE id = ? AND user_id = ?", [body.id, uid]);
       return sendJson(res, 200, { success: true });
     }
     if (p === '/reminders/acknowledge_reminder.php') {
@@ -152,16 +166,16 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === '/schedule/get_schedule.php') {
-      const rows = await query('SELECT id, title, item_time AS time, status FROM daily_routines WHERE user_id = ? ORDER BY id ASC', [uid]);
+      const rows = await query('SELECT id, title, routine_time AS time, status FROM daily_routines WHERE user_id = ? ORDER BY id ASC', [uid]);
       return sendJson(res, 200, { success: true, items: rows.map((r) => ({ ...r, id: String(r.id) })) });
     }
     if (p === '/schedule/add_item.php') {
       if (!body.title) return sendJson(res, 400, { success: false, message: 'Title is required' });
-      const r = await query("INSERT INTO daily_routines (user_id, title, item_time, status) VALUES (?, ?, ?, 'To do')", [uid, body.title, body.time || '09:00 AM']);
+      const r = await query("INSERT INTO daily_routines (user_id, title, routine_date, routine_time, status) VALUES (?, ?, CURDATE(), ?, 'Pending')", [uid, body.title, toSqlTime(body.time)]);
       return sendJson(res, 201, { success: true, id: String(r.insertId) });
     }
     if (p === '/schedule/toggle_item.php') {
-      await query("UPDATE daily_routines SET status = IF(status='Done','To do','Done') WHERE id = ? AND user_id = ?", [body.id, uid]);
+      await query("UPDATE daily_routines SET status = IF(status='Completed','Pending','Completed') WHERE id = ? AND user_id = ?", [body.id, uid]);
       return sendJson(res, 200, { success: true });
     }
     if (p === '/schedule/delete_item.php') {

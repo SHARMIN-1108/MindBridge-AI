@@ -46,7 +46,7 @@ async function main() {
   const remExisting = await query('SELECT id FROM reminders WHERE user_id = ? LIMIT 1', [pid]);
   if (remExisting.length === 0) {
     await query(
-      "INSERT INTO reminders (user_id, title, reminder_date, reminder_time, repeat_type, status) VALUES (?, 'QA Synthetic Walk', CURDATE(), '17:00:00', 'Daily', 'To do')",
+      "INSERT INTO reminders (user_id, title, reminder_date, reminder_time, repeat_type, status) VALUES (?, 'QA Synthetic Walk', CURDATE(), '17:00:00', 'Daily', 'Pending')",
       [pid]
     );
   }
