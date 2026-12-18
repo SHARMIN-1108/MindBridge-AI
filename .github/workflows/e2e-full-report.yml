@@ -93,7 +93,7 @@ jobs:
           path: testing/reports/
 
   android-appium-e2e:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     env:
       ANDROID_PACKAGE: com.example.mindbridge
       ANDROID_ACTIVITY: .MainActivity
@@ -126,17 +126,13 @@ jobs:
           npx appium driver install uiautomator2@3.9.5 || true
           mkdir -p reports/logs reports/json reports/screenshots/android
 
-      - name: Enable KVM for Android Emulator
-        run: |
-          if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
-
       - name: Start Appium server and run Android E2E tests on Emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: 33
           target: google_apis
-          arch: x86_64
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          arch: arm64-v8a
+          emulator-options: -no-snapshot-save -no-window -noaudio -no-boot-anim
           disable-animations: true
           script: |
             cd testing
