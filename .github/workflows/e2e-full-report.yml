@@ -49,19 +49,13 @@ jobs:
             web-app/package-lock.json
             testing/package-lock.json
 
-      - name: Install MySQL client and verify Chrome
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y mysql-client
-          google-chrome --version || true
-
-      - name: Import mindbridge_test schema
-        run: mysql -h 127.0.0.1 -P 3306 -u root mindbridge_test < testing/scripts/ci-schema.sql
-
       - name: Install dependencies
         run: |
           cd web-app && npm ci
-          cd ../testing && npm ci --ignore-scripts
+          cd ../testing && npm install --no-audit --no-fund --ignore-scripts
+
+      - name: Import mindbridge_test schema
+        run: node testing/scripts/ci-import-schema.js
 
       - name: Start CI test backend and seed synthetic QA accounts
         run: |
@@ -124,11 +118,11 @@ jobs:
       - name: Build Android Debug APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug -Dorg.gradle.java.home="$JAVA_HOME"
 
       - name: Install Appium and UiAutomator2 driver
         run: |
-          cd testing && npm ci --ignore-scripts
+          cd testing && npm install --no-audit --no-fund --ignore-scripts
           npx appium driver install uiautomator2@3.9.5 || true
           mkdir -p reports/logs reports/json reports/screenshots/android
 
@@ -193,7 +187,7 @@ jobs:
       - name: Merge results and generate Master Excel & HTML E2E Reports
         run: |
           cd testing
-          npm ci --ignore-scripts
+          npm install --no-audit --no-fund --ignore-scripts
           npm run report:merge
           npm run report
 

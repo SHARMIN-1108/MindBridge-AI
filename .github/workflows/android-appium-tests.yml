@@ -32,9 +32,9 @@ jobs:
           cache-dependency-path: testing/package-lock.json
       - run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug -Dorg.gradle.java.home="$JAVA_HOME"
       - run: |
-          cd testing && npm ci --ignore-scripts
+          cd testing && npm install --no-audit --no-fund --ignore-scripts
           npx appium driver install uiautomator2@3.9.5 || true
           mkdir -p reports/logs reports/json reports/screenshots/android
       - name: Enable KVM
