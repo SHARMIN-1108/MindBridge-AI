@@ -166,7 +166,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/reminders/add_reminder.php') {
       if (!body.title) return sendJson(res, 400, { success: false, message: 'Title is required' });
-      const r = await query("INSERT INTO reminders (user_id, title, reminder_date, reminder_time, repeat_type, status) VALUES (?, ?, CURDATE(), ?, ?, 'Pending')", [uid, body.title, toSqlTime(body.time), body.repeatType || 'None']);
+      const repeatType = body.repeatType || 'None';
+      if (!['None', 'Daily', 'Weekly', 'Monthly'].includes(repeatType)) {
+        return sendJson(res, 400, { success: false, message: 'Invalid repeatType' });
+      }
+      const r = await query("INSERT INTO reminders (user_id, title, reminder_date, reminder_time, repeat_type, status) VALUES (?, ?, CURDATE(), ?, ?, 'Pending')", [uid, body.title, toSqlTime(body.time), repeatType]);
       return sendJson(res, 201, { success: true, id: String(r.insertId) });
     }
     if (p === '/reminders/edit_reminder.php') {
