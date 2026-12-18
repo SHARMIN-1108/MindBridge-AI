@@ -75,7 +75,7 @@ describe('Database Suite (mindbridge_test)', function () {
 
   it('DB-008 inserts and retrieves a synthetic reminder row', async () => {
     const res = await query(
-      "INSERT INTO reminders (user_id, title, reminder_date, reminder_time, repeat_type, status) VALUES (?, 'QA_DB_Rem1', CURDATE(), '09:30:00', 'Daily', 'To do')",
+      "INSERT INTO reminders (user_id, title, reminder_date, reminder_time, repeat_type, status) VALUES (?, 'QA_DB_Rem1', CURDATE(), '09:30:00', 'Daily', 'Pending')",
       [testUserId]
     );
     expect(res.insertId).to.be.greaterThan(0);
@@ -85,7 +85,7 @@ describe('Database Suite (mindbridge_test)', function () {
 
   it('DB-009 updates reminder status and completed_at timestamp', async () => {
     const res = await query(
-      "INSERT INTO reminders (user_id, title, reminder_date, reminder_time, repeat_type, status) VALUES (?, 'QA_DB_Rem2', CURDATE(), '10:00:00', 'None', 'To do')",
+      "INSERT INTO reminders (user_id, title, reminder_date, reminder_time, repeat_type, status) VALUES (?, 'QA_DB_Rem2', CURDATE(), '10:00:00', 'None', 'Pending')",
       [testUserId]
     );
     await query("UPDATE reminders SET status = 'Completed', completed_at = NOW() WHERE id = ?", [res.insertId]);
@@ -96,7 +96,7 @@ describe('Database Suite (mindbridge_test)', function () {
 
   it('DB-010 deletes synthetic reminder row cleanly', async () => {
     const res = await query(
-      "INSERT INTO reminders (user_id, title, reminder_date, reminder_time, repeat_type, status) VALUES (?, 'QA_DB_RemDel', CURDATE(), '11:00:00', 'None', 'To do')",
+      "INSERT INTO reminders (user_id, title, reminder_date, reminder_time, repeat_type, status) VALUES (?, 'QA_DB_RemDel', CURDATE(), '11:00:00', 'None', 'Pending')",
       [testUserId]
     );
     await query('DELETE FROM reminders WHERE id = ?', [res.insertId]);
@@ -148,8 +148,8 @@ describe('Database Suite (mindbridge_test)', function () {
 
   it('DB-014 verifies memories table insertion and Unicode preservation', async () => {
     const res = await query(
-      "INSERT INTO memories (user_id, title, description, memory_date) VALUES (?, 'QA_DB_Mem_தமிழ்', 'Garden walk', CURDATE())",
-      [testUserId]
+      "INSERT INTO memories (user_id, created_by, title, description, memory_date) VALUES (?, ?, 'QA_DB_Mem_தமிழ்', 'Garden walk', CURDATE())",
+      [testUserId, testUserId]
     );
     const rows = await query('SELECT title FROM memories WHERE id = ?', [res.insertId]);
     expect(rows[0].title).to.equal('QA_DB_Mem_தமிழ்');
