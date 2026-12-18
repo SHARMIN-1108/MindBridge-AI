@@ -127,7 +127,9 @@ describe('Android Appium Suite (80 tests)', function () {
         return;
       }
       if (id === 'AND-002') {
-        const adbPath = `${process.env.LOCALAPPDATA}\\Android\\Sdk\\platform-tools\\adb.exe`;
+        const adbPath = process.platform === 'win32'
+          ? `${process.env.LOCALAPPDATA}\\Android\\Sdk\\platform-tools\\adb.exe`
+          : 'adb';
         const out = execSync(`"${adbPath}" devices`, { encoding: 'utf8' });
         expect(out).to.include('\tdevice');
         return;
@@ -148,7 +150,9 @@ describe('Android Appium Suite (80 tests)', function () {
         return;
       }
       if (id === 'AND-079') {
-        const adbPath = `${process.env.LOCALAPPDATA}\\Android\\Sdk\\platform-tools\\adb.exe`;
+        const adbPath = process.platform === 'win32'
+          ? `${process.env.LOCALAPPDATA}\\Android\\Sdk\\platform-tools\\adb.exe`
+          : 'adb';
         const logs = execSync(`"${adbPath}" logcat -d -t 100`, { encoding: 'utf8' });
         expect(logs).to.not.include(`FATAL EXCEPTION.*${config.androidPackage}`);
         return;

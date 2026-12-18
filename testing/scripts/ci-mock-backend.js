@@ -35,9 +35,23 @@ function readBody(req) {
     let raw = '';
     req.on('data', (chunk) => { raw += chunk; });
     req.on('end', () => {
-      try { resolve(raw ? JSON.parse(raw) : {}); } catch { resolve({}); }
+      try { resolve({ data: raw ? JSON.parse(raw) : {}, rawLength: Buffer.byteLength(raw, 'utf8') }); } catch { resolve({ data: {}, rawLength: Buffer.byteLength(raw, 'utf8') }); }
     });
   });
+}
+
+async function resolveTargetPatientId(user, requestedId) {
+  if (user.role !== 'caregiver') {
+    return Number(user.id);
+  }
+  if (!requestedId) return Number(user.id);
+  const pid = Number(requestedId);
+  if (!Number.isInteger(pid) || pid <= 0) return null;
+  const rows = await query(
+    "SELECT id FROM caregiver_patient WHERE caregiver_id = ? AND patient_id = ? AND status = 'approved' LIMIT 1",
+    [user.id, pid]
+  ).catch(() => []);
+  return rows.length > 0 ? pid : null;
 }
 
 async function getAuthUser(req) {
@@ -62,7 +76,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return sendJson(res, 204, {});
   const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
   const p = url.pathname.replace(/^\/MindBridge_backend/, '');
-  const body = req.method === 'GET' ? {} : await readBody(req);
+  const { data: body, rawLength } = req.method === 'GET' ? { data: {}, rawLength: 0 } : await readBody(req);
 
   try {
     if (p === '/auth/signup.php') {
@@ -71,7 +85,7 @@ const server = http.createServer(async (req, res) => {
       const name = String(body.name || 'QA User').trim();
       const role = body.role === 'caregiver' ? 'caregiver' : 'patient';
       const password = String(body.password || '');
-      if (!email || !password) return sendJson(res, 400, { success: false, message: 'Email and password required' });
+      if (!email || !password || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return sendJson(res, 400, { success: false, message: 'Valid email and password required' });
       const existing = await query('SELECT id FROM users WHERE email = ? LIMIT 1', [email]);
       if (existing.length > 0) return sendJson(res, 409, { success: false, message: 'Email already registered' });
       const hash = crypto.createHash('sha256').update(password).digest('hex');
@@ -118,12 +132,16 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === '/ai/retrieve_knowledge.php') {
+      if (req.method !== 'POST') return sendJson(res, 405, { success: false, message: 'POST method required' });
       const user = await getAuthUser(req);
       if (!user) return sendJson(res, 401, { success: false, message: 'Unauthorized' });
-      const q = String(body.question || '').trim();
-      if (!q) return sendJson(res, 400, { success: false, message: 'Question is required' });
+      if (rawLength > 8192) return sendJson(res, 400, { success: false, message: 'Request payload too large' });
+      if (typeof body.question !== 'string') return sendJson(res, 400, { success: false, message: 'Question must be a string' });
+      const q = body.question.trim();
+      if (!q || q.length > 500) return sendJson(res, 400, { success: false, message: 'Question must be 1-500 characters' });
       return sendJson(res, 200, {
         success: true,
+        engine: 'python-tfidf',
         query: q,
         retrieved: true,
         results: [{ id: 'kb_alz_basics_01', title: 'Understanding Memory Changes', content: 'Gentle daily routines and written labels support everyday independence.', similarity: 0.82 }]
@@ -132,7 +150,9 @@ const server = http.createServer(async (req, res) => {
 
     const user = await getAuthUser(req);
     if (!user) return sendJson(res, 401, { success: false, message: 'Unauthorized' });
-    const uid = user.id;
+    const reqPid = url.searchParams.get('patient_id') || body.patient_id || null;
+    const uid = await resolveTargetPatientId(user, reqPid);
+    if (!uid) return sendJson(res, 403, { success: false, message: 'Unauthorized patient access' });
 
     if (p === '/dashboard/summary.php') {
       if (req.method !== 'GET') return sendJson(res, 405, { success: false, message: 'GET method required' });
@@ -154,7 +174,8 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { success: true });
     }
     if (p === '/reminders/toggle_reminder.php') {
-      await query("UPDATE reminders SET status = IF(status='Completed','Pending','Completed') WHERE id = ? AND user_id = ?", [body.id, uid]);
+      const r = await query("UPDATE reminders SET status = IF(status='Completed','Pending','Completed') WHERE id = ? AND user_id = ?", [body.id, uid]);
+      if (!r || r.affectedRows === 0) return sendJson(res, 404, { success: false, message: 'Reminder not found' });
       return sendJson(res, 200, { success: true });
     }
     if (p === '/reminders/acknowledge_reminder.php') {
@@ -184,17 +205,17 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === '/memories/get_memories.php') {
-      const rows = await query('SELECT id, title, description, memory_date AS date, category FROM memories WHERE user_id = ? ORDER BY id DESC', [uid]);
+      const rows = await query('SELECT id, title, description, memory_date AS date, subtitle FROM memories WHERE user_id = ? ORDER BY id DESC', [uid]);
       return sendJson(res, 200, { success: true, memories: rows.map((r) => ({ ...r, id: String(r.id) })) });
     }
     if (p === '/memories/get_memory_details.php') {
       const id = url.searchParams.get('id');
-      const rows = await query('SELECT id, title, description, memory_date AS date, category FROM memories WHERE id = ? AND user_id = ? LIMIT 1', [id, uid]);
+      const rows = await query('SELECT id, title, description, memory_date AS date, subtitle FROM memories WHERE id = ? AND user_id = ? LIMIT 1', [id, uid]);
       return rows.length ? sendJson(res, 200, { success: true, memory: rows[0] }) : sendJson(res, 404, { success: false, message: 'Not found' });
     }
     if (p === '/memories/add_memory.php') {
       if (!body.title) return sendJson(res, 400, { success: false, message: 'Title required' });
-      const r = await query('INSERT INTO memories (user_id, title, description, memory_date, category) VALUES (?, ?, ?, CURDATE(), ?)', [uid, body.title, body.description || '', body.category || 'Family']);
+      const r = await query('INSERT INTO memories (user_id, created_by, title, description, memory_date, subtitle) VALUES (?, ?, ?, ?, CURDATE(), ?)', [uid, user.id, body.title, body.description || '', body.category || 'Family']);
       return sendJson(res, 201, { success: true, id: String(r.insertId) });
     }
     if (p === '/memories/delete_memory.php') {
@@ -203,20 +224,20 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === '/importantpeople/get_people.php') {
-      const rows = await query('SELECT id, name, relationship, notes FROM important_people WHERE user_id = ? ORDER BY id ASC', [uid]);
+      const rows = await query('SELECT id, name, relationship, notes FROM family_members WHERE user_id = ? ORDER BY id ASC', [uid]);
       return sendJson(res, 200, { success: true, people: rows.map((r) => ({ ...r, id: String(r.id) })) });
     }
     if (p === '/importantpeople/add_person.php') {
       if (!body.name) return sendJson(res, 400, { success: false, message: 'Name required' });
-      const r = await query('INSERT INTO important_people (user_id, name, relationship, notes) VALUES (?, ?, ?, ?)', [uid, body.name, body.relationship || 'Family', body.notes || '']);
+      const r = await query('INSERT INTO family_members (user_id, name, relationship, notes) VALUES (?, ?, ?, ?)', [uid, body.name, body.relationship || 'Family', body.notes || '']);
       return sendJson(res, 201, { success: true, id: String(r.insertId) });
     }
     if (p === '/importantpeople/edit_person.php') {
-      await query('UPDATE important_people SET name = COALESCE(?, name) WHERE id = ? AND user_id = ?', [body.name || null, body.id, uid]);
+      await query('UPDATE family_members SET name = COALESCE(?, name) WHERE id = ? AND user_id = ?', [body.name || null, body.id, uid]);
       return sendJson(res, 200, { success: true });
     }
     if (p === '/importantpeople/delete_person.php') {
-      await query('DELETE FROM important_people WHERE id = ? AND user_id = ?', [body.id, uid]);
+      await query('DELETE FROM family_members WHERE id = ? AND user_id = ?', [body.id, uid]);
       return sendJson(res, 200, { success: true });
     }
 
@@ -288,6 +309,8 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         success: true,
         engine: 'python',
+        patientId: uid,
+        patient_id: uid,
         recommendations: [
           { title: 'Afternoon Routine', description: 'Check your daily reminders and enjoy a calm walk.', category: 'routine' }
         ]
@@ -319,7 +342,17 @@ const server = http.createServer(async (req, res) => {
     if (p === '/privacy/get_settings.php') {
       return sendJson(res, 200, { success: true, settings: { shareWithCaregiver: true } });
     }
-    if (p === '/caregiver/get_overview.php' || p === '/caregiver/get_medications.php' || p === '/caregiver/get_appointments.php' || p === '/caregiver/request_link.php') {
+    if (p === '/media/upload.php') {
+      return sendJson(res, 400, { success: false, message: 'No media file uploaded' });
+    }
+    if (p === '/caregiver/get_medications.php' || p === '/caregiver/get_appointments.php') {
+      return sendJson(res, 200, { success: true, medications: [], appointments: [] });
+    }
+    if (p === '/caregiver/add_medication.php') {
+      if (user.role !== 'caregiver') return sendJson(res, 403, { success: false, message: 'Caregiver access required' });
+      return sendJson(res, 201, { success: true });
+    }
+    if (p === '/caregiver/get_overview.php' || p === '/caregiver/request_link.php') {
       if (user.role !== 'caregiver') return sendJson(res, 403, { success: false, message: 'Caregiver access required' });
       return sendJson(res, 200, { success: true, medications: [], appointments: [], patients: [] });
     }
